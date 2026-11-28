@@ -1085,9 +1085,21 @@ function dayHead(day, games, { base = "#/day/", label = "", line = null } = {}) 
       <div class="dh-arrows">${cal}${arrow(day.prev, "Previous day", "←")}${arrow(day.next, "Next day", "→")}</div></div>
     <h1>${esc(word)}${day.date ? "." : ""}</h1><div class="dh-sum">${sum}${sum ? `<span aria-hidden="true">·</span>` : ""}${leagueChip()}</div></div>`;
 }
-// The league on show, at the end of the day's line: a tap opens the menu at its league switch (the one place to change
-// it, so nobody's habit moves). No row of its own, so the page doesn't get taller.
-const leagueChip = () => `<button type="button" class="dh-league" data-league-menu aria-label="League: ${esc(LEAGUE_SHORT[LEAGUE] || "NHL")}. Change it in the menu">${esc(LEAGUE_SHORT[LEAGUE] || "NHL")} <span aria-hidden="true">▾</span></button>`;
+// The league on show, at the end of the day's line: a pill that drops down a short list right under it (the menu's
+// switch stays where people learned it). No row of its own, so the page doesn't get taller.
+const LEAGUE_OPTS = [["nhl", "NHL"], ["pwhl", "PWHL"], ["ncaa", "NCAA"], ["both", "All leagues"]];
+const leagueChip = () => `<span class="dh-lg"><button type="button" class="dh-league" data-league-pop aria-haspopup="menu" aria-expanded="false"
+    aria-label="League: ${esc(LEAGUE_SHORT[LEAGUE] || "NHL")}">${esc(LEAGUE_SHORT[LEAGUE] || "NHL")}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="lg-pop" role="menu" hidden>${LEAGUE_OPTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${k === LEAGUE}" data-pick-league="${k}">${esc(l)}${k === LEAGUE ? `<span aria-hidden="true">✓</span>` : ""}</button>`).join("")}</span></span>`;
+function leaguePop(open, focus = false) {
+  const btn = view.querySelector("[data-league-pop]"), pop = view.querySelector(".lg-pop");
+  if (!btn || !pop) return;
+  pop.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  // Opens to the right of the pill; near the right edge of the screen it lines up with the pill's right edge instead.
+  if (open) pop.classList.toggle("flip", btn.getBoundingClientRect().left + pop.offsetWidth > document.documentElement.clientWidth - 12);
+  if (open && focus) pop.querySelector('[aria-checked="true"]')?.focus();
+}
 
 // ---- Calendar (#/calendar/<YYYY-MM>[/picks]): the month at a glance, from sog/calendar.py ----------------------------
 // Your teams' game days are painted in the team's colour with the opponent's mark and, once final, W or L (never for a
@@ -3447,11 +3459,23 @@ async function start() {
   if (["nhl", "pwhl", "ncaa", "both"].includes(asked)) { LEAGUE = asked; try { localStorage.setItem("league", asked); } catch { /* fine */ } }
   applyLeague();
   document.querySelectorAll("[data-league]").forEach(b => b.addEventListener("click", () => setLeague(b.dataset.league)));
-  // The league name on Tonight's and Pick'em's day line opens the menu, focused on its league switch.
-  view.addEventListener("click", e => {
-    if (!e.target.closest("[data-league-menu]")) return;
-    openMenu(e.detail === 0);
-    menu.querySelector(".league button.on")?.focus({ preventScroll: true });
+  // The league pill on Tonight's and Pick'em's day line: opens its list; a pick switches (and redraws the page).
+  document.addEventListener("click", e => {
+    const pick = e.target.closest("[data-pick-league]");
+    if (pick) { leaguePop(false); if (pick.dataset.pickLeague !== LEAGUE) setLeague(pick.dataset.pickLeague); return; }
+    const btn = e.target.closest("[data-league-pop]");
+    if (btn) { leaguePop(btn.getAttribute("aria-expanded") !== "true", e.detail === 0); return; }
+    if (!e.target.closest(".lg-pop")) leaguePop(false);   // a tap anywhere else closes it
+  });
+  document.addEventListener("keydown", e => {
+    const pop = view.querySelector(".lg-pop:not([hidden])");
+    if (!pop) return;
+    if (e.key === "Escape") { leaguePop(false); view.querySelector("[data-league-pop]")?.focus(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {   // move through the list
+      const items = [...pop.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+      e.preventDefault();
+    }
   });
   window.addEventListener("hashchange", navigate);
   // Spoiler-free buttons can sit on any page (cards, game page, covers); one listener handles them all.
