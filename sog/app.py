@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import access, bugs, alerts, changes, glance, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, usage, watch, wire
+from . import access, bugs, alerts, changes, glance, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire
 from . import calendar as cal_month
 from .db import Store, parse_iso
 from .feed import PWHL_TEAM_IDS, Feed, eastern_today
@@ -994,6 +994,16 @@ async def wire_feed(request: Request, kind: str | None = None, team: str | None 
 def calendar_link(request: Request):
     token = store.cal_token(request.state.email, lambda: secrets.token_urlsafe(24))
     return {"token": token, "base": access.BASE_URL}
+
+
+@app.get("/cal/today.json")
+def today_json():
+    """What's on today for gamesinpints.com (public: /cal skips sign-in). Leagues, counts and times only."""
+    hit = store.get("score:now")
+    day = {**hit["data"], "games": feed.with_events([dict(g) for g in hit["data"].get("games") or []])} if hit else None
+    pw = store.get("pwhl:games")
+    return JSONResponse({"app": "Shots on Goal", "items": today.items(day, pwhl_games=pw["data"] if pw else None)},
+                        headers={"Cache-Control": "public, max-age=120"})
 
 
 @app.get("/cal/{token}/{codes}.ics")
