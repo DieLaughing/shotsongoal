@@ -1001,7 +1001,8 @@ def today_json():
     """What's on today for gamesinpints.com (public: /cal skips sign-in). Leagues, counts and times only."""
     hit = store.get("score:now")
     day = {**hit["data"], "games": feed.with_events([dict(g) for g in hit["data"].get("games") or []])} if hit else None
-    return JSONResponse({"app": "Shots on Goal", "items": today.items(day)},
+    pw = store.get("pwhl:games")
+    return JSONResponse({"app": "Shots on Goal", "items": today.items(day, pwhl_games=pw["data"] if pw else None)},
                         headers={"Cache-Control": "public, max-age=120"})
 
 
