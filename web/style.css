@@ -142,6 +142,8 @@ body.gated :is(.pill-btn, .pill-link) { display: none; }
 .menu-links span { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
 .menu-links a.active span::before { content: ""; width: 22px; height: 3px; border-radius: 2px; background: var(--accent); }
 .menu-ctl { width: 100%; max-width: 360px; display: grid; gap: 22px; }
+.page-league { margin-top: 12px; width: max-content; max-width: 100%; }
+.page-league button { min-width: 52px; min-height: 34px; }
 .menu-ctl .league { justify-content: space-between; padding: 4px; border-radius: 14px; background: var(--surface); }
 .menu-ctl .league button { flex: 1; min-height: 40px; font-size: 13.5px; border-radius: 10px; }
 #info-settings.new { color: var(--text); font-weight: 600; }

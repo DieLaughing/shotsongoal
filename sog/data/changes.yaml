@@ -4,6 +4,12 @@
 # and `.venv/bin/python tools/release.py` publishes the day's GitHub Release.
 
 - date: 2026-11-28
+  kind: improved
+  title: "The league switch is where you'd look for it"
+  text: "NHL, PWHL, NCAA or All now sits right under the day on Tonight and Pick'em, so switching leagues is one tap. It used to be tucked away at the bottom of the menu (it's still there too)."
+  link: "#/"
+
+- date: 2026-11-28
   kind: new
   title: "World Juniors Pick'em"
   text: "The World Juniors (Dec 26 to Jan 5 in Edmonton and Red Deer) get their own pool in Pick'em: pick the winner of every game, with your own ★ lock and a separate table. A right pick in the bronze or gold medal game counts double. The games also show on Tonight, under their own heading, so the Christmas break isn't an empty night. Both appear on Dec 19, a week before the opener. Schedule and scores come from Wikipedia, so a result counts once it's been checked twice, usually within 20 minutes of the final horn."

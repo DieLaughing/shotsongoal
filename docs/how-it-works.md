@@ -245,7 +245,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   league on show and the day), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
   Pick'em left of the name, League and Wire right of it (active one underlined) and Search. The menu (#menu) is the
   whole screen: the pages in Arena capitals with a line each, the league switch (.league, so it gets the switch
-  pill) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
+  pill; the same switch also sits under Tonight's and Pick'em's day heading, leagueSwitch() in dayHead, one document-level click listener for both) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
   it redraws the page), the
   button or Escape closes it. Where the bar sits is per device (localStorage `navAt`, Settings > Display, top by
   default; html[data-nav]); at the bottom (phones only: from 900 px it's always on top) the menu reads upward from
