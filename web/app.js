@@ -1247,7 +1247,7 @@ async function tonightView(date, quiet = false) {
     ${heroes(mineData, leagues, days.flatMap(d => d.games || []))}
     ${(n => n ? `<div class="spoil-note">🙈 Spoiler-free: ${n} game${n > 1 ? "s" : ""} hidden. Open one to reveal it when you've watched.</div>` : "")(days.flatMap(d => d.games || []).filter(spoilerHidden).length)}
     ${happenedRow(tiles)}
-    ${days.map((d, i) => slate(d, leagues[i])).join("")}`, quiet);
+    ${days.map((d, i) => [d, leagues[i]]).sort(([, a], [, b]) => (b === WJC) - (a === WJC)).map(([d, lg]) => slate(d, lg)).join("")}`, quiet);
   const on = listen();
   view.addEventListener("toggle", e => {
     const f = e.target.dataset?.fold;
@@ -1350,20 +1350,24 @@ async function pickemView(date, quiet = false) {
   const pro = d.games.filter(g => !folded(g.league)), folds = [...COLLEGE, WJC].filter(lg => d.games.some(g => g.league === lg));
   const college = folds.filter(isCollege), wjcOn = folds.includes(WJC);
   const proName = leagues.filter(l => !folded(l)).map(l => LEAGUE_NAME[l]).join(" & ");
-  let rows = pro.length ? `${folds.length ? `<div class="league-head nhl">${esc(proName)}</div>` : ""}<div class="card picks">${pro.map(rowOf).join("")}</div>` : "";
+  const proRows = pro.length ? `${folds.length ? `<div class="league-head nhl">${esc(proName)}</div>` : ""}<div class="card picks">${pro.map(rowOf).join("")}</div>` : "";
+  // During the tournament World Juniors goes first: the NHL is on every night, this is the special event.
+  let rows = wjcOn ? "" : proRows;
   for (const lg of folds) {
     const games = d.games.filter(g => g.league === lg).sort((x, y) => (fav.has(y.away.abbr) || fav.has(y.home.abbr)) - (fav.has(x.away.abbr) || fav.has(x.home.abbr)));
     const picked = games.filter(g => g.mine).length;
     rows += `<details class="league-fold" data-fold="${lg}"${foldIsOpen(lg, "picks:") ? " open" : ""}>
       <summary class="league-head ${lg}">${esc(LEAGUE_TITLE[lg])}<span class="lf-count">${games.length} game${games.length > 1 ? "s" : ""}${picked ? ` · ${picked} picked` : ""}</span></summary>
       <div class="card picks">${games.map(rowOf).join("")}</div>${lg === WJC ? wjcCredit() : ""}</details>`;
+    if (lg === WJC) rows += proRows;
   }
   // One table per pool (the pros, college): they score differently, so they never mix. Both showing = a switch.
   const POOL_NAME = { pro: proName || "NHL & PWHL", college: "College", wjc: "World Juniors" };
   const table = (list, upsets) => list.length ? `<div class="card"><table class="board"><tr><th></th><th>Name</th><th>Pts</th><th>Right–<wbr>wrong</th>${upsets ? `<th title="Right picks on an underdog that won">Upsets</th>` : ""}</tr>
     ${list.map((r, i) => `<tr class="${r.me ? "me" : ""}"><td class="muted">${i + 1}</td><td>${esc(r.name)}${r.me ? " (you)" : ""}${r.streak >= 3 ? ` <span class="streak" title="${r.streak} right in a row">🔥${r.streak}</span>` : ""}</td><td><b>${r.pts}</b></td><td>${r.w}–${r.l}</td>${upsets ? `<td class="upsets">${r.upsets ? `<span aria-hidden="true">⚡</span> ${r.upsets}` : `<span class="muted">–</span>`}</td>` : ""}</tr>`).join("")}</table></div>`
     : `<div class="card"><div class="empty">No results yet. Make some picks!</div></div>`;
-  const pools = Object.keys(d.boards);
+  // The World Juniors table shows once it has something: games that day or results (not a week before the opener).
+  const pools = Object.keys(d.boards).filter(p => p !== "wjc" || wjcOn || d.boards.wjc.table.length);
   let boardPick = pools[0];
   try { const p = localStorage.getItem("pickBoard"); if (pools.includes(p)) boardPick = p; } catch { /* fine */ }
   const tables = p => {

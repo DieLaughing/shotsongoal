@@ -331,7 +331,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   pre/live from the clock. "wjc" is in app.LEAGUES (/api/games, _slate, Pick'em); not standings, not favourites (the
   settings save drops WJ- keys). /api/me `wjc` {year, url, licence} while it shows: the phone's withWjc() adds it to
   Tonight and Pick'em whatever the league pill says, folded like a college league (open by default) with the CC BY-SA
-  credit (wjcCredit). Tiles open that day's Pick'em (no game page). Pick'em: its own pool (picks.POOLS["wjc"]) with its
+  credit (wjcCredit), and first on its days (above the NHL list on Tonight and Pick'em; your team cards stay on top). Its Pick'em table tab only shows with games that day or results. Tiles open that day's Pick'em (no game page). Pick'em: its own pool (picks.POOLS["wjc"]) with its
   own lock and table; no odds; a right pick in a medal game (bronze, gold) counts double, stored as `dog`. Pick buttons
   show the IIHF code. The today feed adds one World Juniors line.
 - Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
