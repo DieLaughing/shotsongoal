@@ -60,7 +60,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   (/invite/<code>) approve whoever signs in with them, up to the link's max_uses (invite_use table; a group link
   can't re-admit someone denied or revoked; closing a used link sets max_uses to its use count). /admin lists people,
   invites, insiders and wrong-channel reports.
-- Paths that must bypass Access: /act, /cal (per-person calendar token; stops working if revoked), /icons,
+- Paths that must bypass Access: /act, /cal (per-person calendar token; stops working if revoked; also /cal/today.json, below), /icons,
   /manifest.webmanifest, /apple-touch-icon.png, /apple-touch-icon-precomposed.png.
 - SOG_LOCAL_EMAIL (alias SOG_DEV_EMAIL) skips Cloudflare and treats every request as that person; SOG_NO_POLL=1 stops
   the pollers. Local runs and home-network installs only.
@@ -318,6 +318,11 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   Leaders pick one league from those shown (pageLeague). College logos are their own sheet, /img/college-logos.css
   (Division I only, ~120 KB gz), loaded only by people who show or follow college; the team picker folds each
   college league by conference.
+- Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
+  a handful of short lines ({text, href, live}) that gamesinpints.com shows under its logo: showcase games by name, up to
+  two live scores, the rest of the NHL slate as a count, the biggest national TV game still to come (market "N",
+  ranked by today.BIG), and the PWHL. Leagues, teams and times only (Eastern, non-breaking "7 PM"); nothing about anyone
+  who uses the app. Read from the saved scoreboard and PWHL copy, never the leagues. Cache-Control 120 s.
 - Tickets: NHL games carry `tickets` = the feed's ticketsLink (Ticketmaster event); PWHL = the scorebar's TicketUrl,
   else the league's tickets page for upcoming games. Shown only before puck drop.
 
