@@ -1083,12 +1083,11 @@ function dayHead(day, games, { base = "#/day/", label = "", line = null } = {}) 
   const cal = day.date ? `<a href="${calHref(day.date, base === "#/picks/" ? "picks" : "")}" aria-label="Calendar" class="dh-cal">${CAL_ICON}</a>` : "";
   return `<div class="dayhead"><div class="dh-top"><div class="dh-k">${esc(kick)}</div>
       <div class="dh-arrows">${cal}${arrow(day.prev, "Previous day", "←")}${arrow(day.next, "Next day", "→")}</div></div>
-    <h1>${esc(word)}${day.date ? "." : ""}</h1>${sum ? `<div class="dh-sum">${sum}</div>` : ""}${leagueSwitch()}</div>`;
+    <h1>${esc(word)}${day.date ? "." : ""}</h1><div class="dh-sum">${sum}${sum ? `<span aria-hidden="true">·</span>` : ""}${leagueChip()}</div></div>`;
 }
-// The league switch, also in the menu: where people look for it, on the pages it changes (Tonight, Pick'em).
-const LEAGUE_OPTS = [["nhl", "NHL"], ["pwhl", "PWHL"], ["ncaa", "NCAA"], ["both", "All"]];
-const leagueSwitch = () => `<div class="league page-league" role="group" aria-label="League">${LEAGUE_OPTS.map(([k, l]) =>
-  `<button data-league="${k}" class="${k === LEAGUE ? "on" : ""}" aria-pressed="${k === LEAGUE}">${l}</button>`).join("")}</div>`;
+// The league on show, at the end of the day's line: a tap opens the menu at its league switch (the one place to change
+// it, so nobody's habit moves). No row of its own, so the page doesn't get taller.
+const leagueChip = () => `<button type="button" class="dh-league" data-league-menu aria-label="League: ${esc(LEAGUE_SHORT[LEAGUE] || "NHL")}. Change it in the menu">${esc(LEAGUE_SHORT[LEAGUE] || "NHL")} <span aria-hidden="true">▾</span></button>`;
 
 // ---- Calendar (#/calendar/<YYYY-MM>[/picks]): the month at a glance, from sog/calendar.py ----------------------------
 // Your teams' game days are painted in the team's colour with the opponent's mark and, once final, W or L (never for a
@@ -3447,8 +3446,13 @@ async function start() {
   const asked = new URLSearchParams(location.search).get("league");  // a shared link can pick the league
   if (["nhl", "pwhl", "ncaa", "both"].includes(asked)) { LEAGUE = asked; try { localStorage.setItem("league", asked); } catch { /* fine */ } }
   applyLeague();
-  // League switches: the menu's and the one under Tonight's and Pick'em's heading (drawn with the page): one listener.
-  document.addEventListener("click", e => { const b = e.target.closest("[data-league]"); if (b && b.dataset.league !== LEAGUE) setLeague(b.dataset.league); });
+  document.querySelectorAll("[data-league]").forEach(b => b.addEventListener("click", () => setLeague(b.dataset.league)));
+  // The league name on Tonight's and Pick'em's day line opens the menu, focused on its league switch.
+  view.addEventListener("click", e => {
+    if (!e.target.closest("[data-league-menu]")) return;
+    openMenu(e.detail === 0);
+    menu.querySelector(".league button.on")?.focus({ preventScroll: true });
+  });
   window.addEventListener("hashchange", navigate);
   // Spoiler-free buttons can sit on any page (cards, game page, covers); one listener handles them all.
   view.addEventListener("click", e => {

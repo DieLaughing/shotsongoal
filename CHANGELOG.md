@@ -5,7 +5,6 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 ## November 28, 2026
 
-- **Improved: The league switch is where you'd look for it.** NHL, PWHL, NCAA or All now sits right under the day on Tonight and Pick'em, so switching leagues is one tap. It used to be tucked away at the bottom of the menu (it's still there too).
 - **New: World Juniors Pick'em.** The World Juniors (Dec 26 to Jan 5 in Edmonton and Red Deer) get their own pool in Pick'em: pick the winner of every game, with your own ★ lock and a separate table. A right pick in the bronze or gold medal game counts double. The games also show on Tonight, under their own heading, so the Christmas break isn't an empty night. Both appear on Dec 19, a week before the opener. Schedule and scores come from Wikipedia, so a result counts once it's been checked twice, usually within 20 minutes of the final horn.
 
 ## November 25, 2026

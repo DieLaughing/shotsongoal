@@ -142,8 +142,6 @@ body.gated :is(.pill-btn, .pill-link) { display: none; }
 .menu-links span { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
 .menu-links a.active span::before { content: ""; width: 22px; height: 3px; border-radius: 2px; background: var(--accent); }
 .menu-ctl { width: 100%; max-width: 360px; display: grid; gap: 22px; }
-.page-league { margin-top: 12px; width: max-content; max-width: 100%; }
-.page-league button { min-width: 52px; min-height: 34px; }
 .menu-ctl .league { justify-content: space-between; padding: 4px; border-radius: 14px; background: var(--surface); }
 .menu-ctl .league button { flex: 1; min-height: 40px; font-size: 13.5px; border-radius: 10px; }
 #info-settings.new { color: var(--text); font-weight: 600; }
@@ -388,6 +386,10 @@ h2 { font-size: 17px; line-height: 1.15; letter-spacing: .03em; color: var(--mut
 .dayhead h1 { font-size: clamp(48px, 17vw, 88px); line-height: .95; margin: 2px 0 6px; padding-bottom: 2px; letter-spacing: -.005em; }
 .dh-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; color: var(--muted); }
 .dh-sum .live { font-size: inherit; letter-spacing: 0; }
+/* The league on show, on the day line: opens the menu at its switch. Looks like the line, with a hint it can be tapped. */
+.dh-league { border: 0; background: none; padding: 6px 2px; margin: -6px 0; font: inherit; font-weight: 650; color: var(--text); cursor: pointer; }
+.dh-league span { font-size: .8em; color: var(--muted); }
+.dh-league:hover span, .dh-league:focus-visible span { color: var(--accent); }
 
 /* Game tiles (Tonight, Settings > Display > Team-colour cards, html[data-cards]): each game a rounded card in your team's
    colour or the home team's (--c), its code faint behind; .light = dark ink on a bright colour. The list look is the
