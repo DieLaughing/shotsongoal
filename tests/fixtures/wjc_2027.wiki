@@ -1,0 +1,1122 @@
+<!-- English Wikipedia, "2027 World Junior Ice Hockey Championships", revision 1388234276 (https://en.wikipedia.org/w/index.php?oldid=1388234276), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Test fixture for sog/wjc.py. -->
+{{Short description|Ice hockey tournament in Alberta, Canada}}
+{{Use mdy dates|date=November 2026}}
+{{Use Canadian English|date=November 2026}}
+{{Infobox international hockey competition
+| tourney_name = IIHF World Junior Championship
+| year = 2027
+| other_titles =
+| image = 2027 IIHF World Junior Championship logo.png
+| size = x250px
+| caption =
+| country = Canada
+| city = {{flatlist|
+* [[Edmonton]]
+* [[Red Deer, Alberta|Red Deer]]
+}}
+| dates = December 26, 2026 –<br>January 5, 2027
+| num_teams = 10
+| venues = 2
+| cities = 2
+| type = ihj
+| winners = 
+| count =
+| second =
+| third = 
+| fourth = 
+| games = 
+| goals = 
+| attendance = 
+| scoring_leader = 
+| points = 
+| mvp = 
+| prevseason = [[2026 World Junior Ice Hockey Championships|2026]]
+| nextseason = ''[[2028 World Junior Ice Hockey Championships|2028]]''
+| website = [https://www.iihf.com/en/events/2027/wm20 www.iihf.com]
+| updated = 
+}}
+
+The '''2027 World Junior Ice Hockey Championships''' (''2027 WJC'') will be the 51st [[IIHF World Junior Championship|Ice Hockey World Junior Championships]] organized by the [[International Ice Hockey Federation|IIHF]]. There are seven tournament tiers. The top division will begin December 26, 2026, and end with the gold medal game on January 5, 2027.
+
+== Top Division ==
+===Background===
+This marks the 20th time that [[Canada]] will host the competition, as the [[Canada men's national junior ice hockey team|Canadian team]] seeks to earn their 37th medal all time, which would tie rivals [[Russia men's national junior ice hockey team|Russia]]. The tournament returns to [[Edmonton]] for the 5th time, which last hosted the [[2022 World Junior Ice Hockey Championships|2022]] competition. [[Red Deer, Alberta|Red Deer]] also previously co-hosted the [[1995 World Junior Ice Hockey Championships|1995]] competition alongside Edmonton and [[Calgary]].
+
+===Venues===
+The tournament games will be played at two arenas:
+*[[Rogers Place]] in Edmonton, and
+*[[Marchant Crane Centrium]] in Red Deer.
+
+{| class="wikitable" style="text-align:center;"
+|-
+! [[Edmonton]]
+!rowspan=3 colspan=2|{{Location map+ |Canada |width=250 |float=center |caption= |places=
+{{Location map~ |Canada |lat=53.534444 |long=-113.490278 |label=[[Edmonton]]|position=top}}
+{{Location map~ |Canada |lat=52.268056 |long=-113.811111 |label=[[Red Deer, Alberta|Red Deer]]|position=bottom}}
+}}
+! [[Red Deer, Alberta|Red Deer]]
+|-
+! [[Rogers Place]]<br/>Capacity: 18,347
+! [[Marchant Crane Centrium]]<br/>Capacity: 7,111
+|-
+| [[File:Rogers_Place,_Edmonton,_Alberta,_2026-09-27_01.jpg|150px]]
+| [[File:ENMAX_Centrium_Sept_2007.jpg|150px]]
+|}
+
+===Qualified teams===
+{{Further|Russian Ice Hockey Federation (RIHF) v International Ice Hockey Federation (IIHF)}}
+
+Ten teams are scheduled to take part in the competition. [[Norway men's national junior ice hockey team|Norway]] will return for the first time since [[2024 World Junior Ice Hockey Championships|2024]], replacing [[Denmark men's national junior ice hockey team|Denmark]] who were relegated back to Division I, Group A, after finishing last in 2026.
+
+On October 30, 2026, the [[Court of Arbitration for Sport]] released its [[Russian Ice Hockey Federation (RIHF) v International Ice Hockey Federation (IIHF)|decision on an application]] brought by the [[Russian Ice Hockey Federation]], holding that the [[International Ice Hockey Federation|IIHF]] must reinstate Russia to all international competitions, although a method to do such was not prescribed.<ref>{{cite web |title=CAS rules Russia must be allowed back in IIHF events effective immediately |url=https://www.tsn.ca/hockey-canada/article/cas-rules-russia-must-allowed-back-in-iihf-effective-immediately/ |website=TSN |access-date=October 31, 2026 |language=en-CA |date=October 30, 2026}}</ref> The hockey federations of [[Czech Ice Hockey Association|Czechia]], [[Finnish Ice Hockey Association|Finland]], [[Latvian Ice Hockey Federation|Latvia]], [[Norwegian Ice Hockey Association|Norway]], [[Swedish Ice Hockey Association|Sweden]], and [[Swiss Ice Hockey Federation|Switzerland]] reacted by announcing their refusal to face [[Russia men's national junior ice hockey team|Russia]].<ref>{{cite web |last1=Marsden |first1=Emma |title=Map of countries threatening hockey boycotts of Russia |url=https://sports.yahoo.com/articles/map-countries-threatening-hockey-boycotts-135607402.html |website=Yahoo Sports |access-date=November 9, 2026 |date=November 4, 2026}}</ref><ref>{{cite web |title=Switzerland will not play against Russia at World Juniors |url=https://swisshockeynews.ch/en/shn/men/swiss-hockey/national-team/world-juniors/switzerland-will-not-play-against-russia-at-world-juniors |website=Swiss Hockey News |access-date=November 9, 2026 |language=en-us |date=November 7, 2026}}</ref> On November 4, Canadian Prime Minister [[Mark Carney]] said that the [[Immigration, Refugees and Citizenship Canada|Canadian government]] will not grant visas to Russian athletes, staff, and other members of a Russian ice hockey delegation.<ref>{{Cite web |date=November 3, 2026 |title=Carney says Russian team won't be allowed at Alberta's world junior hockey tournament |url=https://www.thecanadianpressnews.ca/prairies_bc/alberta/carney-says-russian-team-wont-be-allowed-at-albertas-world-junior-hockey-tournament/article_2e318eff-db6d-59b4-a3fe-78a14730582d.html |access-date=November 4, 2026 |website=The Canadian Press}}</ref> On November 8, the Norwegian hockey association reported that the IIHF had removed its team from the tournament to make room for Russia.<ref>{{Cite web |date=November 8, 2026 |title=Norway says it has been bumped by the IIHF to allow Russia to compete at world juniors in Canada |url=https://www.cbc.ca/sports/hockey/iihf-norway-bumped-by-iihf-allow-russia-to-compete-world-juniors-9.7414313 |access-date=November 9, 2026 |last1=Wawrow |first1=John |website=CBC Sports}}</ref> On November 15, the IIHF confirmed that due to the Canadian government's position, Russia is unable to participate.<ref>{{Cite web |date=November 15, 2026 |title=IIHF - IIHF statement on the 2027 World Junior Championship |url=https://www.iihf.com/en/news/76925/iihf_statement_on_the_2027_world_junior_championsh |access-date=November 15, 2026 |website=IIHF |language=en}}</ref><ref>{{Cite web |last=Roan |first=Dan |date=November 15, 2026 |title=Russia barred from Junior Ice Hockey World Championships in Canada |url=https://www.bbc.com/sport/ice-hockey/articles/cqkgm0jgv4mdo |access-date=November 16, 2026 |website=BBC Sport |language=en-GB}}</ref> On the same day, the Russian federation announced its intention to appeal the decision to the [[International Olympic Committee]] and seek compensation for the exclusion.<ref>{{Cite web |date=November 15, 2026 |title=The RIHF expresses its strong protest against the IIHF's decision to exclude Russia from the World Junior Championship |url=https://en.fhr.ru/news/item/123599/ |access-date=November 18, 2026 |website=Russia Hockey Federation}}</ref><ref>{{Cite web |last=Ellingworth |first=James |date=November 16, 2026 |title=Russia calls for 'consequences' on Canada after World Juniors hockey ban |url=https://globalnews.ca/news/12152551/world-juniors-hockey-ban-russia-canada/ |access-date=November 18, 2026 |website=Global News}}</ref>
+
+{| class="wikitable sortable"
+|-
+!rowspan=2|Team
+!rowspan=2|Qualification method
+!colspan=4 data-sort-type="number"|Appearance(s){{efn|name=Div|In top division. Results in tiers below are excluded.}}
+!rowspan=2|Previous best performance{{efn|'''Bold''' text indicates they hosted that edition.}}
+|-
+!{{Tooltip|Total|Including this edition}}
+!{{abbr|First|First appearance}}
+!{{abbr|Last|Last appearance}}
+!{{abbr|Streak|Current consecutive appearances streak}}
+|-
+| {{ihj|SWE}}
+| align="center"|First in 2026
+| align="center"|{{abbr|51st|Sweden has taken part in every edition. Hosts in 1979, 1984, 1993, 2000, 2007, 2014, and 2024.}}
+| rowspan=5 align="center"|[[1977 World Junior Ice Hockey Championships|1977]]
+| rowspan=9 align="center"|[[2026 World Junior Ice Hockey Championships|2026]]
+| rowspan=5 align="center"|51
+| {{sort|01|'''Champions''' ([[1981 World Junior Ice Hockey Championships|1981]], [[2012 World Junior Ice Hockey Championships|2012]], [[2026 World Junior Ice Hockey Championships|2026]])}}
+|-
+| {{ihj|CZE|name=Czechia}}
+| align="center"|Second in 2026
+| align="center"|{{abbr|51st|Czechia has taken part in every edition. Hosts in 1994, 2002, 2008, and 2020.}}
+| {{sort|01|'''Champions''' ([[2000 World Junior Ice Hockey Championships|2000]], [[2001 World Junior Ice Hockey Championships|2001]])}}
+|-
+| {{ihj|CAN}}
+| align="center"|Third in 2026
+| align="center"|{{abbr|51st|Canada has taken part in every edition. Hosts in 1978, 1982, 1986, 1991, 1995, 1999, 2003, 2006, 2009, 2010, 2012, 2015, 2017, 2019, 2021, 2022, 2023, and 2025.}}
+| {{sort|01|'''Champions''' (''20 times'')}}{{efn|Canada has won in '''[[1982 World Junior Ice Hockey Championships|1982]]''', [[1985 World Junior Ice Hockey Championships|1985]], [[1988 World Junior Ice Hockey Championships|1988]], [[1990 World Junior Ice Hockey Championships|1990]], '''[[1991 World Junior Ice Hockey Championships|1991]]''', [[1993 World Junior Ice Hockey Championships|1993]], [[1994 World Junior Ice Hockey Championships|1994]], '''[[1995 World Junior Ice Hockey Championships|1995]]''', [[1996 World Junior Ice Hockey Championships|1996]], [[1997 World Junior Ice Hockey Championships|1997]], [[2005 World Junior Ice Hockey Championships|2005]], '''[[2006 World Junior Ice Hockey Championships|2006]]''', [[2007 World Junior Ice Hockey Championships|2007]], [[2008 World Junior Ice Hockey Championships|2008]], '''[[2009 World Junior Ice Hockey Championships|2009]]''', '''[[2015 World Junior Ice Hockey Championships|2015]]''', [[2018 World Junior Ice Hockey Championships|2018]], [[2020 World Junior Ice Hockey Championships|2020]], '''[[2022 World Junior Ice Hockey Championships|2022]]''', and '''[[2023 World Junior Ice Hockey Championships|2023]]'''.}}
+|-
+| {{ihj|FIN}}
+| align="center"|Fourth in 2026
+| align="center"|{{abbr|51st|Finland has taken part in every edition. Hosts in 1980, 1985, 1990, 1998, 2004, and 2016.}}
+| {{sort|01|'''Champions''' ([[1987 World Junior Ice Hockey Championships|1987]], '''[[1998 World Junior Ice Hockey Championships|1998]]''', [[2014 World Junior Ice Hockey Championships|2014]], '''[[2016 World Junior Ice Hockey Championships|2016]]''', [[2019 World Junior Ice Hockey Championships|2019]])}}
+|-
+| {{ihj|USA}}
+| align="center"|Fifth in 2026
+| align="center"|{{abbr|51st|United States have taken part in every edition. Hosts in 1982, 1989, 1996, 2005, 2011, 2018, and 2026.}}
+| {{sort|01|'''Champions''' ([[2004 World Junior Ice Hockey Championships|2004]], [[2010 World Junior Ice Hockey Championships|2010]], [[2013 World Junior Ice Hockey Championships|2013]], [[2017 World Junior Ice Hockey Championships|2017]], [[2021 World Junior Ice Hockey Championships|2021]], [[2024 World Junior Ice Hockey Championships|2024]], [[2025 World Junior Ice Hockey Championships|2025]])}}
+|-
+| {{ihj|SUI}}
+| align="center"|Sixth in 2026
+| align="center"|{{abbr|40th|Switzerland's previous appearances came in 1978, 1980, 1982, 1984, 1986–87, 1991, 1992, 1994, 1996–2008, and 2010–2025. Hosts in 1997.}}
+| align="center"|[[1978 World Junior Ice Hockey Championships|1978]]
+| align="center"|18
+| {{sort|03|Third place ([[1998 World Junior Ice Hockey Championships|1998]])}}
+|-
+| {{ihj|LAT}}
+| align="center"|Seventh in 2026
+| align="center"|{{abbr|12th|Latvia's previous appearances came in 2006, 2009–10, 2012–13, 2017, 2022–2025.}}
+| align="center"|[[2006 World Junior Ice Hockey Championships|2006]]
+| align="center"|6
+| {{sort|07|Seventh place ([[2022 World Junior Ice Hockey Championships|2022]], [[2025 World Junior Ice Hockey Championships|2025]], [[2026 World Junior Ice Hockey Championships|2026]])}}
+|-
+| {{ihj|SVK}}
+| align="center"|Eighth in 2026
+| align="center"|{{abbr|32nd|Slovakia's previous appearances came in 1996–2025.}}
+| align=center|[[1996 World Junior Ice Hockey Championships|1996]]
+| align="center"|32
+| {{sort|03|Third place ([[1999 World Junior Ice Hockey Championships|1999]], [[2015 World Junior Ice Hockey Championships|2015]])}}
+|-
+| {{ihj|GER}}
+| align="center"|Ninth in 2026
+| align="center"|{{abbr|33rd|Germany's previous appearances came in 1977–1986, 1988–89, 1992–1998, 2003, 2005, 2007, 2009, 2011, 2013–15, 2020–2025. Hosts in 1981 and 1992.}}
+| align="center"|[[1977 World Junior Ice Hockey Championships|1977]]
+| align="center"|8
+| {{sort|05|Fifth place ('''[[1981 World Junior Ice Hockey Championships|1981]]''')}}
+|-
+| {{ihj|NOR}}
+| align="center"|Champions of [[2026 World Junior Ice Hockey Championships – Division I#Division I A|2026 Division I A]]
+| align="center"|{{abbr|10th|Norway's previous appearances came in 1979, 1983, 1989–91, 2006, 2011, 2014, and 2024.}}
+| align="center"|[[1979 World Junior Ice Hockey Championships|1979]]
+| align="center"|[[2024 World Junior Ice Hockey Championships|2024]]
+| align="center"|1
+| {{sort|06|Sixth place ([[1990 World Junior Ice Hockey Championships|1990]])}}
+|}
+{{notelist}}
+
+===Match officials===
+The match officials assigned by the IIHF to officiate the competition have not yet been announced.
+
+===Rosters===
+{{main|2027 World Junior Ice Hockey Championships rosters}}
+To be eligible as a junior player, a player cannot have been born earlier than 2007. A maximum of 22 skaters and 3 goalkeepers can be named to a roster, with a maximum of 20 skaters and 2 goalkeepers dressing each game.
+
+=== Preliminary round ===
+==== Seeding ====
+The preliminary group distribution is based on the order of finish at the [[2026 World Junior Ice Hockey Championships|2026 World Junior Championship]], with promoted Norway taking the place of relegated Denmark. Tournament organizers did not exercise the option to swap two of the teams to boost attendance.<ref>{{cite web |url=https://thehockeynews.com/international/latest-news/probable-groups-for-2027-world-juniors-in-alberta|title=Probable Groups For 2027 World Juniors In Alberta|work=[[The Hockey News]]|access-date=January 5, 2026}}</ref><ref>{{cite web |title=IIHF World Junior Championship 2027 Schedule {{!}} Edmonton & Red Deer, Alberta {{!}} Hockey Canada |url=https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27/world-championship/stats/schedule |access-date=October 31, 2026 |language=en-ca}}</ref><ref>{{cite web |title=2027 IIHF World Junior Championship |url=https://stats.iihf.com/hydra/781/ |website=IIHF |access-date=November 4, 2026}}</ref>
+
+{{col-begin}}
+{{col-2}}
+;Group A <br>([[Marchant Crane Centrium]])
+*{{ihj|SWE}} (1)
+*{{ihj|FIN}} (4)
+*{{ihj|USA}} (5)
+*{{ihj|SVK}} (8)
+*{{ihj|GER}} (9)
+{{col-2}}
+;Group B <br>([[Rogers Place]])
+*{{ihj|CZE|name=Czechia}} (2)
+*{{ihj|CAN}} (3) '''(H)'''
+*{{ihj|SUI}} (6)
+*{{ihj|LAT}} (7)
+*{{ihj|NOR}} (11–Promoted)
+{{col-end}}
+
+{| class="wikitable collapsible collapsed"
+|-
+! {{Anchor|Tiebreakers}} Tie-breaking criteria<ref>{{Cite web |title=IIHF - Tournament Info 2027 IIHF WORLD JUNIOR CHAMPIONSHIP |url=https://www.iihf.com/en/events/2027/wm20/tournamentinfo/69912/tournament_format |access-date=November 4, 2026 |website=IIHF |language=en}}</ref>
+|-
+|The ranking of teams in the group stage was determined as follows:
+
+# points;
+# head-to-head points;
+# head-to-head goal difference;
+# head-to-head number of goals scored;
+# result against closest best-ranked team outside tied teams;
+# result against next best-ranked team outside tied teams;
+# seeding before tournament.
+|}
+
+''All times are local, [[Central Time Zone|CST]] ([[UTC−06:00|UTC−6]]).''
+
+====Group A====
+{{#invoke:Sports table|main|style=WL OT
+|update=future |start_date=December 26, 2026
+|source=[https://stats.iihf.com/hydra/781/ IIHF]
+
+|class_rules=[[#Tiebreakers|Tiebreakers]]
+|team_order=SWE, FIN, USA, SVK, GER
+
+|win_SWE=0 |OTwin_SWE=0 |OTloss_SWE=0 |loss_SWE=0 |gf_SWE=0 |ga_SWE=0
+|win_FIN=0 |OTwin_FIN=0 |OTloss_FIN=0 |loss_FIN=0 |gf_FIN=0 |ga_FIN=0
+|win_USA=0 |OTwin_USA=0 |OTloss_USA=0 |loss_USA=0 |gf_USA=0 |ga_USA=0 
+|win_SVK=0 |OTwin_SVK=0 |OTloss_SVK=0 |loss_SVK=0 |gf_SVK=0 |ga_SVK=0
+|win_GER=0 |OTwin_GER=0 |OTloss_GER=0 |loss_GER=0 |gf_GER=0 |ga_GER=0
+
+|name_SWE={{ihj|SWE}}
+|name_FIN={{ihj|FIN}}
+|name_USA={{ihj|USA}}
+|name_SVK={{ihj|SVK}}
+|name_GER={{ihj|GER}}
+
+|result1=Q |result2=Q |result3=Q |result4=Q |result5=R
+|res_col_header=Q
+|col_Q=green1 |text_Q=[[#Quarterfinals|Quarterfinals]]
+|col_R=red1 |text_R=[[#Relegation round|Relegation round]]
+}}
+
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2026
+| time        = 2:30pm
+| team1       = {{ihj-rt|SWE}}
+| score       = 
+| team2       = {{ihj|FIN}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2026
+| time        = 7:30pm
+| team1       = {{ihj-rt|USA}}
+| score       = 
+| team2       = {{ihj|GER}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2026
+| time        = 2:30pm
+| team1       = {{ihj-rt|SVK}}
+| score       = 
+| team2       = {{ihj|SWE}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2026
+| time        = 7:30pm
+| team1       = {{ihj-rt|GER}}
+| score       = 
+| team2       = {{ihj|FIN}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 28, 2026
+| time        = 2:30pm
+| team1       = {{ihj-rt|SVK}}
+| score       = 
+| team2       = {{ihj|USA}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2026
+| time        = 2:30pm
+| team1       = {{ihj-rt|FIN}}
+| score       = 
+| team2       = {{ihj|USA}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2026
+| time        = 7:30pm
+| team1       = {{ihj-rt|SWE}}
+| score       = 
+| team2       = {{ihj|GER}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 30, 2026
+| time        = 4:30pm
+| team1       = {{ihj-rt|GER}}
+| score       = 
+| team2       = {{ihj|SVK}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2026
+| time        = 2:30pm
+| team1       = {{ihj-rt|FIN}}
+| score       = 
+| team2       = {{ihj|SVK}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2026
+| time        = 7:30pm
+| team1       = {{ihj-rt|USA}}
+| score       = 
+| team2       = {{ihj|SWE}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+====Group B====
+{{#invoke:Sports table|main|style=WL OT
+|update=future |start_date=December 26, 2026
+|source=[https://stats.iihf.com/hydra/781/ IIHF]
+
+|class_rules=[[#Tiebreakers|Tiebreakers]]
+|team_order=CZE, CAN, SUI, LAT, NOR
+
+|win_CZE=0 |OTwin_CZE=0 |OTloss_CZE=0 |loss_CZE=0 |gf_CZE=0 |ga_CZE=0
+|win_CAN=0 |OTwin_CAN=0 |OTloss_CAN=0 |loss_CAN=0 |gf_CAN=0 |ga_CAN=0 |status_CAN=H
+|win_SUI=0 |OTwin_SUI=0 |OTloss_SUI=0 |loss_SUI=0 |gf_SUI=0 |ga_SUI=0 
+|win_LAT=0 |OTwin_LAT=0 |OTloss_LAT=0 |loss_LAT=0 |gf_LAT=0 |ga_LAT=0
+|win_NOR=0 |OTwin_NOR=0 |OTloss_NOR=0 |loss_NOR=0 |gf_NOR=0 |ga_NOR=0
+
+|name_CZE={{ihj|CZE|name=Czechia}}
+|name_CAN={{ihj|CAN}}
+|name_SUI={{ihj|SUI}}
+|name_LAT={{ihj|LAT}}
+|name_NOR={{ihj|NOR}}
+
+|result1=Q |result2=Q |result3=Q |result4=Q |result5=R
+|res_col_header=Q
+|col_Q=green1 |text_Q=[[#Quarterfinals|Quarterfinals]]
+|col_R=red1 |text_R=[[#Relegation round|Relegation round]]
+}}
+
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2026
+| time        = 12:00pm
+| team1       = {{ihj-rt|CZE|name=Czechia}}
+| score       = 
+| team2       = {{ihj|NOR}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2026
+| time        = 5:00pm
+| team1       = {{ihj-rt|CAN}}
+| score       = 
+| team2       = {{ihj|SUI}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2026
+| time        = 12:00pm
+| team1       = {{ihj-rt|LAT}}
+| score       = 
+| team2       = {{ihj|CZE|name=Czechia}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2026
+| time        = 5:00pm
+| team1       = {{ihj-rt|SUI}}
+| score       = 
+| team2       = {{ihj|NOR}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 28, 2026
+| time        = 5:00pm
+| team1       = {{ihj-rt|CAN}}
+| score       = 
+| team2       = {{ihj|LAT}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2026
+| time        = 12:00pm
+| team1       = {{ihj-rt|SUI}}
+| score       = 
+| team2       = {{ihj|CZE|name=Czechia}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2026
+| time        = 5:00pm
+| team1       = {{ihj-rt|NOR}}
+| score       = 
+| team2       = {{ihj|CAN}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 30, 2026
+| time        = 1:00pm
+| team1       = {{ihj-rt|NOR}}
+| score       = 
+| team2       = {{ihj|LAT}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2026
+| time        = 12:00pm
+| team1       = {{ihj-rt|LAT}}
+| score       = 
+| team2       = {{ihj|SUI}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = [[Team Canada New Year's Eve game|December 31]], 2026
+| time        = 5:00pm
+| team1       = {{ihj-rt|CZE|name=Czechia}}
+| score       = 
+| team2       = {{ihj|CAN}}
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+===Relegation round===
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2027
+| time        = 10:00am
+| team1       = 5A
+| score       = 
+| team2       = 5B
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+===Playoff round===
+Quarterfinal winners will be reseeded for the semifinals in accordance with the following ranking:
+
+#Placement in group
+#Points in preliminary round
+#Goal differential in preliminary round
+#Number of goals scored in preliminary round
+#Seeding coming into the tournament
+
+{| class="wikitable sortable" style="text-align:center;"
+! Rank !! Team !! Group !! {{Tooltip|Pos|Position in the group}} !! {{Tooltip|Pts|Points}} !! {{Tooltip|GD|Goal difference}} !! {{Tooltip|GF|Goals scored for}} !! {{Tooltip|Seed|Seeding coming into the tournament}}
+|- 
+| '''1''' || style="text-align:left;" |  ||  || 1 ||  ||  ||  || 
+|- 
+| '''2''' || style="text-align:left;" |  ||  || 1 ||  ||  ||  || 
+|- 
+| '''3''' || style="text-align:left;" |  ||  || 2 ||  ||  ||  || 
+|- 
+| '''4''' || style="text-align:left;" |  ||  || 2 ||  ||  ||  || 
+|- 
+| '''5''' || style="text-align:left;" |  ||  || 3 ||  ||  ||  || 
+|- 
+| '''6''' || style="text-align:left;" |  ||  || 3 ||  ||  ||  || 
+|-
+| '''7''' || style="text-align:left;" |  ||  || 4 ||  ||  ||  || 
+|-
+| '''8''' || style="text-align:left;" |  ||  || 4 ||  ||  ||  || 
+|}
+
+====Bracket====
+{{#invoke:RoundN|N8
+|widescore=yes|bold_winner=high
+|3rdplace=yes
+|RD1=Quarterfinals
+|RD2=Semifinals
+|RD3=Final
+|Consol=Third place
+<!-- Date-Place/Team 1/Score 1/Team 2/Score 2 -->
+<!-- quarter finals -->
+|node_function{orphan} January 2|{{RDseed|1A}}||{{RDseed|4B}}|
+|node_function{orphan} January 2|{{RDseed|2A}}||{{RDseed|3B}}|
+|node_function{orphan} January 2|{{RDseed|1B}}||{{RDseed|4A}}|
+|node_function{orphan} January 2|{{RDseed|2B}}||{{RDseed|3A}}|
+<!-- semifinals -->
+|January 4 – Rogers Place||||
+|January 4 – Rogers Place||||
+<!-- final -->
+|January 5 – Rogers Place||||
+<!-- third place -->
+|January 5 – Rogers Place||||
+}}
+
+====Quarterfinals====
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2027
+| time        = 12:00pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2027
+| time        = 2:30pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2027
+| time        = 5:00pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Marchant Crane Centrium]], [[Red Deer, Alberta|Red Deer]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2027
+| time        = 7:30pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+====Semifinals====
+{{Ice hockey box
+| bg          = 
+| date        = January 4, 2027
+| time        = 3:30pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 4, 2027
+| time        = 7:30pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+====Bronze medal game====
+{{Ice hockey box
+| bg          = #ffdab9
+| date        = January 5, 2027
+| time        = 3:30pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+====Gold medal game====
+{{Ice hockey box
+| bg          = #f7f6a8
+| date        = January 5, 2027
+| time        = 7:30pm
+| team1       = 
+| score       = 
+| team2       = 
+| progression = 
+| periods     = 
+| goalie1     = 
+| goalie2     = 
+| goals1      = 
+| goals2      = 
+| attendance  = 
+| stadium     = [[Rogers Place]], [[Edmonton]]
+| official    = 
+| official2   = 
+| linesman    = 
+| linesman2   = 
+| reference   = 
+| penalties1  = 
+| penalties2  = 
+| shots1      = 
+| shots2      = 
+}}
+
+==Division I==
+{{main|2027 World Junior Ice Hockey Championships – Division I}}
+
+===Division I A===
+The Division I A tournament will be played in [[Budapest]], [[Hungary]], between December 6 and 12, 2026.
+{{#lst:2027 World Junior Ice Hockey Championships – Division I|Div IA Group}}
+{{#lst:2027 World Junior Ice Hockey Championships – Division I|Div IA Bracket}}
+
+===Division I B===
+The Division I B tournament will be played in [[Krynica-Zdrój]], [[Poland]], between December 5 and 11, 2026.
+{{#lst:2027 World Junior Ice Hockey Championships – Division I|Div IB Group}}
+{{#lst:2027 World Junior Ice Hockey Championships – Division I|Div IB Bracket}}
+
+==Division II==
+{{main|2027 World Junior Ice Hockey Championships – Division II}}
+
+===Division II A===
+The Division II A tournament will be played in [[Zagreb]], [[Croatia]], between January 10 and 16, 2027.
+{{#lst:2027 World Junior Ice Hockey Championships – Division II|Div IIA Group}}
+{{#lst:2027 World Junior Ice Hockey Championships – Division II|Div IIA Bracket}}
+
+===Division II B===
+The Division II B tournament will be played in [[Belgrade]], [[Serbia]], between January 17 and 23, 2027.
+{{#lst:2027 World Junior Ice Hockey Championships – Division II|Div IIB Group}}
+{{#lst:2027 World Junior Ice Hockey Championships – Division II|Div IIB Bracket}}
+
+==Division III==
+{{main|2027 World Junior Ice Hockey Championships – Division III}}
+
+===Division III A===
+The Division III A tournament will be played in [[Istanbul]], [[Turkey]], between January 18 and 24, 2027.
+*{{ihj|BEL}}
+*{{ihj|BUL}}
+*{{ihj|ISL}} – relegated from Division II B
+*{{ihj|KGZ}} – promoted from Division III B
+*{{ihj|THA}}
+*{{ihj|TUR}}
+
+===Division III B===
+The Division III B tournament will be played in [[Sarajevo]], [[Bosnia and Herzegovina]], between February 3 and 8, 2027.
+*{{ihj|BIH}} – relegated from Division III A
+*{{ihj|HKG}}
+*{{ihj|LUX}}
+*{{ihj|MEX}}
+*{{ihj|RSA}}
+
+==Division IV==
+{{main|2027 World Junior Ice Hockey Championships – Division IV}}
+
+The Division IV tournament will be played in [[Tbilisi]], [[Georgia (country)|Georgia]], between January 10 and 16, 2027.
+*{{ihj|GEO}}
+*{{ihj|IND}}
+*{{ihj|IRN}} – relegated from Division III B
+*{{ihj|TKM}}
+
+==References==
+{{Reflist}}
+
+{{World Junior Ice Hockey Championships}}
+{{2026–27 in men's ice hockey}}
+
+{{DEFAULTSORT:Ice Hockey, World Junior Championships, 2027}}
+[[Category:2027 World Junior Ice Hockey Championships| ]]
+[[Category:World Junior Ice Hockey Championships|2027]]
+[[Category:2026 in ice hockey|World Junior Championships]]
+[[Category:2027 in ice hockey|World Junior Championships]]
+[[Category:International ice hockey competitions hosted by Canada|World Junior Championships, 2027]]
+[[Category:Junior ice hockey in Canada|World Junior Championships, 2027]]
+[[Category:December 2026 sports events in Canada]]
+[[Category:January 2027 sports events in Canada]]
+[[Category:Ice hockey competitions in Edmonton|2027]]
+[[Category:Sports competitions in Red Deer, Alberta]]
+[[Category:2026 in sports in Alberta]]
+[[Category:2027 in sports in Alberta]]
+[[Category:2026 in youth sport]]
+[[Category:2027 in youth sport]]

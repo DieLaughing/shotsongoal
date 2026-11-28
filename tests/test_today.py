@@ -34,3 +34,14 @@ def test_live_scores_tv_and_pwhl():
     assert [i["text"] for i in today.items(day, NOW)] == ["NHL: COL 1, UTA 2 (end of 2nd)", "NHL: 1 more game from 7:30\u00a0PM", "On national TV: BOS at TOR, 7:30\u00a0PM (TNT, SN)"]
     pw = [{**game(9, "2026-12-31T23:00:00Z", away="BOS", home="MTL"), "date": "2026-12-31"}]
     assert today.items(None, NOW, pw)[0]["text"] == "PWHL: BOS at MTL, 6\u00a0PM"
+
+
+def test_world_juniors_line():
+    wj = lambda i, start, state="pre": {**game(i, start, state, away="WJ-CAN", home="WJ-SUI"), "date": "2026-12-31", "league": "wjc"}
+    xmas = {"date": "2026-12-25", "games": []}            # no NHL slate today
+    assert today.items(xmas, NOW, wjc_games=[wj(1, "2027-01-01T00:00:00Z")])[0]["text"] == "World Juniors: CAN vs SUI, 7\u00a0PM"
+    two = [wj(1, "2026-12-31T23:00:00Z"), wj(2, "2027-01-01T01:30:00Z")]
+    assert today.items(None, NOW, wjc_games=two)[0]["text"] == "World Juniors: 2 games from 6\u00a0PM"
+    two[0]["state"] = "live"
+    day = {"date": "2026-12-31", "games": [game(3, "2027-01-01T00:00:00Z")]}
+    assert [i["text"] for i in today.items(day, NOW, wjc_games=two)] == ["NHL: 1 game from 7\u00a0PM", "World Juniors: CAN vs SUI, live now"]

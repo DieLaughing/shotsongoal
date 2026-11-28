@@ -36,7 +36,20 @@ def _national(g: dict) -> list[str]:
     return sorted(nets, key=lambda n: BIG.index(n) if n in BIG else 99)
 
 
-def items(day: dict | None, now: datetime | None = None, pwhl_games: list | None = None) -> list[dict]:
+def _wjc(games: list[dict], today: str) -> dict | None:
+    """One line for the World Juniors: the live game, the only game left, or how many are left and from when."""
+    left = sorted((g for g in games if g.get("date") == today and g.get("state") in ("pre", "live")), key=lambda g: g["start"])
+    if not left:
+        return None
+    vs = lambda g: f"{g['away']['abbr'].removeprefix('WJ-')} vs {g['home']['abbr'].removeprefix('WJ-')}"
+    on = next((g for g in left if g["state"] == "live"), None)
+    text = (f"World Juniors: {vs(on)}, live now" if on else f"World Juniors: {vs(left[0])}, {clock(left[0]['start'])}"
+            if len(left) == 1 else f"World Juniors: {len(left)} games from {clock(left[0]['start'])}")
+    return {"text": text, "href": f"{APP}#/picks", "live": bool(on)}
+
+
+def items(day: dict | None, now: datetime | None = None, pwhl_games: list | None = None,
+          wjc_games: list | None = None) -> list[dict]:
     """[{"text", "href", "live"}] for today's slate, all from saved data:
     showcase games by name (Winter Classic: COL at UTA, 8 PM), up to LIVE_SHOWN live scores, the rest of the NHL as a
     count, the biggest national TV game still to come, and the PWHL's games. Games already over drop out."""
@@ -62,11 +75,15 @@ def items(day: dict | None, now: datetime | None = None, pwhl_games: list | None
             bits = ([f"{more_live} more live"] if more_live > 0 else []) + (
                 [f"{len(later)} {'more ' if live else ''}game{'' if len(later) == 1 else 's'} from {clock(later[0]['start'])}"] if later else [])
             out.append({"text": "NHL: " + ", ".join(bits), "href": APP, "live": False})
+        if wj := _wjc(wjc_games or [], today):   # ahead of the TV game: the landing page shows 4 lines from here at most
+            out.append(wj)
         rank = lambda g: (BIG.index(_national(g)[0]) if _national(g)[0] in BIG else 99, g["start"])
         tv = min((g for g in later if _national(g)), key=rank, default=None)
         if tv:
             out.append({"text": f"On national TV: {tv['away']['abbr']} at {tv['home']['abbr']}, {clock(tv['start'])} "
                                 f"({', '.join(_national(tv)[:3])})", "href": f"{APP}#/game/{tv['id']}", "live": False})
+    if not (day and day.get("date") == today) and (wj := _wjc(wjc_games or [], today)):   # no NHL slate (Christmas)
+        out.append(wj)
     pw = [g for g in pwhl_games or [] if g.get("date") == today and g.get("state") in ("pre", "live") and g.get("start")]
     if pw:
         pw.sort(key=lambda g: g["start"])

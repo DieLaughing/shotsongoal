@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import moneypuck, ncaa, nhl, odds, pwhl, weather, wire
+from . import moneypuck, ncaa, nhl, odds, pwhl, weather, wire, wjc
 from .teams import COLLEGE_INFO, TEAMS as NHL_TEAMS
 from .db import Store, parse_iso
 
@@ -41,6 +41,8 @@ INDEX_TTL = timedelta(hours=12)       # search: every player on every roster
 NEWS_TTL = timedelta(minutes=10)      # ESPN moves and headlines, Sportsnet
 INSIDER_TTL = timedelta(minutes=2)    # Bluesky: rumours move fast
 WIRE_POLL = 120
+WJC_POLL = 600                        # seconds between reads of the World Juniors article while the tournament shows
+WJC_KEEP = timedelta(days=60)
 WIRE_MAX_AGE = timedelta(days=30)
 PWHL_LIVE = timedelta(seconds=15)     # PWHL scoreboard while a game is on or about to start
 PWHL_IDLE = timedelta(minutes=30)     # ... and otherwise
@@ -768,8 +770,33 @@ class Feed:
                 log.warning("scoreboard pass took %.1f s", took)
             await asyncio.sleep(LIVE_POLL if self.busy else 30)
 
+    def wjc_games(self, now: datetime | None = None) -> list[dict]:
+        """This tournament's World Juniors games from the saved copy (never waits on Wikipedia; the background loop
+        reads the article every WJC_POLL while it shows)."""
+        now = now or datetime.now(timezone.utc)
+        hit = self.store.get(f"wjc:{wjc.year_for(now.astimezone(EASTERN).date())}")
+        return wjc.with_states(hit["data"], now) if hit else []
+
+    async def wjc_day(self, date: str) -> dict:
+        return wjc.day(self.wjc_games(), date)
+
+    async def refresh_wjc(self) -> None:
+        """Read the article. A score is only kept once two reads agree (wjc.build), so the scores read this time are
+        saved for the next read to compare with. An article with no games (blanked, renamed) leaves the saved copy."""
+        now = datetime.now(timezone.utc)
+        year = wjc.year_for(now.astimezone(EASTERN).date())
+        _, text = await wjc.fetch(year)
+        seen = self.store.get(f"wjc:seen:{year}")
+        games, read = wjc.build(wjc.parse(text), seen["data"] if seen else {}, now)
+        if not games:
+            log.warning("World Juniors %s: no games in the article; keeping the saved copy", year)
+            return
+        with self.store.batch():
+            self.store.put(f"wjc:{year}", games, WJC_KEEP)
+            self.store.put(f"wjc:seen:{year}", read, WJC_KEEP)
+
     async def _background_loop(self) -> None:
-        last_standings = last_wire = last_career = last_fights = last_odds = last_players = 0.0
+        last_standings = last_wire = last_career = last_fights = last_odds = last_players = last_wjc = 0.0
         last_detail: dict[int, float] = {}
         while True:
             started = time.time()
@@ -814,6 +841,12 @@ class Feed:
                 if now - last_odds >= ODDS_POLL:
                     last_odds = now
                     await self.refresh_totals()
+                if now - last_wjc >= WJC_POLL and wjc.showing(datetime.now(EASTERN).date()):
+                    last_wjc = now
+                    try:
+                        await self.refresh_wjc()
+                    except Exception as exc:   # Wikipedia down: the saved copy stays, the rest of the pass carries on
+                        log.warning("World Juniors refresh failed: %r", exc)
                 if now - last_players >= 3600 and not self.busy:   # search index + MoneyPuck, quiet times only
                     last_players = now
                     self.refresh_later("search:index", self.search_index)

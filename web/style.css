@@ -685,6 +685,9 @@ body.league-pwhl .league button.on { background: var(--accent); color: var(--on-
 .league-head.pwhl::before { background: #163F36; }
 :root[data-scheme="dark"] .league-head.pwhl::before { background: #B3DFD7; }
 .league-head.ncaam::before, .league-head.ncaaw::before { background: #2E6DB4; }
+.league-head.wjc::before { background: #c8102e; }   /* World Juniors: IIHF red */
+.wjc-credit { margin: 6px 2px 2px; }
+.pick-friends.medal { color: var(--accent); }
 @media (max-width: 440px) { .league button { padding: 5px 7px; } }
 @media (max-width: 400px) { .league button { padding: 5px 5px; font-size: 12px; } }
 

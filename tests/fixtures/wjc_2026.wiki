@@ -1,0 +1,1233 @@
+<!-- English Wikipedia, "2026 World Junior Ice Hockey Championships", revision 1388234778 (https://en.wikipedia.org/w/index.php?oldid=1388234778), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Test fixture for sog/wjc.py. -->
+{{Short description|Ice hockey tournament in Minneapolis–Saint Paul}}
+{{Use mdy dates|date=January 2026}}
+{{Infobox International Ice Hockey Competition
+| tourney_name = IIHF World Junior Championship
+| year = 2026
+| other_titles =
+| image = 2026 IIHF World Junior Championship logo.png
+| size = x250px
+| caption =
+| country = United States
+| city = [[Minneapolis]]<br>[[Saint Paul, Minnesota|Saint Paul]]
+| dates = December 26, 2025 –<br>January 5, 2026
+| num_teams = 10
+| venues = [[Grand Casino Arena]]<br>[[3M Arena at Mariucci]]
+| type = ihj
+| winners = SWE
+| count = 3
+| second = {{ihj|CZE|name=Czechia}}
+| third = CAN
+| fourth = FIN
+| games = 29
+| goals = 221
+| attendance = 184708
+| scoring_leader = {{flagicon|CAN}} [[Michael Hage]]
+| points = 15
+| mvp = {{flagicon|CZE}} [[Vojtěch Čihař]]
+| prevseason = [[2025 World Junior Ice Hockey Championships|2025]]
+| nextseason = ''[[2027 World Junior Ice Hockey Championships|2027]]''
+| website = [https://www.iihf.com/en/events/2026/wm20 www.iihf.com]
+| updated = 
+}}
+
+The '''2026 World Junior Ice Hockey Championships''' (''2026 WJC'') was the 50th [[IIHF World Junior Championship|Ice Hockey World Junior Championships]], held from December 26, 2025, to January 5, 2026. [[Sweden men's national junior ice hockey team|Sweden]] won their third championship (first since [[2012 World Junior Ice Hockey Championships|2012]]), defeating [[Czech Republic men's national junior ice hockey team|Czechia]] 4–2 in the gold medal game.<ref name="Tournaments">{{cite web |title=IIHF - Tournaments |url=https://www.iihf.com/en/tournaments?tournamentType=WM20&selectedSeason=2026&tournamentCategory=worlds |website=IIHF International Ice Hockey Federation |access-date=June 4, 2025 |language=en}}</ref>
+
+==Top Division==
+===Background===
+The tournament returned to [[Minneapolis–Saint Paul]] after being previously co-hosted there in [[1982 World Junior Ice Hockey Championships|1982]]. This was the seventh time that the [[United States]] hosted the WJC and first time since [[2018 World Junior Ice Hockey Championships|2018]].<ref>{{cite web|url=https://teamusa.usahockey.com/news_article/show/1296031|title=USA Hockey Selects Twin Cities of Saint Paul and Minneapolis to Host 2026 IIHF World Junior Hockey Championship|website=USA Hockey|date=January 5, 2024|access-date=September 28, 2024}}</ref><ref>{{Cite web |title=IIHF - Host State Information |url=https://www.iihf.com/en/events/2026/wm20/static/64816/host_state_information |access-date=January 26, 2025 |website=IIHF International Ice Hockey Federation |language=en}}</ref>
+
+===Venues===
+The tournament games were played at two arenas:<ref>{{cite web|url=https://www.espn.com/nhl/story/_/id/39246446/minneapolis-st-paul-host-2026-world-junior-hockey-championship|title=
+Minneapolis-St. Paul to host 2026 World Junior Hockey Championship|website=ESPN.com|date=January 5, 2024|access-date=September 28, 2024}}</ref><ref>{{Cite web |title=IIHF - Grand Casino Arena |url=https://www.iihf.com/en/events/2026/wm20/static/64827/xcel_energy_center |access-date=January 26, 2025 |website=IIHF International Ice Hockey Federation |language=en}}</ref><ref>{{Cite web |title=IIHF - 3M Arena at Mariucci |url=https://www.iihf.com/en/events/2026/wm20/static/64811/3m_arena_at_mariucci |access-date=January 26, 2025 |website=IIHF International Ice Hockey Federation |language=en}}</ref>
+*[[Grand Casino Arena]] in [[Saint Paul, Minnesota|Saint Paul]], and
+*[[3M Arena at Mariucci]] in [[Minneapolis]].
+
+{| class="wikitable" style="text-align:center;"
+|-
+! [[Saint Paul, Minnesota|Saint Paul]]
+!rowspan=3 colspan=2|{{Location map |United States |width=250 |float=center |caption= |lat=44.944167 |long=-93.103889 |label=[[Minneapolis–Saint Paul]]|position=top
+}}
+! [[Minneapolis]]
+|-
+! [[Grand Casino Arena]]<br/>Capacity: 17,954
+! [[3M Arena at Mariucci]]<br/>Capacity: 10,257
+|-
+| [[File:XcelEnergyCenteroverview.jpg|150px]]
+| [[File:Mariucci Arena with flags.jpg|150px]]
+|}
+
+===Qualified teams===
+Ten teams took part in the competition. [[Denmark men's national junior ice hockey team|Denmark]] returned for the first time since [[2019 World Junior Ice Hockey Championships|2019]], replacing [[Kazakhstan men's national junior ice hockey team|Kazakhstan]] who were relegated back to Division I, Group A, after finishing last in 2025.
+{| class="wikitable sortable"
+|-
+!rowspan=2|Team
+!rowspan=2|Qualification method
+!colspan=4 data-sort-type="number"|Appearance(s){{efn|name=Div|In top division. Results in tiers below are excluded.}}
+!rowspan=2|Previous best performance{{efn|'''Bold''' text indicates they hosted that edition.}}
+|-
+!{{Tooltip|Total|Including this edition}}
+!{{abbr|First|First appearance}}
+!{{abbr|Last|Last appearance}}
+!{{abbr|Streak|Current consecutive appearances streak}}
+|-
+| {{ihj|USA}} 
+| align="center"|First in [[2025 World Junior Ice Hockey Championships|2025]] 
+| align="center"|{{abbr|50th|United States have taken part in every edition. Hosts in 1982, 1989, 1996, 2005, 2011 and 2018.}}
+| align="center" rowspan=5|[[1977 World Junior Ice Hockey Championships|1977]]
+| rowspan=9 align="center"|[[2025 World Junior Ice Hockey Championships|2025]]
+| align="center" |50
+| {{sort|01|'''Champions''' ([[2004 World Junior Ice Hockey Championships|2004]], [[2010 World Junior Ice Hockey Championships|2010]], [[2013 World Junior Ice Hockey Championships|2013]], [[2017 World Junior Ice Hockey Championships|2017]], [[2021 World Junior Ice Hockey Championships|2021]], [[2024 World Junior Ice Hockey Championships|2024]], [[2025 World Junior Ice Hockey Championships|2025]])}}
+|-
+| {{ihj|FIN}} 
+| align="center"|Second in 2025
+| align="center"|{{abbr|50th|Finland have taken part in every edition. Hosts in 1980, 1985, 1990, 1998, 2004 and 2016.}}
+| align="center"|50
+| {{sort|01|'''Champions''' ([[1987 World Junior Ice Hockey Championships|1987]], '''[[1998 World Junior Ice Hockey Championships|1998]]''', [[2014 World Junior Ice Hockey Championships|2014]], '''[[2016 World Junior Ice Hockey Championships|2016]]''', [[2019 World Junior Ice Hockey Championships|2019]])}}
+|-
+| {{ihj|CZE|name=Czechia}} 
+| align="center"|Third in 2025
+| align="center"|{{abbr|50th|Czechia have taken part in every edition. Hosts in 1994, 2002, 2008 and 2020.}}
+| align="center"|50
+| {{sort|01|'''Champions''' ([[2000 World Junior Ice Hockey Championships|2000]], [[2001 World Junior Ice Hockey Championships|2001]])}}
+|-
+| {{ihj|SWE}} 
+| align="center"|Fourth in 2025
+| align="center"|{{abbr|50th|Sweden have taken part in every edition. Hosts in 1979, 1984, 1993, 2000, 2007, 2014 and 2024.}}
+| align="center"|50
+| {{sort|01|'''Champions''' ([[1981 World Junior Ice Hockey Championships|1981]], [[2012 World Junior Ice Hockey Championships|2012]])}} 
+|-
+| {{ihj|CAN}} 
+| align="center"|Fifth in 2025
+| align="center"|{{abbr|50th|Canada have taken part in every edition. Hosts in 1978, 1982, 1986, 1991, 1995, 1999, 2003, 2006, 2009, 2010, 2012, 2015, 2017, 2019, 2021, 2022, 2023 and 2025.}}
+| align="center"|50
+| {{sort|01|'''Champions''' (''20 times'')}}{{efn|Canada have won in '''[[1982 World Junior Ice Hockey Championships|1982]]''', [[1985 World Junior Ice Hockey Championships|1985]], [[1988 World Junior Ice Hockey Championships|1988]], [[1990 World Junior Ice Hockey Championships|1990]], '''[[1991 World Junior Ice Hockey Championships|1991]]''', [[1993 World Junior Ice Hockey Championships|1993]], [[1994 World Junior Ice Hockey Championships|1994]], '''[[1995 World Junior Ice Hockey Championships|1995]]''', [[1996 World Junior Ice Hockey Championships|1996]], [[1997 World Junior Ice Hockey Championships|1997]], [[2005 World Junior Ice Hockey Championships|2005]], '''[[2006 World Junior Ice Hockey Championships|2006]]''', [[2007 World Junior Ice Hockey Championships|2007]], [[2008 World Junior Ice Hockey Championships|2008]], '''[[2009 World Junior Ice Hockey Championships|2009]]''', '''[[2015 World Junior Ice Hockey Championships|2015]]''', [[2018 World Junior Ice Hockey Championships|2018]], [[2020 World Junior Ice Hockey Championships|2020]], '''[[2022 World Junior Ice Hockey Championships|2022]]''' and '''[[2023 World Junior Ice Hockey Championships|2023]]'''.}}
+|-
+| {{ihj|SVK}} 
+| align="center"|Sixth in 2025 
+| align="center"|{{abbr|31st|Slovakia's previous appearances came in 1996–2025.}}
+| align=center|[[1996 World Junior Ice Hockey Championships|1996]]
+| align="center"|31 
+| {{sort|03|Third place ([[1999 World Junior Ice Hockey Championships|1999]], [[2015 World Junior Ice Hockey Championships|2015]])}}
+|-
+| {{ihj|LAT}} 
+| align="center"|Seventh in 2025 
+| align="center"|{{abbr|11th|Latvia's previous appearances came in 2006, 2009, 2010, 2012, 2013, 2017, 2022–2025.}}
+| align="center"|[[2006 World Junior Ice Hockey Championships|2006]] 
+| align="center"|5
+| {{sort|07|Seventh place ([[2022 World Junior Ice Hockey Championships|2022]], [[2025 World Junior Ice Hockey Championships|2025]])}}
+|-
+| {{ihj|SUI}} 
+| align="center"|Eighth in 2025 
+| align="center"|{{abbr|39th|Switzerland's previous appearances came in 1978, 1980, 1982, 1984, 1986, 1987, 1991, 1992, 1994, 1996–2008 and 2010–2025. Hosts in 1997.}}
+| align="center"|[[1978 World Junior Ice Hockey Championships|1978]] 
+| align="center"|17
+| {{sort|03|Third place ([[1998 World Junior Ice Hockey Championships|1998]])}}
+|-
+| {{ihj|GER}} 
+| align="center"|Ninth in 2025 
+| align="center"|{{abbr|32nd|Germany's previous appearances came in 1977–1986, 1988, 1989, 1992–1998, 2003, 2005, 2007, 2009, 2011, 2013, 2014, 2015, 2020–2025. Hosts in 1981 and 1992.}}
+| align="center"|[[1977 World Junior Ice Hockey Championships|1977]]
+| align="center"|7
+| {{sort|05|Fifth place ('''[[1981 World Junior Ice Hockey Championships|1981]]''')}}
+|-
+| {{ihj|DEN}} 
+| align="center"|Champions of [[2025 World Junior Ice Hockey Championships – Division I#Division I A|Division I A]] 
+| align="center"|{{abbr|8th|Denmark's previous appearances came in 2008, 2012 and 2015–2019.}}
+| align="center"|[[2008 World Junior Ice Hockey Championships|2008]] 
+| align="center"|[[2019 World Junior Ice Hockey Championships|2019]] 
+| align="center"|1 || {{sort|05|Fifth place ([[2017 World Junior Ice Hockey Championships|2017]])}}
+|}
+{{notelist}}
+
+===Match officials===
+The following officials were assigned by the IIHF to officiate the 2026 World Junior Championships.<ref>{{cite web |url=https://stats.iihf.com/hydra/37/IHM037000_35B_3_1.pdf|title=Competition Officials|publisher=[[International Ice Hockey Federation|IIHF]]|access-date=December 24, 2025}}</ref><ref>{{cite web|url=https://stats.iihf.com/hydra/37/IHM037000_58_32_0.pdf|title=Game Officials Assignments|publisher=[[International Ice Hockey Federation|IIHF]]|access-date=November 27, 2026}}</ref>
+
+{{col-float-begin}}
+'''Referees'''
+* {{flagicon|SUI}} Cedric Borga
+* {{flagicon|AUT}} Andreas Huber
+* {{flagicon|SVK}} Martin Jobbágy
+* {{flagicon|USA}} John Lindner
+* {{flagicon|SWE}} Richard Magnusson
+* {{flagicon|CZE}} Tomáš Mejzlík
+* {{flagicon|CAN}} Troy Murray
+* {{flagicon|SWE}} Alexander Österberg
+* {{flagicon|USA}} Rocco Stachowiak
+* {{flagicon|USA}} Adam Tobias
+* {{flagicon|CAN}} Hayden Verbeek
+* {{flagicon|FIN}} Janne Wuorenheimo
+{{col-float-break}}
+
+'''Linesmen'''
+* {{flagicon|CAN}} Nicholas Albinati
+* {{flagicon|USA}} Scott Allan
+* {{flagicon|DEN}} Albert Ankerstjerne
+* {{flagicon|USA}} Bryan Gorcoff
+* {{flagicon|USA}} Matthew Heinen
+* {{flagicon|CAN}} Anthony LaPointe
+* {{flagicon|FIN}} Luka Mäkinen
+* {{flagicon|FIN}} Joni Pekkala
+* {{flagicon|CAN}} Luke Pye
+* {{flagicon|SUI}} Michael Stalder
+* {{flagicon|SWE}} Rasmus Strömberg
+* {{flagicon|CZE}} David Thuma
+{{col-float-end}}
+
+===Rosters===
+{{main|2026 World Junior Ice Hockey Championships rosters}}
+To be eligible as a junior player, a player couldn't be born earlier than 2006. A maximum of 22 skaters and 3 goalkeepers could be named to a roster, with a maximum of 20 skaters and 2 goalkeepers dressing each game.
+
+===Preliminary round===
+====Seeding====
+{{col-begin}}
+{{col-2}}
+;Group A <br>([[Grand Casino Arena]])
+*{{ihj|USA}} (1)
+*{{ihj|SWE}} (4)
+*{{ihj|SVK}} (6){{efn|name=groups|The organizers swapped Slovakia and Canada in the group alignments to boost attendance.<ref>{{cite web|url=https://teamusa.usahockey.com/news_article/show/1333522|title=Groups Set For 2026 IIHF World Junior Hockey Championship|date=March 7, 2025|publisher=usahockey.com}}</ref>}}
+*{{ihj|SUI}} (8)
+*{{ihj|GER}} (9)
+{{col-2}}
+;Group B <br>([[3M Arena at Mariucci]])
+*{{ihj|FIN}} (2) 
+*{{ihj|CZE|name=Czechia}} (3)
+*{{ihj|CAN}} (5){{efn|name=groups}}
+*{{ihj|LAT}} (7)
+*{{ihj|DEN}} (11–promoted)
+{{col-end}}
+{{notelist}}
+
+{| class="wikitable collapsible collapsed"
+|-
+! {{Anchor|Tiebreakers}} Tie-breaking criteria<ref>{{Cite web |title=IIHF Divisions World Championships Event Code |url=https://blob.iihf.com/iihf-media/iihfmvc/media/downloads/regulations/2026/2026_iihf_event_code_-_divisions_world_championships.pdf |access-date=December 25, 2025 |website=IIHF}}</ref><ref>{{Cite web |title=IIHF - Tournament Info 2026 IIHF WORLD JUNIOR CHAMPIONSHIP |url=https://www.iihf.com/en/events/2026/wm20/tournamentinfo/69899/tournament_info |access-date=December 25, 2025 |website=IIHF |language=en}}</ref>
+|-
+|The ranking of teams in the group stage was determined as follows:
+
+# points;
+# head-to-head points;
+# head-to-head goal difference;
+# head-to-head number of goals scored;
+# result against closest best-ranked team outside tied teams;
+# result against next best-ranked team outside tied teams;
+# seeding before tournament.
+|}
+
+''All times are local, [[Central Time Zone|CST]] ([[UTC−06:00|UTC−6]]).''
+
+====Group A====
+{{#invoke:Sports table|main|style=WL OT
+|update=complete
+|source=[https://stats.iihf.com/hydra/37/IHM037300_76_20_0.pdf IIHF]
+
+|class_rules=[[#Tiebreakers|Tiebreakers]]
+|team_order=SWE, USA, SUI, SVK, GER
+
+|win_USA=3 |OTwin_USA=0 |OTloss_USA=0 |loss_USA=1 |gf_USA=17|ga_USA=15|status_USA=H
+|win_SWE=4 |OTwin_SWE=0 |OTloss_SWE=0 |loss_SWE=0 |gf_SWE=21|ga_SWE=8 
+|win_SUI=2 |OTwin_SUI=0 |OTloss_SUI=0 |loss_SUI=2 |gf_SUI=10|ga_SUI=8 
+|win_SVK=1 |OTwin_SVK=0 |OTloss_SVK=0 |loss_SVK=3 |gf_SVK=13|ga_SVK=13
+|win_GER=0 |OTwin_GER=0 |OTloss_GER=0 |loss_GER=4 |gf_GER=5 |ga_GER=22
+
+|name_SWE={{ihj|SWE}}
+|name_USA={{ihj|USA}}
+|name_SVK={{ihj|SVK}}
+|name_GER={{ihj|GER}}
+|name_SUI={{ihj|SUI}}
+
+|result1=Q |result2=Q |result3=Q |result4=Q |result5=R
+|res_col_header=Q
+|col_Q=green1 |text_Q=[[#Quarterfinals|Quarterfinals]]
+|col_R=red1 |text_R=[[#Relegation round|Relegation round]]
+}}
+
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2025
+| time        = 12:00pm
+| team1       = '''{{ihj-rt|SWE}}'''
+| score       = 3–2
+| team2       = {{ihj|SVK}}
+| progression = 1–0 / 2–0 / 2–1 / 2–2 / 3–2
+| periods     = (0–0, 2–1, 1–1)
+| goalie1     = [[Love Härenstam]]
+| goalie2     = [[Alan Lendák]]
+| goals1      = [[Anton Frondell|Frondell]] ([[Alfons Freij|Freij]], [[Ivar Stenberg|Stenberg]]) (PP) – 29:05 / [[Victor Eklund|Eklund]] (Frondell, [[Jack Berglund|Berglund]]) (PP) – 33:16 / Stenberg ([[Eddie Genborg|Genborg]]) – 56:03
+| goals2      = 39:56 – [[Tomáš Pobežal|Pobežal]] ([[Alex Mišiak|Mišiak]]) (PP2) / 50:55 – [[Tobiáš Tomík|Tomík]] ([[Tobiáš Pitka|Pitka]])
+| attendance  = 5,125
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|USA}} John Lindner
+| official2   = {{flagicon|FIN}} Janne Wuorenheimo
+| linesman    = {{flagicon|CAN}} Nicholas Albinati
+| linesman2   = {{flagicon|CZE}} David Thuma
+| reference   = https://stats.iihf.com/hydra/37/IHM037A01_74_3_0.pdf
+| penalties1  = 10
+| penalties2  = 8
+| shots1      = 32
+| shots2      = 25
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2025
+| time        = 5:00pm
+| team1       = {{ihj-rt|GER}}
+| score       = 3–6
+| team2       = '''{{ihj|USA}}'''
+| progression = 0–1 / 0–2 / 0–3 / 1–3 / 2–3 / 2–4 / 3–4 / 3–5 / 3–6
+| periods     = (1–3, 2–3, 0–0)
+| goalie1     = [[Lennart Neisse]]
+| goalie2     = [[Caleb Heil]]
+| goals1      = [[Timo Kose|Kose]] ([[Carlos Händel|Händel]], [[Tobias Schwarz|Schwarz]]) – 17:39 / [[Simon Seidl|Seidl]] ([[Dustin Willhoft|Willhoft]]) – 25:46 / [[Lenny Boos|Boos]] (Willhoft, [[Moritz Kretzschmar|Kretzschmar]]) – 31:27
+| goals2      = 05:34 – [[Derek Plante#Personal life|Plante]] ([[Teddy Stiga|Stiga]], [[Adam Kleber|Kleber]]) / 10:53 – [[Chase Reid|Reid]] ([[Will Zellers|Zellers]], [[Brendan McMorrow|McMorrow]]) / 15:55 – [[Will Horcoff|Horcoff]] ([[Brodie Ziemer|Ziemer]], [[James Hagens|Hagens]]) / 30:31 – Zellers ([[Cole Hutson|Hutson]], [[AJ Spellacy|Spellacy]]) / 34:58 – Zellers (Spellacy) / 38:07 – [[Cole Eiserman|Eiserman]] (Hutson)
+| attendance  = 14,276
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|SUI}} Cedric Borga
+| official2   = {{flagicon|SWE}} Richard Magnusson
+| linesman    = {{flagicon|CAN}} Anthony LaPointe
+| linesman2   = {{flagicon|FIN}} Joni Pekkala
+| reference   = https://stats.iihf.com/hydra/37/IHM037A03_74_4_1.pdf
+| penalties1  = 6
+| penalties2  = 6
+| shots1      = 21
+| shots2      = 47
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2025
+| time        = 1:00pm
+| team1       = '''{{ihj-rt|SVK}}'''
+| score       = 4–1
+| team2       = {{ihj|GER}}
+| progression = 1–0 / 2–0 / 3–0 / 3–1 / 4–1
+| periods     = (2–0, 1–0, 1–1)
+| goalie1     = [[Michal Prádel]]
+| goalie2     = [[Linus Veillard]]
+| goals1      = [[Tomáš Chrenko|Chrenko]] ([[Adam Nemec (ice hockey)|Nemec]], [[Samuel Murin|Murin]]) – 05:34 / Chrenko (Nemec, [[Andreas Straka|Straka]]) (PP) – 19:12 / Chrenko ([[Michal Svrček|Svrček]], [[Branko Radivojevič#Personal|Radivojevič]]) (PP) – 33:23 / [[Adam Beluško|Beluško]] (SH, ENG) – 59:07
+| goals2      = 51:09 – [[Dustin Willhoft|Willhoft]] ([[David Lewandowski|Lewandowski]])
+| attendance  = 3,702
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|AUT}} Andreas Huber
+| official2   = {{flagicon|CAN}} Hayden Verbeek
+| linesman    = {{flagicon|CAN}} Luke Pye
+| linesman2   = {{flagicon|SUI}} Michael Stalder
+| reference   = https://stats.iihf.com/hydra/37/IHM037A05_74_4_1.pdf
+| penalties1  = 4
+| penalties2  = 14
+| shots1      = 38
+| shots2      = 35
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2025
+| time        = 5:00pm
+| team1       = '''{{ihj-rt|USA}}'''
+| score       = 2–1
+| team2       = {{ihj|SUI}}
+| progression = 1–0 / 1–1 / 2–1
+| periods     = (0–0, 2–1, 0–0)
+| goalie1     = [[Nicholas Kempf]]
+| goalie2     = [[Christian Kirsch]]
+| goals1      = [[Brodie Ziemer|Ziemer]] ([[James Hagens|Hagens]], [[Will Horcoff|Horcoff]]) – 21:12 / [[Will Zellers|Zellers]] ([[Cole McKinney|McKinney]]) – 34:40
+| goals2      = 32:34 – [[Basil Sansonnens|Sansonnens]] ([[Joel Grossniklaus|Grossniklaus]], [[Lars Steiner|Steiner]])
+| attendance  = 13,984
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|CZE}} Tomáš Mejzlík
+| official2   = {{flagicon|CAN}} Troy Murray
+| linesman    = {{flagicon|CAN}} Nicholas Albinati
+| linesman2   = {{flagicon|FIN}} Luka Mäkinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037A07_74_3_0.pdf
+| penalties1  = 4
+| penalties2  = 6
+| shots1      = 20
+| shots2      = 17
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 28, 2025
+| time        = 1:00pm
+| team1       = '''{{ihj-rt|SWE}}'''
+| score       = 4–2
+| team2       = {{ihj|SUI}}
+| progression = 1–0 / 1–1 / 1–2 / 2–2 / 3–2 / 4–2
+| periods     = (1–1, 0–1, 3–0)
+| goalie1     = [[Love Härenstam]]
+| goalie2     = [[Elijah Neuenschwander]]
+| goals1      = [[Eric Nilson|Nilson]] ([[Leo Sahlin Wallenius|Sahlin Wallenius]]) – 00:53 / [[Viggo Björck|V. Björck]] ([[Alfons Freij|Freij]], [[Anton Frondell|Frondell]]) – 40:57 / [[Lucas Pettersson|Pettersson]] ([[Liam Danielsson|Danielsson]], Nilson) – 46:28 / Pettersson ([[Ivar Stenberg|Stenberg]]) (ENG) – 59:13 
+| goals2      = 14:27 – [[Beni Waidacher|Waidacher]] ([[Leon Muggli|Muggli]], [[Daniil Ustinkov|Ustinkov]]) / 38:22 – [[Lars Steiner|Steiner]] (Ustinkov, Muggli) 
+| attendance  = 4,825
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|CZE}} Tomáš Mejzlík
+| official2   = {{flagicon|FIN}} Janne Wuorenheimo
+| linesman    = {{flagicon|USA}} Scott Allan
+| linesman2   = {{flagicon|CAN}} Anthony LaPointe
+| reference   = https://stats.iihf.com/hydra/37/IHM037A09_74_4_1.pdf
+| penalties1  = 6
+| penalties2  = 10
+| shots1      = 30
+| shots2      = 30
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2025
+| time        = 12:00pm
+| team1       = {{ihj-rt|GER}}
+| score       = 1–8
+| team2       = '''{{ihj|SWE}}'''
+| progression = 0–1 / 1–1 / 1–2 / 1–3 / 1–4 / 1–5 / 1–6 / 1–7 / 1–8
+| periods     = (1–1, 0–4, 0–3)
+| goalie1     = [[Linus Veillard]]<br>[[Lukas Stuhrmann]]
+| goalie2     = [[Herman Liv]]
+| goals1      = [[Elias Pul|Pul]] ([[Maxim Schafer|Schafer]]) – 07:04
+| goals2      = 01:45 – [[Anton Frondell|Frondell]] ([[Alfons Freij|Freij]], [[Victor Eklund|Eklund]]) (PP) / 21:03 – [[Viggo Björck|V. Björck]] ([[Sascha Boumedienne|Boumedienne]], [[Felix Ohrqvist|Ohrqvist]]) / 28:11 – [[Jack Berglund|Berglund]] ([[Leo Sahlin Wallenius|Sahlin Wallenius]], [[Felix Carell|Carell]]) / 35:26 – V. Björck (Sahlin Wallenius, [[Liam Danielsson|Danielsson]]) (PP) / 39:29 – Boumedienne (Ohrqvist) / 45:34 – Frondell (Freij) (PP) / 57:25 – Danielsson ([[Lucas Petterson|Petterson]], [[Eddie Genborg|Genborg]]) (PP) / 59:59 – Berglund (Genborg, Håkansson)
+| attendance  = 4,122
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|USA}} Rocco Stachowiak
+| official2   = {{flagicon|USA}} Adam Tobias
+| linesman    = {{flagicon|USA}} Bryan Gorcoff
+| linesman2   = {{flagicon|USA}} Matthew Heinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037A11_74_3_0.pdf
+| penalties1  = 12
+| penalties2  = 6
+| shots1      = 17
+| shots2      = 44
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2025
+| time        = 5:00pm
+| team1       = {{ihj-rt|SVK}}
+| score       = 5–6
+| team2       = '''{{ihj|USA}}'''
+| progression = 1–0 / 2–0 / 2–1 / 3–1 / 3–2 / 3–3 / 4–3 / 4–4 / 4–5 / 4–6 / 5–6
+| periods     = (2–0, 2–4, 1–2)
+| goalie1     = [[Michal Prádel]]
+| goalie2     = [[Caleb Heil]]
+| goals1      = [[Tobiáš Pitka|Pitka]] ([[Tobiáš Tomík|Tomík]], [[Andrej Fabus|Fabus]]) – 08:53 / [[Tomáš Chrenko|Chrenko]] ([[Branko Radivojevič#Personal|Radivojevič]]) (PP) – 11:15 / [[Adam Beluško|Beluško]] ([[Andreas Straka|Straka]]) (SH) – 26:46 / [[Michal Svrček|Svrček]] (Straka) (PP) – 34:44 / Chrenko (Radivojevič, [[Adam Nemec (ice hockey)|Nemec]]) (EA) – 58:06
+| goals2      = 21:50 – [[AJ Spellacy|Spellacy]] ([[Brendan McMorrow|McMorrow]]) (SH) / 28:33 – McMorrow ([[Kamil Bednarik|Bednarik]], Spellacy) / 31:00 – [[Ryker Lee|Lee]] ([[LJ Mooney|Mooney]], [[Will Zellers|Zellers]]) (PP) / 39:15 – [[James Hagens|Hagens]] ([[Teddy Stiga|Stiga]], [[Chase Reid|Reid]]) / 40:18 – Hagens (Reid, [[Brodie Ziemer|Ziemer]]) / 44:34 – Zellers (Ziemer, Mooney) (PP)
+| attendance  = 13,052
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|SUI}} Cedric Borgia
+| official2   = {{flagicon|AUT}} Andreas Huber
+| linesman    = {{flagicon|CAN}} Nicholas Albinati
+| linesman2   = {{flagicon|FIN}} Luka Mäkinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037A13_74_3_0.pdf
+| penalties1  = 10
+| penalties2  = 8
+| shots1      = 31
+| shots2      = 41
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 30, 2025
+| time        = 1:00pm
+| team1       = '''{{ihj-rt|SUI}}'''
+| score       = 4–0
+| team2       = {{ihj|GER}}
+| progression = 1–0 / 2–0 / 3–0 / 4–0
+| periods     = (2–0, 2–0, 0–0)
+| goalie1     = [[Christian Kirsch]]
+| goalie2     = [[Lennart Neisse]]
+| goals1      = [[Kimi Koerbler|Koerbler]] ([[Gian Meier|Meier]], [[Niklas Blessing|Blessing]]) – 11:42 / [[Jamiro Reber|Reber]] ([[Leon Muggli|Muggli]], [[Lars Steiner|Steiner]]) (PP) – 13:10 / Koerbler – 21:06 / [[Ludvig Johnson|Johnson]] ([[Basil Sansonnens|Sansonnens]], [[Paul Mottard|Mottard]]) – 26:10
+| goals2      = 
+| attendance  = 3,805
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|SVK}} Martin Jobbágy
+| official2   = {{flagicon|SWE}} Alexander Österberg
+| linesman    = {{flagicon|USA}} Scott Allan
+| linesman2   = {{flagicon|FIN}} Joni Pekkala
+| reference   = https://stats.iihf.com/hydra/37/IHM037A15_74_3_0.pdf
+| penalties1  = 8
+| penalties2  = 12
+| shots1      = 48
+| shots2      = 20
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2025
+| time        = 12:00pm
+| team1       = '''{{ihj-rt|SUI}}'''
+| score       = 3–2
+| team2       = {{ihj|SVK}}
+| progression = 1–0 / 2–0 / 3–0 / 3–1 / 3–2
+| periods     = (2–0, 1–0, 0–2)
+| goalie1     = [[Elijah Neuenschwander]]
+| goalie2     = [[Michal Prádel]]
+| goals1      = [[Loris Wey|Wey]] ([[Jamiro Reber|Reber]], [[Ludvig Johnson|Johnson]]) (PP) – 18:05 / [[Mike Aeschlimann|Aeschlimann]] ([[Daniil Ustinkov|Ustinkov]], [[Leon Muggli|Muggli]]) (PP) – 18:27 / [[Kevin Haas|Haas]] ([[Kimi Koerbler|Koerbler]], [[Gian Meier|Meier]]) — 36:43
+| goals2      = 47:41 – [[Adam Nemec (ice hockey)|Nemec]] ([[Tomáš Chrenko|Chrenko]], [[Branko Radivojevič#Personal|Radivojevič]]) / 59:50 – Radivojevič (Nemec, Chrenko) (EA)
+| attendance  = 3,864
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|SWE}} Richard Magnusson
+| official2   = {{flagicon|CAN}} Hayden Verbeek
+| linesman    = {{flagicon|CAN}} Luke Pye
+| linesman2   = {{flagicon|SWE}} Rasmus Stromberg
+| reference   = https://stats.iihf.com/hydra/37/ihm037a17_74_3_0.pdf
+| penalties1  = 4
+| penalties2  = 8
+| shots1      = 18
+| shots2      = 22
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2025
+| time        = 5:00pm
+| team1       = {{ihj-rt|USA}}
+| score       = 3–6
+| team2       = '''{{ihj|SWE}}'''
+| progression = 0–1 / 0–2 / 0–3 / 1–3 / 1–4 / 1–5 / 2–5 / 3–5 / 3–6
+| periods     = (0–1, 2–4, 1–1)
+| goalie1     = [[Brady Knowling]]<br>[[Nick Kempf]]
+| goalie2     = [[Love Härenstam]]
+| goals1      = [[Chase Reid|Reid]] ([[Cole Eiserman|Eiserman]], [[Brodie Ziemer|Ziemer]]) (PP) – 28:55 / [[Will Zellers|Zellers]] (Ziemer, [[James Hagens|Hagens]]) – 36:44 / [[Teddy Stiga|Stiga]] ([[L. J. Mooney|Mooney]], [[Ryker Lee|Lee]]) (PP) – 42:30
+| goals2      = 09:17 – [[Casper Juustovaara|Juustovaara]] ([[Alfons Freij|Freij]], [[Eric Nilson|Nilson]]) / 23:01 – [[Eddie Genborg|Genborg]] ([[Liam Danielsson|Danielsson]], [[Viggo Björck|V. Björck]]) (PP) / 26:01 – [[Lucas Pettersson|Pettersson]] ([[Jack Berglund|Berglund]], [[William Håkansson|Håkansson]]) / 32:44 – Pettersson (Berglund) (SH) / 35:15 – Genborg (V. Björck, Danielsson) (PP) / 46:43 – [[Ivar Stenberg|Stenberg]] (Berglund, [[Victor Eklund|Eklund]]) (PP2)
+| attendance  = 18,618
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|CAN}} Troy Murray
+| official2   = {{flagicon|FIN}} Janne Wuorenheimo
+| linesman    = {{flagicon|CAN}} Anthony LaPointe
+| linesman2   = {{flagicon|FIN}} Joni Pekkala
+| reference   = https://stats.iihf.com/hydra/37/IHM037A19_74_3_0.pdf
+| penalties1  = 8
+| penalties2  = 12
+| shots1      = 31
+| shots2      = 43
+}}
+
+====Group B====
+{{#invoke:Sports table|main|style=WL OT
+|update=complete
+|source=[https://stats.iihf.com/hydra/37/IHM037300_76_20_0.pdf IIHF]
+
+|class_rules=[[#Tiebreakers|Tiebreakers]]
+|team_order= CAN, CZE, FIN, LAT, DEN
+
+|win_FIN=2 |OTwin_FIN=0 |OTloss_FIN=1 |loss_FIN=1 |gf_FIN=19|ga_FIN=11
+|win_CZE=2 |OTwin_CZE=1 |OTloss_CZE=0 |loss_CZE=1 |gf_CZE=18|ga_CZE=12
+|win_CAN=3 |OTwin_CAN=1 |OTloss_CAN=0 |loss_CAN=0 |gf_CAN=25|ga_CAN=11
+|win_LAT=1 |OTwin_LAT=0 |OTloss_LAT=1 |loss_LAT=2 |gf_LAT=9 |ga_LAT=17
+|win_DEN=0 |OTwin_DEN=0 |OTloss_DEN=0 |loss_DEN=4 |gf_DEN=8 |ga_DEN=28
+
+|name_CZE={{ihj|CZE|name=Czechia}}
+|name_FIN={{ihj|FIN}}
+|name_CAN={{ihj|CAN}}
+|name_LAT={{ihj|LAT}}
+|name_DEN={{ihj|DEN}}
+
+|result1=Q |result2=Q |result3=Q |result4=Q |result5=R
+|res_col_header=Q
+|col_Q=green1 |text_Q=[[#Quarterfinals|Quarterfinals]]
+|col_R=red1 |text_R=[[#Relegation round|Relegation round]]
+}}
+
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2025
+| time        = 2:30pm
+| team1       = {{ihj-rt|DEN}}
+| score       = 2–6
+| team2       = '''{{ihj|FIN}}'''
+| progression = 0–1 / 0–2 / 1–2 / 1–3 / 1–4 / 1–5 / 1–6 / 2–6
+| periods     = (1–3, 0–3, 1–0)
+| goalie1     = [[Anton Wilde]]
+| goalie2     = [[Petteri Rimpinen]]
+| goals1      = [[William Bundegaard|Bundegaard]] ([[Frederick Amondsen|Amondsen]], [[Emil Jakobsen (ice hockey)|E. Jakobsen]]) – 06:08 / [[Anton Linde|Linde]] ([[Markus Jakobsen|M. Jakobsen]], [[Oliver Larsen (born 2007)|Larsen]]) (PP) – 42:22
+| goals2      = 01:49 – [[Roope Vesterinen|Vesterinen]] ([[Jasper Kuhta|Kuhta]], [[Leo Tuuva|Tuuva]]) / 02:19 – [[Onni Kalto|Kalto]] ([[Max Westergård|Westergård]], [[Aron Kiviharju|Kiviharju]]) / 10:07 – [[Oliver Suvanto|Suvanto]] (Kuhta, [[Lasse Boelius|Boelius]]) (PP) / 24:45 – [[Aatos Koivu|Koivu]] (Kiviharju, [[Heikki Ruohonen|Ruohonen]]) / 26:19 – [[Joona Saarelainen|Saarelainen]] (Boelius, [[Matias Vanhanen|Vanhanen]]) (PP) / 31:21 – Vesterinen (Kuhta, Tuuva)
+| attendance  = 2,935
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|AUT}} Andreas Huber
+| official2   = {{flagicon|CAN}} Troy Murray
+| linesman    = {{flagicon|USA}} Matthew Heinen
+| linesman2   = {{flagicon|SUI}} Michael Stalder
+| reference   = https://stats.iihf.com/hydra/37/IHM037B02_74_3_0.pdf
+| penalties1  = 4
+| penalties2  = 6
+| shots1      = 10
+| shots2      = 43
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 26, 2025
+| time        = 7:30pm
+| team1       = {{ihj-rt|CZE|name=Czechia}}
+| score       = 5–7
+| team2       = '''{{ihj|CAN}}'''
+| progression = 0–1 / 1–1 / 1–2 / 2–2 / 3–2 / 3–3 / 3–4 / 4–4 / 4–5 / 4–6 / 5–6 / 5–7
+| periods     = (1–2, 2–1, 2–4)
+| goalie1     = [[Michal Orsulák]]
+| goalie2     = [[Carter George]]
+| goals1      = [[Tomáš Poletín|Poletín]] ([[Adam Benák|Benák]], [[Max Pšenička|Pšenička]]) – 17:01 / [[Vojtěch Čihař|Čihař]] (Benák, [[Matyáš Man|Man]]) (EA) – 24:02 / [[Petr Sikora (ice hockey, born 2006)|Sikora]] (Čihař, [[Václav Nestrašil|Nestrašil]]) – 32:13 / Poletín (Sikora, [[Tomáš Galvas|Galvas]]) – 45:21 / Galvas (Nestrašil, Čihař) – 55:26
+| goals2      = 13:53 – [[Brady Martin|Martin]] ([[Gavin McKenna|McKenna]], [[Michael Hage|Hage]]) / 17:38 – Hage (Martin, [[Ben Danford|Danford]]) / 37:02 – [[Zayne Parekh|Parekh]] ([[Cameron Reid|Reid]], [[Caleb Desnoyers|Desnoyers]]) / 43:09 – Parekh (McKenna, [[Cole Reschny|Reschny]]) (PP) / 46:32 – [[Tij Iginla|Iginla]] ([[Michael Misa|Misa]], [[Ethan MacKenzie|MacKenzie]]) / 49:12 – MacKenzie (Hage) / 59:00  – [[Porter Martone|Martone]] ([[Cole Beaudoin|Beaudoin]], MacKenzie) (ENG)
+| attendance  = 5,502
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|SWE}} Alexander Österberg
+| official2   = {{flagicon|USA}} Adam Tobias
+| linesman    = {{flagicon|USA}} Scott Allan
+| linesman2   = {{flagicon|FIN}} Luka Mäkinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037B04_74_3_0.pdf
+| penalties1  = 6
+| penalties2  = 6
+| shots1      = 33
+| shots2      = 27
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2025
+| time        = 3:30pm
+| team1       = {{ihj-rt|LAT}}
+| score       = 1–2 {{small|[[Overtime (ice hockey)|OT]]}}
+| team2       = '''{{ihj|CAN}}'''
+| progression = 0–1 / 1–1 / 1–2
+| periods     = (0–0, 0–1, 1–0)<br>([[Overtime (ice hockey)|OT]]: 0–1)
+| goalie1     = [[Nils Mauriņš]]
+| goalie2     = [[Jack Ivankovic]]
+| goals1      = [[Rūdolfs Bērzkalns|Bērzkalns]] ([[Krišjānis Sārts|Sārts]], [[Dmitrijs Diļevka|Diļevka]]) – 58:02
+| goals2      = 22:22 – [[Cole Reschny|Reschny]] ([[Gavin McKenna|McKenna]], [[Harrison Brunicke|Brunicke]]) (PP) / 60:44 – [[Michael Hage|Hage]] (McKenna, [[Zayne Parekh|Parekh]]) (PP)
+| attendance  = 4,146
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|SVK}} Martin Jobbágy
+| official2   = {{flagicon|SWE}} Richard Magnusson
+| linesman    = {{flagicon|DEN}} Albert Ankerst Jerne
+| linesman2   = {{flagicon|SWE}} Rasmus Strömberg
+| reference   = https://stats.iihf.com/hydra/37/IHM037B06_74_4_0.pdf
+| penalties1  = 29
+| penalties2  = 6
+| shots1      = 27
+| shots2      = 38
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 27, 2025
+| time        = 7:30pm
+| team1       = {{ihj-rt|DEN}}
+| score       = 2–7
+| team2       = '''{{ihj|CZE|name=Czechia}}'''
+| progression = 0–1 / 1–1 / 1–2 / 1–3 / 2–3 / 2–4 / 2–5 / 2–6 / 2–7
+| periods     = (1–2, 1–3, 0–2)
+| goalie1     = [[Anton Wilde]]
+| goalie2     = [[Matyáš Mařík]]
+| goals1      = [[Tristan Petersen|Petersen]] ([[Emil Jakobsen|E. Jakobsen]], [[Jesper Olesen|Olesen]]) – 05:53 / [[Oliver Larsen (born 2007)|Larsen]] ([[Lasse Baerentsen|Baerentsen]]) – 24:39
+| goals2      = 02:56 – [[Vojtěch Čihař|Čihař]] ([[Tomáš Galvas|Galvas]], [[Václav Nestrašil|Nestrašil]]) / 11:57 – [[Matěj Kubiesa|Kubiesa]] ([[Petr Sikora (ice hockey, born 2006)|Sikora]], Galvas) (PP) / 21:45 – Nestrašil ([[Adam Jiříček|Jiříček]], [[Adam Benák|Benák]]) (PP) / 31:20 – Jiříček ([[Adam Novotný|Novotný]]) / 35:01 – [[Štěpán Hoch|Hoch]] ([[Jiří Klíma (ice hockey)|Klíma]]) / 45:41 – Galvas (Sikora, Novotný) (PP) / 46:39 – [[Richard Žemlička|Žemlička]]
+| attendance  = 3,067
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|SUI}} Cedric Borga
+| official2   = {{flagicon|USA}} Rocco Stachowiak
+| linesman    = {{flagicon|USA}} Bryan Gorcoff
+| linesman2   = {{flagicon|USA}} Matthew Heinen
+| reference   = https://stats.iihf.com/hydra/37/ihm037b08_74_3_0.pdf
+| penalties1  = 35
+| penalties2  = 6
+| shots1      = 22
+| shots2      = 53
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 28, 2025
+| time        = 3:30pm
+| team1       = '''{{ihj-rt|FIN}}'''
+| score       = 8–0
+| team2       = {{ihj|LAT}}
+| progression = 1–0 / 2–0 / 3–0 / 4–0 / 5–0 / 6–0 / 7–0 / 8–0
+| periods     = (3–0, 2–0, 3–0)
+| goalie1     = [[Petteri Rimpinen]]
+| goalie2     = [[Mikus Vecvanags]]
+| goals1      = [[Emil Hemming|Hemming]] ([[Matias Vanhanen|Vanhanen]]) – 04:11 / [[Jasper Kuhta|Kuhta]] ([[Max Westergård|Westergård]]) – 14:19 / Westergard ([[Niklas Nykyri|Nykyri]], [[Julius Miettinen|Miettinen]]) – 19:16 / Hemming (Vanhanen, [[Aron Kiviharju|Kiviharju]]) (PP2) – 21:37 / [[Joona Saarelainen|Saarelainen]] ([[Heikki Ruohonen|Ruohonen]], [[Lasse Boelius|Boelius]]) – 34:06 / [[Roope Vesterinen|Vesterinen]] (Nykyri, Kuhta) – 42:51 / Ruohonen ([[Aatos Koivu|Koivu]], [[Juho Piiparinen|Piiparinen]]) – 45:35 / Boelius (Ruohonen, Saarelainen) – 50:31
+| goals2      = 
+| attendance  = 3,152
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|SWE}} Alexander Österberg
+| official2   = {{flagicon|USA}} Adam Tobias
+| linesman    = {{flagicon|USA}} Bryan Gorcoff
+| linesman2   = {{flagicon|CZE}} David Thuma
+| reference   = https://stats.iihf.com/hydra/37/IHM037B10_74_3_0.pdf
+| penalties1  = 4
+| penalties2  = 6
+| shots1      = 41
+| shots2      = 7
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2025
+| time        = 2:30pm
+| team1       = {{ihj-rt|FIN}}
+| score       = 1–2 {{small|[[Overtime (ice hockey)|OT]]}}
+| team2       = '''{{ihj|CZE|name=Czechia}}'''
+| progression = 0–1 / 1–1 / 1–2
+| periods     = (0–1, 0–0, 1–0)<br>([[Overtime (ice hockey)|OT]]: 0–1)
+| goalie1     = [[Petteri Rimpinen]]
+| goalie2     = [[Michal Orsulák]]
+| goals1      = [[Emil Hemming|Hemming]] ([[Leo Tuuva|Tuuva]], [[Heikki Ruohonen|Ruohonen]]) (EA) – 59:40
+| goals2      = 01:52 – [[Matěj Kubiesa|Kubiesa]] ([[Tomáš Galvas|Galvas]], [[Vojtěch Čihař|Čihař]]) (PP) / 63:39 – [[Adam Jiříček|Jiříček]] ([[Petr Sikora (ice hockey, born 2006)|Sikora]], Čihař)
+| attendance  = 3,235
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|CAN}} Troy Murray
+| official2   = {{flagicon|CAN}} Hayden Verbeek
+| linesman    = {{flagicon|DEN}} Albert Ankerst Jerne
+| linesman2   = {{flagicon|CAN}} Luke Pye
+| reference   = https://stats.iihf.com/hydra/37/IHM037B12_74_4_0.pdf
+| penalties1  = 31
+| penalties2  = 10
+| shots1      = 24
+| shots2      = 26
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 29, 2025
+| time        = 7:30pm
+| team1       = '''{{ihj-rt|CAN}}'''
+| score       = 9–1
+| team2       = {{ihj|DEN}}
+| progression = 1–0 / 2–0 / 3–0 / 3–1 / 4–1 / 5–1 / 6–1 / 7–1 / 8–1 / 9–1
+| periods     = (3–0, 2–1, 4–0)
+| goalie1     = [[Carter George]]
+| goalie2     = [[Patrick Tiedjen]]
+| goals1      = [[Gavin McKenna|McKenna]] ([[Michael Hage|Hage]], [[Brady Martin|Martin]]) (PP) – 03:17 / [[Braeden Cootes|Cootes]] ([[Tij Iginla|Iginla]], [[Keaton Verhoeff|Verhoeff]]) – 08:36 / [[Zayne Parekh|Parekh]] ([[Caleb Desnoyers|Desnoyers]], [[Cole Beaudoin|Beaudoin]]) – 10:03 / [[Porter Martone|Martone]] (Parekh, [[Michael Misa|Misa]]) (PP) – 26:11 / McKenna (Martin, [[Ethan MacKenzie|MacKenzie]]) – 35:03 / Misa (Martone, [[Kashawn Aitcheson|Aitcheson]]) – 44:41 / McKenna (Hage, Martin) – 45:44 / Aitcheson (Desnoyers, [[Sam O'Reilly|O'Reilly]]) – 54:16 / Martone (Misa, Iginla) – 54:40
+| goals2      = 20:28 – [[Mads Klyvo|Klyvo]]
+| attendance  = 4,401
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|SVK}} Martin Jobbágy
+| official2   = {{flagicon|FIN}} Janne Wuorenheimo
+| linesman    = {{flagicon|FIN}} Joni Pekkala
+| linesman2   = {{flagicon|SWE}} Rasmus Strömberg
+| reference   = https://stats.iihf.com/hydra/37/IHM037B14_74_3_0.pdf
+| penalties1  = 2
+| penalties2  = 6
+| shots1      = 49
+| shots2      = 13
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 30, 2025
+| time        = 3:30pm
+| team1       = '''{{ihj-rt|LAT}}'''
+| score       = 6–3
+| team2       = {{ihj|DEN}}
+| progression = 1–0 / 2–0 / 2–1 / 3–1 / 4–1 / 4–2 / 5–2 / 5–3 / 6–3
+| periods     = (1–0, 3–2, 2–1)
+| goalie1     = [[Nils Mauriņš]]
+| goalie2     = [[Anton Wilde]]
+| goals1      = [[Krišjānis Sārts|Sārts]] ([[Bruno Osmanis|Osmanis]], [[Kristers Ansons|Ansons]]) – 16:52 / [[Albert Šmits|Šmits]] (Ansons, [[Oliver Murnieks|Murnieks]]) (PP) – 23:00 / [[Markuss Sieradzkis|Sieradzkis]] (Šmits, Ansons) (PP) – 34:54 / [[Antons Macijevskis]] ([[Mārtiņš Vītols|Vītols]], [[Roberts Naudiņš|Naudiņš]]) – 36:43 / Osmanis (Šmits, Sieradzkis) (PP) – 49:52 / Šmits (Murnieks) (ENG) – 59:59
+| goals2      = 31:37 – [[Oliver Larsen (born 2007)|Larsen]] ([[William Bundegaard|Bundegaard]], [[Tristan Petersen|Petersen]]) / 38:31 – Bundegaard (Larsen, [[Frederik Rundh|Rundh]]) / 58:43 – [[Anton Linde|Linde]] ([[Markus Jakobsen|M. Jakobsen]], Bundegaard) (EA)
+| attendance  = 2,781
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|USA}} John Lindner
+| official2   = {{flagicon|CZE}} Tomáš Mejzlík
+| linesman    = {{flagicon|CAN}} Anthony LaPointe
+| linesman2   = {{flagicon|SUI}} Michael Stalder
+| reference   = https://stats.iihf.com/hydra/37/IHM037B16_74_4_1.pdf
+| penalties1  = 8
+| penalties2  = 14
+| shots1      = 42
+| shots2      = 12
+}}
+----
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2025
+| time        = 2:30pm
+| team1       = '''{{ihj-rt|CZE|name=Czechia}}'''
+| score       = 4–2
+| team2       = {{ihj|LAT}}
+| progression = 0–1 / 1–1 / 2–1 / 3–1 / 3–2 / 4–2
+| periods     = (2–1, 1–0, 1–1)
+| goalie1     = [[Matyáš Mařík]]
+| goalie2     = [[Nils Mauriņš]]<br>[[Mikus Vecvanags]]
+| goals1      = [[Tomáš Poletín|Poletín]] ([[Tomáš Galvas|Galvas]], [[Maxmilian Curran|Curran]]) – 10:04 / [[Adam Jiříček|Jiříček]] ([[Adam Benák|Benák]], [[Václav Nestrašil|Nestrašil]]) (PP) – 11:19 / [[Max Pšenička|Pšenička]] (Curran, [[Matyáš Man|Man]]) – 25:31 / Nestrašil ([[Vojtěch Čihař|Čihař]]) (ENG) – 58:43
+| goals2      = 06:00 – [[Kristers Ansons|Ansons]] ([[Bruno Osmanis|Osmanis]], [[Albert Šmits|Šmits]]) (PP) / 46:39 – [[Markuss Sieradzkis|Sieradzkis]] (Osmanis, [[Oliver Murnieks|Murnieks]]) (PP)
+| attendance  = 3,301
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|SUI}} Cedric Borga 
+| official2   = {{flagicon|USA}} Adam Tobias
+| linesman    = {{flagicon|DEN}} Albert Ankerstjerne
+| linesman2   = {{flagicon|FIN}} Luka Makinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037B18_74_3_0.pdf
+| penalties1  = 12
+| penalties2  = 10
+| shots1      = 29
+| shots2      = 10
+}}
+{{Ice hockey box
+| bg          = 
+| date        = December 31, 2025
+| time        = 7:30pm
+| team1       = '''{{ihj-rt|CAN}}'''
+| score       = 7–4
+| team2       = {{ihj|FIN}}
+| progression = 1–0 / 1–1 / 2–1 / 2–2 / 3–2 / 3–3 / 4–3 / 5–3 / 5–4 / 6–4 / 7–4
+| periods     = (3–3, 2–1, 2–0)
+| goalie1     = [[Carter George]]
+| goalie2     = [[Petteri Rimpinen]]
+| goals1      = [[Zayne Parekh|Parekh]] ([[Porter Martone|Martone]], [[Tij Iginla|Iginla]]) – 01:13 / [[Brady Martin|Martin]] ([[Michael Hage|Hage]], [[Gavin McKenna|McKenna]]) – 04:26 / Martin (Hage, Parekh) (PP) – 10:40 / Iginla (Parekh, George) (PP) – 29:35 / [[Cole Beaudoin|Beaudoin]] ([[Caleb Desnoyers|Desnoyers]], [[Sam O'Reilly|O'Reilly]]) – 37:05 / Beaudoin (O'Reilly, Desnoyers) – 48:20 / O'Reilly (Beaudoin) (ENG) – 58:56
+| goals2      = 03:54 – [[Julius Miettinen|Miettinen]] ([[Matias Vanhanen|Vanhanen]]) / 05:40 – [[Oliver Suvanto|Suvanto]] ([[Roope Vesterinen|Vesterinen]]) / 12:59 – [[Lasse Boelius|Boelius]] (Vanhanen, [[Jasper Kuhta|Kuhta]]) (PP) / 37:40 – Vesterinen 
+| attendance  = 7,582
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|USA}} John Lindner
+| official2   = {{flagicon|USA}} Rocco Stachowiak
+| linesman    = {{flagicon|USA}} Matthew Heinen
+| linesman2   = {{flagicon|CZE}} David Thuma
+| reference   = https://stats.iihf.com/hydra/37/IHM037B20_74_3_0.pdf
+| penalties1  = 10
+| penalties2  = 8
+| shots1      = 32
+| shots2      = 18
+}}
+
+===Relegation round===
+{{Ice hockey box
+| bg          =
+| date        = January 2, 2026
+| time        = 11:30am
+| team1       = '''{{ihj-rt|GER}}'''
+| score       = 8–4
+| team2       = {{ihj|DEN}}
+| progression = 1–0 / 2–0 / 2–1 / 3–1 / 4–1 / 4–2 / 4–3 / 5–3 / 6–3 / 6–4 / 7–4 / 8–4
+| periods     = (2–1, 2–2, 4–1)
+| goalie1     = [[Linus Vieillard]]
+| goalie2     = [[Anton Wilde]]
+| goals1      = [[David Lewandowski|Lewandowski]] ([[Dustin Willhoft|Willhoft]], [[Lenny Boos|Boos]]) – 03:37 / [[Maxim Schäfer|Schäfer]] (Boos, [[Carlos Händel|Händel]]) (PP) – 07:06 / [[Manuel Schams|Schams]] (Lewandowski, Boos) – 22:08 / [[Simon Seidl|Seidl]] (Willhoft) – 24:48 / Willhoft (Lewandowski, Händel) (PP2) – 45:04 / Schams (Händel, Seidl) – 50:04 / Boos (Schäfer, Willhoft) (PP) – 52:23 / [[Tobias Schwarz|Schwarz]] (Seidl, ENG) – 58:57
+| goals2      = 17:10 – [[Mads Klyvo|Klyvo]] ([[Oliver Larsen (born 2007)|Larsen]], [[Markus Jakobsen|M. Jakobsen]]) (PP) / 26:28 – Klyvo (Larsen, M. Jakobsen) (PP) / 30:05 – [[Oliver Green (ice hockey)|Green]] ([[William Bundgaard|Bundgaard]]) / 51:21 – [[Anton Linde|Linde]] ([[Martinus Schioldan|Schioldan]], Klyvo)
+| attendance  = 2,645
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|CZE}} Tomáš Mejzlík
+| official2   = {{flagicon|CAN}} Hayden Verbeek
+| linesman    = {{flagicon|SUI}} Michael Stalder
+| linesman2   = {{flagicon|SWE}} Rasmus Strömberg
+| reference   = https://stats.iihf.com/hydra/37/IHM037521_74_3_0.pdf
+| penalties1  = 8
+| penalties2  = 10
+| shots1      = 37
+| shots2      = 22
+}}
+
+===Playoff round===
+Quarterfinal winners were reseeded for the semifinals in accordance with the following ranking:
+
+#Placement in group
+#Points in preliminary round
+#Goal differential in preliminary round
+#Number of goals scored in preliminary round
+#Seeding coming into the tournament
+
+{| class="wikitable sortable" style="text-align:center;"
+! Rank !! Team !! Group !! {{Tooltip|Pos|Position in the group}} !! {{Tooltip|Pts|Points}} !! {{Tooltip|GD|Goal difference}} !! {{Tooltip|GF|Goals scored for}} !! {{Tooltip|Seed|Seeding coming into the tournament}}
+|- style="background-color:#BBF3BB;"
+| '''1''' || style="text-align:left;" | {{ihj|SWE}} || A || 1 || 12 || +13 || 21 || 4
+|- style="background-color:#BBF3BB;"
+| '''2''' || style="text-align:left;" | {{ihj|CAN}} || B || 1 || 11 || +14 || 25 || 5
+|- 
+| '''3''' || style="text-align:left;" | {{ihj|USA}} || A || 2 || 9 || +2 || 17 || 1
+|- style="background-color:#BBF3BB;"
+| '''4''' || style="text-align:left;" | {{ihj|CZE|name=Czechia}} || B || 2 || 8 || +6 || 18 || 3
+|- style="background-color:#BBF3BB;"
+| '''5''' || style="text-align:left;" | {{ihj|FIN}} || B || 3 || 7 || +8 || 19 || 2
+|- 
+| '''6''' || style="text-align:left;" | {{ihj|SUI}} || A || 3 || 6 || +2 || 10 || 8
+|-
+| '''7''' || style="text-align:left;" | {{ihj|LAT}} || B || 4 || 4 || –8 || 9 || 7
+|-
+| '''8''' || style="text-align:left;" |  {{ihj|SVK}} || A || 4 || 3 || 0 ||  13 || 6
+|}
+
+====Bracket====
+{{#invoke:RoundN|N8
+|widescore=yes|bold_winner=high
+|3rdplace=yes
+|RD1=Quarterfinals
+|RD2=Semifinals
+|RD3=Final
+|Consol=Third place
+<!-- Date-Place/Team 1/Score 1/Team 2/Score 2 -->
+<!-- quarter finals -->
+|node_function{orphan} January 2 – Grand Casino Arena   |{{RDseed|1A}}{{ihj|SWE}}|6|{{RDseed|4B}}{{ihj|LAT}}|3
+|node_function{orphan} January 2 – Grand Casino Arena   |{{RDseed|2A}}{{ihj|USA}}|3|{{RDseed|3B}}{{ihj|FIN}} ([[Overtime (ice hockey)#Overtime periods|OT]])|4
+|node_function{orphan} January 2 – 3M Arena   |{{RDseed|1B}}{{ihj|CAN}}|7|{{RDseed|4A}}{{ihj|SVK}}|1
+|node_function{orphan} January 2 – 3M Arena   |{{RDseed|2B}}{{ihj|CZE|name=Czechia}}|6|{{RDseed|3A}}{{ihj|SUI}}|2
+<!-- semifinals -->
+|January 4 – Grand Casino Arena|{{RDseed|1}}{{ihj|SWE}} ([[Overtime (ice hockey)#Shootout|SO]])|4|{{RDseed|5}}{{ihj|FIN}}|3
+|January 4 – Grand Casino Arena|{{RDseed|2}}{{ihj|CAN}}|4|{{RDseed|4}}{{ihj|CZE|name=Czechia}}|6
+<!-- final -->
+|January 5 – Grand Casino Arena| {{RDseed|1}}{{ihj|SWE}}|4|{{RDseed|4}}{{ihj|CZE|name=Czechia}}|2
+<!-- third place -->
+|January 5 – Grand Casino Arena| {{RDseed|2}}{{ihj|CAN}}|6|{{RDseed|5}}{{ihj|FIN}}|3
+}}
+
+====Quarterfinals====
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2026
+| time        = 1:00pm
+| team1       = '''{{ihj-rt|SWE}}'''
+| score       = 6–3
+| team2       = {{ihj|LAT}}
+| progression = 1–0 / 1–1 / 2–1 / 3–1 / 4–1 / 5–1 / 5–2 / 6–2 / 6–3
+| periods     = (2–1, 2–0, 2–2)
+| goalie1     = [[Love Härenstam]]
+| goalie2     = [[Nils Mauriņš]]
+| goals1      = [[Anton Frondell|Frondell]] ([[Leo Sahlin Wallenius|Wallenius]]) – 00:10 / [[Jack Berglund|Berglund]] ([[Lucas Pettersson|Pettersson]], [[Eddie Genborg|Genborg]]) – 16:15 / [[Sascha Boumedienne|Boumedienne]] ([[Alfons Freij|Freij]], [[Ivar Stenberg|Stenberg]]) – 34:05 / [[Felix Carell|Carell]] ([[Viktor Eklund|Eklund]], Wallenius) – 35:40 / Frondell ([[Viggo Björck|V. Björck]], Freij) – 41:58 / Wallenius ([[Linus Eriksson|Eriksson]], Eklund) – 55:54
+| goals2      = 13:07 – [[Kristers Ansons|Ansons]] ([[Bruno Osmanis|Osmanis]], [[Alberts Šmits|Šmits]]) (PP) / 43:50 – [[Kārlis Flugins|Flugins]] ([[Mārtiņš Klaucāns|Klaucāns]], [[Mārtiņš Vītols|Vītols]]) / 58:10 – [[Oliver Mūrnieks|Mūrnieks]] ([[Markuss Sieradzkis|Sieradzkis]], Osmanis) (PP)
+| attendance  = 4,946
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|SUI}} Cedric Borgia
+| official2   = {{flagicon|USA}} John Lindner
+| linesman    = {{flagicon|CAN}} Nicholas Albinati
+| linesman2   = {{flagicon|USA}} Allan Scott
+| reference   = https://stats.iihf.com/hydra/37/IHM037322_74_3_0.pdf
+| penalties1  = 12
+| penalties2  = 6
+| shots1      = 38
+| shots2      = 16
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2026
+| time        = 3:30pm
+| team1       = '''{{ihj-rt|CZE|name=Czechia}}'''
+| score       = 6–2
+| team2       = {{ihj|SUI}}
+| progression = 0–1 / 1–1 / 1–2 / 2–2 / 3–2 / 4–2 / 5–2 / 6–2
+| periods     = (0–1, 4–1, 2–0)
+| goalie1     = [[Michal Orsulák]]
+| goalie2     = [[Christian Kirsch]]
+| goals1      = [[Tomáš Galvas|Galvas]] ([[Petr Sikora (ice hockey, born 2006)|Sikora]]) – 20:54 / [[Samuel Drancak|Drancak]] ([[Matěj Kubiesa|Kubiesa]], [[Jiří Klíma (ice hockey)|Klíma]]) – 30:28 / [[Adam Jiříček|Jiříček]] ([[Adam Benák|Benák]], [[Tomáš Poletín|Poletín]]) – 31:12 / Sikora ([[Vojtěch Čihař|Čihař]], Klíma) – 35:32 / Klíma (Kubiesa, [[Jakub Fibigr|Fibigr]]) – 50:25 / Fibigr (Čihař) (PP) – 57:37
+| goals2      = 03:47 – [[Leon Muggli|Muggli]] ([[Daniil Ustinkov|Ustinkov]], [[Mike Aeschlimann|Aeschlimann]]) / 26:43 – [[Jamiro Reber|Reber]] ([[Jonah Neuenschwander|Neuenschwander]], [[Lars Steiner|Steiner]]) (PP)
+| attendance  = 3,102
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|AUT}} Andreas Huber
+| official2   = {{flagicon|USA}} Rocco Stachowiak
+| linesman    = {{flagicon|CAN}} Anthony LaPointe
+| linesman2   = {{flagicon|FIN}} Luka Makinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037323_74_3_0.pdf
+| penalties1  = 8
+| penalties2  = 10
+| shots1      = 43
+| shots2      = 20
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2026
+| time        = 5:00pm
+| team1       = {{ihj-rt|USA}}
+| score       = 3–4 {{small|[[Overtime (ice hockey)|OT]]}}
+| team2       = '''{{ihj|FIN}}'''
+| progression = 1–0 / 1–1 / 2–1 / 2–2 / 2–3 / 3–3 / 3–4
+| periods     = (0–0, 2–1, 1–2)<br>([[Overtime (ice hockey)|OT]]: 0–1)
+| goalie1     = [[Nicholas Kempf]]
+| goalie2     = [[Petteri Rimpinen]]
+| goals1      = [[Cole Hutson|Hutson]] ([[Kamil Bednarik|Bednarik]], [[Brendan McMorrow]]) – 20:35 / [[Cole Eiserman|Eiserman]] (Hutson, [[James Hagens|Hagens]]) (PP) – 30:15 / [[Ryker Lee|Lee]] (Hagens, [[Will Zellers|Zellers]]) (EA) – 58:27
+| goals2      = 24:46 – [[Heikki Ruohonen|Ruohonen]] ([[Max Westergård|Westergård]]) / 52:43 – [[Leo Tuuva|Tuuva]] ([[Aron Kiviharju|Kiviharju]], [[Joona Saarelainen|Saarelainen]]) / 53:38 – Saarelainen (Tuuva, [[Lasse Boelius|Boelius]]) / 62:11 – [[Arttu Välilä|Välilä]] ([[Matias Vanhanen|Vanhanen]], [[Julius Miettinen|Miettinen]])
+| attendance  = 11,779
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|CAN}} Troy Murray
+| official2   = {{flagicon|SWE}} Alexander Österberg
+| linesman    = {{flagicon|DEN}} Albert Ankerstjerne
+| linesman2   = {{flagicon|CAN}} Luke Pye
+| reference   = https://stats.iihf.com/hydra/37/IHM037324_74_4_0.pdf
+| penalties1  = 4
+| penalties2  = 6
+| shots1      = 31
+| shots2      = 25
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 2, 2026
+| time        = 7:30pm
+| team1       = '''{{ihj-rt|CAN}}'''
+| score       = 7–1
+| team2       = {{ihj|SVK}}
+| progression = 1–0 / 2–0 / 3–0 / 4–0 / 5–0 / 6–0 / 7–0 / 7–1
+| periods     = (5–0, 2–1, 0–0)
+| goalie1     = [[Jack Ivankovic]]
+| goalie2     = [[Michal Prádel]]<br>[[Alan Lendak]]
+| goals1      = [[Cole Reschny|Reschny]] ([[Keaton Verhoeff|Verhoeff]], [[Cole Beaudoin|Beaudoin]]) – 13:58 / [[Tij Iginla|Iginla]] ([[Porter Martone|Martone]]) – 14:42 / [[Michael Misa|Misa]] ([[Zayne Parekh|Parekh]], [[Ethan MacKenzie|MacKenzie]]) – 16:11 / [[Sam O'Reilly|O'Reilly]] ([[Carson Carels|Carels]], [[Caleb Desnoyers|Desnoyers]]) – 17:03 / [[Brady Martin|Martin]] ([[Gavin McKenna|McKenna]], [[Michael Hage|Hage]]) (PP) – 19:47 / Martone (Verhoeff, Misa) – 29:31 / Beaudoin (O'Reilly, Parekh) – 30:41
+| goals2      = 36:50 – [[Jan Chovan|Chovan]] ([[Adam Kalman|Kalman]], [[Tobiáš Tomík|Tomík]])
+| attendance  = 5,250
+| stadium     = [[3M Arena at Mariucci]], [[Minneapolis]]
+| official    = {{flagicon|USA}} Adam Tobias
+| official2   = {{flagicon|FIN}} Janne Wuorenheimo
+| linesman    = {{flagicon|USA}} Bryan Gorcoff
+| linesman2   = {{flagicon|CZE}} David Thuma
+| reference   = https://stats.iihf.com/hydra/37/IHM037325_74_3_0.pdf
+| penalties1  = 12
+| penalties2  = 32
+| shots1      = 43
+| shots2      = 22
+}}
+
+====Semifinals====
+{{Ice hockey box
+| bg          = 
+| date        = January 4, 2026
+| time        = 3:30pm
+| team1       = '''{{ihj-rt|SWE}}'''
+| score       = 4–3 <small>[[Shootout (ice hockey)|GWS]]</small>
+| team2       = {{ihj|FIN}}
+| progression = 1–0 / 1–1 / 2–1 / 2–2 / 3–2 / 3–3
+| periods     = (1–1, 2–1, 0–1)<br>([[Overtime (ice hockey)|OT]]: 0–0)<br/>([[Overtime (ice hockey)#Shootout|SO]]: 1–0)
+| goalie1     = [[Love Härenstam]]
+| goalie2     = [[Petteri Rimpinen]]
+| goals1      = [[Linus Eriksson|Eriksson]] ([[Anton Frondell|Frondell]], [[Victor Eklund|Eklund]]) – 00:36 / [[Ivar Stenberg|Stenberg]] ([[Jack Berglund|Berglund]], [[Eddie Genborg|Genborg]]) (EA) – 21:20 / Genborg (Stenberg) – 34:07
+| soshots1    = [[Viggo Björck|V. Björck]] {{SOmiss}} / Frondell {{SOmiss}} / Stenberg {{SOmiss}} / Eklund {{SOmiss}} / Berglund {{SOgoal}} / Frondell {{SOmiss}} / Berglund {{SOmiss}} / Frondell {{SOgoal}}
+| goals2      = 16:26 – [[Atti Joki|Joki]] ([[Aron Kiviharju|Kiviharju]]) / 22:10 – [[Jasper Kuhta|Kuhta]] ([[Kasper Pikkarainen|Pikkarainen]], [[Mitja Jokinen|Jokinen]]) / 54:01 – [[Joona Saarelainen|Saarelainen]] ([[Heikki Ruohonen|Ruohonen]], [[Arttu Valila|Valila]])
+| soshots2    = {{SOmiss}} [[Leo Tuuva|Tuuva]]  / {{SOgoal}} [[Matias Vanhanen|Vanhanen]] / {{SOmiss}} [[Emil Hemming|Hemming]] / {{SOmiss}} Kuhta / {{SOmiss}} [[Julius Miettinen|Miettinen]] / {{SOmiss}} Vanhanen / {{SOmiss}} Hemming / {{SOmiss}} Vanhanen
+| attendance  = 7,245
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|USA}} John Lindner
+| official2   = {{flagicon|CAN}} Troy Murray
+| linesman    = {{flagicon|USA}} Matthew Heinen
+| linesman2   = {{flagicon|CZE}} David Thuma
+| reference   = https://www.iihf.com/pdf/37/ihm037226_74_4_0
+| penalties1  = 10
+| penalties2  = 8
+| shots1      = 33
+| shots2      = 36
+}}
+{{Ice hockey box
+| bg          = 
+| date        = January 4, 2026
+| time        = 7:30pm
+| team1       = {{ihj-rt|CAN}}
+| score       = 4–6
+| team2       = '''{{ihj|CZE|name=Czechia}}'''
+| progression = 1–0 / 1–1 / 1–2 / 2–2 / 2–3 / 3–3 / 3–4 / 4–4 / 4–5 / 4–6
+| periods     = (1–1, 1–2, 2–3)
+| goalie1     = [[Jack Ivankovic]]<br>[[Carter George]]
+| goalie2     = [[Michal Oršulák]]
+| goals1      = [[Tij Iginla|Iginla]] ([[Michael Misa|Misa]], [[Jett Luchanko|Luchanko]]) (PP) – 15:14 / [[Zayne Parekh|Parekh]] ([[Michael Hage|Hage]], [[Sam O'Reilly|O'Reilly]]) (PP2) – 32:38 / [[Cole Reschny|Reschny]] (Hage, [[Gavin McKenna|McKenna]]) – 43:59 / [[Porter Martone|Martone]] ([[Harrison Brunicke|Brunicke]], [[Kashawn Aitcheson|Aitcheson]]) – 57:19
+| goals2      = 16:56 – [[Maxmilian Curran|Curran]] ([[Tomáš Galvas|Galvas]], [[Adam Benák|Benák]]) / 23:44 – [[Adam Titlbach|Titlbach]] ([[Max Pšenička|Pšenička]], [[Adam Novotný|Novotný]]) / 39:17 – Benák (Curran, [[Tomáš Poletín|Poletín]]) / 49:49 – [[Vojtěch Čihař|Čihař]] ([[Václav Nestrašil|Nestrašil]]) / 58:46 – Poletín (Curran, Benák) / 59:34 – Čihař ([[Petr Sikora (ice hockey, born 2006)|Sikora]]) (PP) (ENG)
+| attendance  = 7,215
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|SWE}} Alexander Österberg
+| official2   = {{flagicon|USA}} Rocco Stachowiak
+| linesman    = {{flagicon|FIN}} Luka Makinen
+| linesman2   = {{flagicon|FIN}} Joni Pekkala
+| reference   = https://stats.iihf.com/hydra/37/IHM037227_74_4_0.pdf
+| penalties1  = 12
+| penalties2  = 8
+| shots1      = 24
+| shots2      = 37
+}}
+
+====Bronze medal game====
+{{Ice hockey box
+| bg          = #ffdab9
+| date        = January 5, 2026
+| time        = 3:30pm
+| team1       = '''{{ihj-rt|CAN}}'''
+| score       = 6–3
+| team2       = {{ihj-rt|FIN}}
+| progression = 1–0 / 1–1 / 2–1 / 2–2 / 3–2 / 4–2 / 5–2 / 5–3 / 6–3
+| periods     = (3–2, 2–1, 1–0)
+| goalie1     = [[Carter George]]
+| goalie2     = [[Petteri Rimpinen]]
+| goals1      = [[Sam O'Reilly|O'Reilly]] ([[Michael Hage|Hage]], [[Gavin McKenna|McKenna]]) – 01:10 / [[Braeden Cootes|Cootes]] ([[Keaton Verhoeff|Verhoeff]], [[Liam Greentree|Greentree]]) – 04:57 / [[Zayne Parekh|Parekh]] (Hage, McKenna) (PP) – 18:41 / [[Porter Martone|Martone]] ([[Tij Iginla|Iginla]], Parekh) – 21:47 / O'Reilly (McKenna, Hage) (PP) – 25:27 / McKenna (Hage) – 53:35
+| goals2      = 03:23 – [[Arttu Valila|Valila]] ([[Heikki Ruohonen|Ruohonen]]) / 11:58 – [[Julius Miettinen|Miettinen]] ([[Lasse Boelius|Boelius]], [[Jasper Kuhta|Kuhta]]) (PP) / 34:18 – Ruohonen ([[Leo Tuuva|Tuuva]])
+| attendance  = 7,298
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|USA}} John Lindner
+| official2   = {{flagicon|USA}} Adam Tobias
+| linesman    = {{flagicon|DEN}} Albert Ankerstjerne
+| linesman2   = {{flagicon|USA}} Matthew Heinen
+| reference   = https://stats.iihf.com/hydra/37/IHM037128_74_3_0.pdf
+| penalties1  = 6
+| penalties2  = 8
+| shots1      = 34
+| shots2      = 35
+}}
+
+====Gold medal game====
+{{Ice hockey box
+| bg          = #f7f6a8
+| date        = January 5, 2026
+| time        = 7:30pm
+| team1       = '''{{ihj-rt|SWE}}'''
+| score       = 4–2
+| team2       = {{ihj|CZE|name=Czechia}}
+| progression = 1–0 / 2–0 / 3–0 / 3–1 / 3–2 / 4–2
+| periods     = (1–0, 1–0, 2–2)
+| goalie1     = [[Love Härenstam]]
+| goalie2     = [[Michal Oršulák]]
+| goals1      = [[Casper Juustovaara|Juustovaara]] ([[Jack Berglund|Berglund]]) (SH) – 14:46 / [[Victor Eklund|Eklund]] (Berglund, [[Ivar Stenberg|Stenberg]]) (PP) – 29:21 / [[Sascha Boumedienne|Boumedienne]] (Stenberg, [[Viggo Björck|V. Björck]]) – 43:47 / Stenberg (Eklund, V. Björck) (ENG) – 59:52
+| goals2      = 57:36 – [[Adam Jiříček|Jiříček]] ([[Jakub Fibigr|Fibigr]], [[Václav Nestrašil|Nestrašil]]) (EA) / 59:36 – [[Matej Kubiesa|Kubiesa]] (Fibigr, [[Vojtěch Čihař|Čihař]]) (EA)
+| attendance  = 9,753
+| stadium     = [[Grand Casino Arena]], [[Saint Paul, Minnesota|Saint Paul]]
+| official    = {{flagicon|CAN}} Troy Murray
+| official2   = {{flagicon|FIN}} Janne Wuorenheimo
+| linesman    = {{flagicon|CAN}} Anthony Lapointe
+| linesman2   = {{flagicon|FIN}} Joni Pekkala
+| reference   = https://www.iihf.com/pdf/37/ihm037129_74_3_0
+| penalties1  = 8
+| penalties2  = 4
+| shots1      = 35
+| shots2      = 29
+}}
+
+===Statistics===
+====Scoring leaders====
+{| class="wikitable sortable" style="text-align: center;"
+|-
+!width=30|Pos
+!width=150|Player
+!width=120|Country
+!width=20|GP
+!width=20|G
+!width=20|A
+!width=30|Pts
+!width=30|+/−
+!width=30|PIM
+|-
+| 1 || align="left" |[[Michael Hage]]|| align="left" |{{ihj|CAN}} || 7 || 2 || 13 || '''15'''|| +7 || 0
+|-
+| 2 || align="left" |[[Gavin McKenna]]|| align="left" |{{ihj|CAN}} || 7 || 4 || 10 || '''14'''|| +7 || 14
+|-
+| 3 || align="left" |[[Zayne Parekh]]|| align="left" |{{ihj|CAN}} || 7 || 5 || 8 || '''13'''|| +5 || 10
+|-
+| 4 || align="left" |[[Vojtěch Čihař]]|| align="left" |{{ihj|CZE|name=Czechia}} || 7 || 4 || 8 || '''12'''|| +7 || 2
+|-
+| 5 || align="left" |[[Ivar Stenberg]]|| align="left" |{{ihj|SWE}} || 7 || 4 || 6 || '''10'''|| +5 || 6
+|-
+| 6 || align="left" |[[Jack Berglund]]|| align="left" |{{ihj|SWE}} || 7 || 3 || 7 || '''10'''|| +9 || 4
+|-
+| 7 || align="left" |[[Porter Martone]]|| align="left" |{{ihj|CAN}} || 7 || 6 || 3 || '''9'''|| +4 || 6
+|-
+| 8 || align="left" |[[Viggo Björck]]|| align="left" |{{ihj|SWE}} || 7 || 3 || 6 || '''9'''|| +5 || 2
+|-
+| 8 || align="left" |[[Tomáš Galvas]]|| align="left" |{{ihj|CZE|name=Czechia}} || 7 || 3 || 6 || '''9'''|| +7 || 0
+|-
+| 8 || align="left" |[[Heikki Ruohonen]]|| align="left" |{{ihj|FIN}}|| 7 || 3 || 6 || '''9'''|| +6 || 4
+|}
+<small>''GP = Games played; G = Goals; A = Assists; Pts = Points; +/− = [[Plus–minus (sports)|Plus–minus]]; PIM = Penalties In Minutes''<br>Source 1: [https://www.iihf.com/pdf/37/ihm037000_85b_29_0 IIHF.com (pdf)]<br>Source 2: [https://www.iihf.com/en/events/2026/wm20/skaters/scoringleaders IIHF.com]<br>Source 3: [https://www.eliteprospects.com/team/756/sweden-u20?tab=stats eliteprospects.com]</small>
+
+====Goaltending leaders====
+(minimum 40% team's total ice time)
+
+{| class="wikitable sortable" style="text-align: center;"
+|-
+!width=30|Pos
+!width=150|Player
+!width=120|Country
+!width=20|TOI
+!width=20|GA
+!width=20|GAA
+!width=20|SA
+!width=20|Sv%
+!width=20|SO
+|-
+| 1 || align="left" |[[Jack Ivankovic]]|| align="left" |{{ihj|CAN}} || 179:43 || 7 || 2.34 || 85 || '''91.76''' || 0
+|-
+| 2 || align="left" |[[Love Härenstam]]|| align="left" |{{ihj|SWE}} || 370:00 || 15 || 2.43 || 168 || '''91.07'''|| 0
+|-
+| 3 || align="left" |[[Christian Kirsch]]|| align="left" |{{ihj|SUI}} || 178:23 || 8 || 2.69 || 83 || '''90.36'''|| 1
+|-
+| 4 || align="left" |[[Elijah Neuenschwander]]|| align="left" |{{ihj|SUI}} || 119:23 || 5 || 2.51 || 51 || '''90.20''' || 0
+|-
+| 5 || align="left" |[[Nicholas Kempf]]|| align="left" |{{ihj|USA}} || 140:06 || 6 || 2.57 || 57 || '''89.47''' || 0
+|}
+<small>''TOI = Time on ice (minutes:seconds); GA = Goals against; GAA = [[Goals against average]]; SA = Shots against; Sv% = [[Save percentage]]; SO = [[Shutout]]s''<br>Source1: [https://www.iihf.com/pdf/37/ihm037000_85a_29_0 IIHF.com (pdf)]<br>Source2: [https://www.iihf.com/en/events/2026/wm20/goalkeepers/topgoalkeepers IIHF.com]</small>
+
+===Awards===
+*Best players selected by the directorate:
+**Best [[Goaltender]]: {{flagicon|SWE}} [[Love Härenstam]]
+**Best [[Defenceman]]: {{flagicon|CZE}} [[Adam Jiříček]]
+**Best [[Forward (ice hockey)|Forward]]: {{flagicon|SWE}} [[Anton Frondell]]
+
+*Media All-Stars:
+**MVP: {{flagicon|CZE}} [[Vojtěch Čihař]]
+**Goaltender: {{flagicon|SWE}} [[Love Härenstam]]
+**Defencemen: {{flagicon|CAN}} [[Zayne Parekh]] / {{flagicon|CZE}} [[Tomáš Galvas]]
+**Forwards: {{flagicon|CAN}} [[Michael Hage]] / {{flagicon|SWE}} [[Anton Frondell]] / {{flagicon|CZE}} [[Vojtěch Čihař]] 
+Source:<ref>{{Cite web |url=https://www.iihf.com/en/events/2026/wm20/news/71560/cihar_named_mvp |title=Cihar named MVP |website=[[International Ice Hockey Federation]] |date=January 5, 2026 |access-date=January 5, 2026}}</ref>
+
+===Final standings===
+{{#invoke:Sports table|main|style=WL OT
+|update=complete
+|source=[https://stats.iihf.com/hydra/37/IHM037000_FINAL_RANKING_4_0.pdf IIHF.com]
+|show_groups=yes
+
+|team1=SWE |team2=CZE |team3=CAN |team4=FIN |team5=USA |team6=SUI |team7=LAT |team8=SVK |team9=GER |team10=DEN
+
+|name_SWE={{ihj|SWE}} |group_SWE=[[#Group A|A]] |win_SWE=6 |OTwin_SWE=1 |OTloss_SWE=0 |loss_SWE=0 |gf_SWE=35|ga_SWE=16 
+|name_CAN={{ihj|CAN}} |group_CAN=[[#Group B|B]] |win_CAN=5 |OTwin_CAN=1 |OTloss_CAN=0 |loss_CAN=1 |gf_CAN=42|ga_CAN=21
+|name_USA={{ihj|USA}} |group_USA=[[#Group A|A]] |win_USA=3 |OTwin_USA=0 |OTloss_USA=1 |loss_USA=1 |gf_USA=20|ga_USA=19|status_USA=H
+|name_CZE={{ihj|CZE|name=Czechia}} |group_CZE=[[#Group B|B]] | win_CZE=4 |OTwin_CZE=1 |OTloss_CZE=0 |loss_CZE=2 |gf_CZE=32|ga_CZE=22
+|name_FIN={{ihj|FIN}} |group_FIN=[[#Group B|B]] |win_FIN=2 |OTwin_FIN=1 |OTloss_FIN=2 |loss_FIN=2 |gf_FIN=29|ga_FIN=24
+|name_SUI={{ihj|SUI}} |group_SUI=[[#Group A|A]] |win_SUI=2 |OTwin_SUI=0 |OTloss_SUI=0 |loss_SUI=3 |gf_SUI=12|ga_SUI=14 
+|name_LAT={{ihj|LAT}} |group_LAT=[[#Group B|B]] |win_LAT=1 |OTwin_LAT=0 |OTloss_LAT=1 |loss_LAT=3 |gf_LAT=12|ga_LAT=23
+|name_SVK={{ihj|SVK}} |group_SVK=[[#Group A|A]] |win_SVK=1 |OTwin_SVK=0 |OTloss_SVK=0 |loss_SVK=4 |gf_SVK=14|ga_SVK=20
+|name_GER={{ihj|GER}} |group_GER=[[#Group A|A]] |win_GER=1 |OTwin_GER=0 |OTloss_GER=0 |loss_GER=4 |gf_GER=13|ga_GER=26
+|name_DEN={{ihj|DEN}} |group_DEN=[[#Group B|B]] |win_DEN=0 |OTwin_DEN=0 |OTloss_DEN=0 |loss_DEN=5 |gf_DEN=12|ga_DEN=36
+
+|result1=1st |result2=2nd |result3=3rd |result4=4th |result5=QF |result6=QF |result7=QF |result8=QF |result9=AR |result10=REL
+
+|split4=yes |split8=yes
+
+|res_col_header=Final result
+|col_1st=#FFD700 |text_1st=Champions
+|col_2nd=#C0C0C0 |text_2nd=Runners-up
+|col_3rd=#CD7F32 |text_3rd=Third place
+|text_4th=Fourth place
+|text_QF=Eliminated in [[#Quarterfinals|quarterfinals]]
+|text_AR=Avoided [[#Relegation round|relegation]]
+|col_REL=red1 |text_REL=[[2027 World Junior Ice Hockey Championships – Division I|Relegated to the 2027 Division I A]]
+}}
+
+==Division I==
+{{main|2026 World Junior Ice Hockey Championships – Division I}}
+
+===Group A===
+The Division I, Group A, tournament was played in [[Bled]], [[Slovenia]], between December 7 and 13, 2025.
+{{#lst:2026 World Junior Ice Hockey Championships – Division I|Division I A}}
+
+===Group B===
+The Division I, Group B, tournament was played in [[Milan]], [[Italy]], between December 8 and 14, 2025.
+{{#lst:2026 World Junior Ice Hockey Championships – Division I|Division I B}}
+
+==Division II==
+{{main|2026 World Junior Ice Hockey Championships – Division II}}
+
+===Group A===
+The Division II, Group A, tournament was played in [[Bucharest]], [[Romania]], between January 4 and 10, 2026.
+{{#lst:2026 World Junior Ice Hockey Championships – Division II|Division II A}}
+
+===Group B===
+The Division II, Group B, tournament was played in [[Belgrade]], [[Serbia]], between January 18 and 24, 2026.
+{{#lst:2026 World Junior Ice Hockey Championships – Division II|Division II B}}
+
+==Division III==
+{{main|2026 World Junior Ice Hockey Championships – Division III}}
+
+===Group A===
+The Division III, Group A, tournament was played in [[Sofia]], [[Bulgaria]], between January 19 and 25, 2026.
+{{#lst:2026 World Junior Ice Hockey Championships – Division III|Division III A}}
+
+===Group B===
+The Division III, Group B, tournament was played in [[Bishkek]], [[Kyrgyzstan]], between January 18 and 24, 2026.
+{{#lst:2026 World Junior Ice Hockey Championships – Division III|Division III B}}
+
+==References==
+{{reflist}}
+
+{{World Junior Ice Hockey Championships}}
+{{2025–26 in men's ice hockey}}
+
+{{DEFAULTSORT:Ice Hockey, World Junior Championships, 2026}}
+[[Category:2026 World Junior Ice Hockey Championships| ]]
+[[Category:World Junior Ice Hockey Championships|2026]]
+[[Category:2025 in ice hockey|World Junior Championships]]
+[[Category:2026 in ice hockey|World Junior Championships]]
+[[Category:International ice hockey competitions hosted by the United States|World Junior Championships, 2026]]
+[[Category:Junior ice hockey in the United States|World Junior Championships, 2026]]
+[[Category:December 2025 sports events in the United States]]
+[[Category:January 2026 sports events in the United States]]
+[[Category:Ice hockey competitions in Minneapolis]]
+[[Category:Ice hockey competitions in Saint Paul, Minnesota]]
+[[Category:2025 in sports in Minnesota]]
+[[Category:2026 in sports in Minnesota]]
+[[Category:2025 in youth sport]]
+[[Category:2026 in youth sport]]

@@ -3,6 +3,10 @@
 Every update to [Shots on Goal](https://github.com/DieLaughing/shotsongoal), newest first. The same list is on the app's What's new page.
 This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit that file, not this one.
 
+## November 28, 2026
+
+- **New: World Juniors Pick'em.** The World Juniors (Dec 26 to Jan 5 in Edmonton and Red Deer) get their own pool in Pick'em: pick the winner of every game, with your own ★ lock and a separate table. A right pick in the bronze or gold medal game counts double. The games also show on Tonight, under their own heading, so the Christmas break isn't an empty night. Both appear on Dec 19, a week before the opener. Schedule and scores come from Wikipedia, so a result counts once it's been checked twice, usually within 20 minutes of the final horn.
+
 ## November 25, 2026
 
 - **New: A calendar to jump to any day.** Tap the calendar next to the day arrows on Tonight or Pick'em (or Calendar in the menu) to see a whole month at once. Your teams' game days are in their colours, with who they play and W or L once it's over (spoiler-free games stay hidden). Special games stand out: the Winter Classic day is covered in snow. Stripes mark the holiday roster freeze, the Christmas break and the World Juniors. Tap any day to go straight to its games.

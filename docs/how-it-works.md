@@ -318,6 +318,22 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   Leaders pick one league from those shown (pageLeague). College logos are their own sheet, /img/college-logos.css
   (Division I only, ~120 KB gz), loaded only by people who show or follow college; the team picker folds each
   college league by conference.
+- World Juniors (sog/wjc.py; issue #8): the IIHF World Junior Championship from English Wikipedia's "<year> World
+  Junior Ice Hockey Championships" article (ESPN doesn't carry it; the IIHF has no open data). Every Top Division game is
+  an {{Ice hockey box}}: date, local time, team1/team2 ({{ihj|SWE}}), score with OT/GWS, arena. wjc.parse reads them
+  (section headings give the round; Division I and below are left out), wjc.build turns them into the NHL game shape with
+  team keys "WJ-<IIHF code>" (team1 = away, so cards list them in the article's order) and ids from the local start +
+  an arena digit (no ids in the article). Times: the arena's city through the tz database (VENUE_TZ; Alberta is UTC-6
+  all year from Nov 1, 2026, which the 2027 article's note also says), the note as fallback. Playoff boxes without teams
+  are left out until filled. A score counts only when two reads in a row agree (wjc:seen:<year>), so a reverted vandal
+  edit never settles picks. Feed.refresh_wjc reads the article every WJC_POLL (10 min) in the background loop while
+  wjc.showing (Dec 19 - Jan 9); pages only read the saved copy (wjc:<year>) via Feed.wjc_games, which works out
+  pre/live from the clock. "wjc" is in app.LEAGUES (/api/games, _slate, Pick'em); not standings, not favourites (the
+  settings save drops WJ- keys). /api/me `wjc` {year, url, licence} while it shows: the phone's withWjc() adds it to
+  Tonight and Pick'em whatever the league pill says, folded like a college league (open by default) with the CC BY-SA
+  credit (wjcCredit). Tiles open that day's Pick'em (no game page). Pick'em: its own pool (picks.POOLS["wjc"]) with its
+  own lock and table; no odds; a right pick in a medal game (bronze, gold) counts double, stored as `dog`. Pick buttons
+  show the IIHF code. The today feed adds one World Juniors line.
 - Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
   a handful of short lines ({text, href, live}) that gamesinpints.com shows under its logo: showcase games by name, up to
   two live scores, the rest of the NHL slate as a count, the biggest national TV game still to come (market "N",

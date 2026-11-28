@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import access, bugs, alerts, changes, glance, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire
+from . import access, bugs, alerts, changes, glance, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc
 from . import calendar as cal_month
 from .db import Store, parse_iso
 from .feed import PWHL_TEAM_IDS, Feed, eastern_today
@@ -32,8 +32,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 
 DATA_DIR = Path(os.environ.get("SOG_DATA", Path(__file__).resolve().parent.parent / "data"))
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
-ABBR = re.compile(r"^((PW-)?[A-Z]{2,3}|C[MW]-\d{1,7})$")  # NHL "BOS", PWHL "PW-BOS", college "CM-103" / "CW-103"
-LEAGUES = ("nhl", "pwhl", *ncaa.LEAGUES)
+ABBR = re.compile(r"^((PW-)?[A-Z]{2,3}|C[MW]-\d{1,7}|WJ-[A-Z]{3})$")  # NHL "BOS", PWHL "PW-BOS", college "CM-103", World Juniors "WJ-CAN"
+LEAGUES = ("nhl", "pwhl", *ncaa.LEAGUES, wjc.LEAGUE)
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REREQUEST_AFTER = timedelta(days=7)    # a denied or revoked person may ask again after this
 RENOTIFY_AFTER = timedelta(hours=12)   # pressing Request twice doesn't ping the phone twice
@@ -190,7 +190,17 @@ async def me(request: Request):
             "admin": access.is_admin(email), "settings": _settings(request) if user else None,
             "services": watch.services(), "teams": teams.as_list(),
             "logos": logos_url() if user and (_settings(request).get("marks") == "logos") else None,
-            "college_logos": college_logos_url() if user and (_settings(request).get("marks") == "logos") else None}
+            "college_logos": college_logos_url() if user and (_settings(request).get("marks") == "logos") else None,
+            # World Juniors: the phone adds it to Tonight and Pick'em while it shows (wjc.SHOW_FROM..SHOW_UNTIL).
+            "wjc": _wjc_info()}
+
+
+def _wjc_info() -> dict | None:
+    today = datetime.fromisoformat(feed.opening_day()).date()
+    if not wjc.showing(today):
+        return None
+    year = wjc.year_for(today)
+    return {"year": year, "url": wjc.article_url(year), "licence": wjc.LICENCE}
 
 
 @app.post("/api/request")
@@ -233,7 +243,7 @@ def friend_names() -> dict[str, str]:
 async def save_settings(request: Request):
     body = await request.json()
     clean = {
-        "favorites": [t for t in body.get("favorites") or [] if t in teams.ALL][:60],
+        "favorites": [t for t in body.get("favorites") or [] if t in teams.ALL and teams.league_of(t) != wjc.LEAGUE][:60],
         "local": [t for t in body.get("local") or [] if t in teams.TEAMS][:8],  # blackouts are an NHL thing
         "country": "CA" if body.get("country") == "CA" else "US",  # where-to-watch rules and services
         "services": [s for s in body.get("services") or [] if s in watch.services()],
@@ -489,6 +499,8 @@ def _with_watchers(games: list[dict], request: Request) -> list[dict]:
 async def games(request: Request, date: str | None = None, league: str = "nhl"):
     if date and not DATE.match(date):
         raise HTTPException(400)
+    if league == wjc.LEAGUE:
+        return await feed.wjc_day(date or feed.opening_day())
     if league == "pwhl" or league in ncaa.LEAGUES:
         day = await _upstream(feed.pwhl_day(date) if league == "pwhl" else feed.ncaa_day(league, date))
         return {**day, "games": _with_watchers(_with_watch([dict(g) for g in day["games"]], _settings(request)), request)}
@@ -585,7 +597,7 @@ def _finished(request: Request, key: tuple, version, build) -> Response:
 
 @app.get("/api/standings")
 async def standings(request: Request, league: str = "nhl"):
-    league = league if league in LEAGUES else "nhl"
+    league = league if league in LEAGUES and league != wjc.LEAGUE else "nhl"   # the tournament has no table here
     key = {"pwhl": "pwhl:standings", "nhl": "standings"}.get(league, f"{league}:standings")
     rows = await _upstream(_standings(league))
     meta = store.meta(key)
@@ -838,6 +850,8 @@ async def _slate(league: str, date: str) -> dict:
         return await feed.pwhl_day(date)
     if league in ncaa.LEAGUES:
         return await feed.ncaa_day(league, date)
+    if league == wjc.LEAGUE:
+        return await feed.wjc_day(date)
     return await (feed.today_page() if date == feed.today else feed.day(date))
 
 
@@ -1002,7 +1016,8 @@ def today_json():
     hit = store.get("score:now")
     day = {**hit["data"], "games": feed.with_events([dict(g) for g in hit["data"].get("games") or []])} if hit else None
     pw = store.get("pwhl:games")
-    return JSONResponse({"app": "Shots on Goal", "items": today.items(day, pwhl_games=pw["data"] if pw else None)},
+    return JSONResponse({"app": "Shots on Goal", "items": today.items(day, pwhl_games=pw["data"] if pw else None,
+                                                                      wjc_games=feed.wjc_games())},
                         headers={"Cache-Control": "public, max-age=120"})
 
 
