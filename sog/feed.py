@@ -841,6 +841,8 @@ class Feed:
                 if now - last_odds >= ODDS_POLL:
                     last_odds = now
                     await self.refresh_totals()
+                if self.alerts:   # the roster freeze's end: one push on Dec 28 (a cheap date check otherwise)
+                    await self.alerts.on_freeze_end()
                 if now - last_wjc >= WJC_POLL and wjc.showing(datetime.now(EASTERN).date()):
                     last_wjc = now
                     try:

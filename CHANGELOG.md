@@ -5,6 +5,7 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 ## November 29, 2026
 
+- **New: Christmas break and the roster freeze.** The NHL takes Dec 23 to 25 off. Instead of an empty day, Tonight and Pick'em now say it's the Christmas break, when the games are back and when the World Juniors start, each one tap away. The Wire shows a note during the holiday roster freeze (no trades or waivers from Dec 19 to the 28th), and if you have trade alerts on, you'll get one push at 9 AM on Dec 28 when trades are back.
 - **Fixed: PWHL game pages open before puck drop.** A PWHL game's page could fail to open until the game had started. It opens now, with the preview, and the three stars show up after the game.
 - **Improved: Switch leagues from the bar.** Tap the league under Shots on Goal in the bar (NHL, PWHL, NCAA or All) and pick another from the list, from any page. On a phone you can also swipe that line sideways to step through them. The switch in the menu is still where it was.
 - **New: World Juniors Pick'em.** The World Juniors (Dec 26 to Jan 5 in Edmonton and Red Deer) get their own pool in Pick'em: pick the winner of every game, with your own ★ lock and a separate table. A right pick in the bronze or gold medal game counts double. The games also show on Tonight, under their own heading, so the Christmas break isn't an empty night. Both appear on Dec 19, a week before the opener. Schedule and scores come from Wikipedia, so a result counts once it's been checked twice, usually within 20 minutes of the final horn.

@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from . import home, social, spoilers, watch
+from . import holiday, home, social, spoilers, teams, watch
 from .db import Store
 from .push import Pusher
 
@@ -146,6 +146,25 @@ class Alerts:
             self.primed_trades = True
             return
         await self._deliver(events)
+
+    async def on_freeze_end(self, now: datetime | None = None) -> int:
+        """The holiday roster freeze is over: one push, at 9 AM on Dec 28, to everyone with trade alerts on and an NHL
+        team (holiday.freeze_push_due). Sent once a year; marked before sending so a restart can't repeat it."""
+        key = holiday.freeze_push_due(now or datetime.now(timezone.utc))
+        if not key or self.store.was_sent(key):
+            return 0
+        self.store.mark_sent([key])
+        everyone = {u["email"]: u for u in self.store.users()}
+        people: dict[str, list] = {}
+        for s in self.store.pushes():
+            people.setdefault(s["email"], []).append(s)
+        n = 0
+        for email, mine in people.items():
+            settings = (everyone.get(email) or {}).get("settings") or {}
+            if prefs(settings)["trades"] and any(teams.league_of(t) == "nhl" for t in settings.get("favorites") or []):
+                n += await self.send(mine, {"title": "The roster freeze is over", "body": "Trades and waivers are back on. Follow them on the Wire.",
+                                            "url": f"{self.base}/#/wire", "tag": key})
+        return n
 
     async def _deliver(self, events: list[dict]) -> None:
         fresh = [e for e in events if not self.store.was_sent(e["key"])]
