@@ -46,7 +46,8 @@ def test_year_numbers():
     assert w["wildest"] == {"team": "CHI", "ml": 240, "date": "2026-11-05", "league": "nhl"}
     assert w["best_team"] == {"team": "BOS", "right": 3, "of": 3} and w["worst_team"] == {"team": "LAK", "right": 0, "of": 3}
     assert w["best_night"] == {"date": "2026-11-01", "right": 3, "of": 3}
-    assert w["pools"] == [{"pool": "pro", "name": "NHL & PWHL", "place": 1, "of": 2, "pts": 8, "top": {"name": "Ann", "pts": 8, "me": True}}]
+    assert w["pools"] == [{"pool": "pro", "name": "NHL & PWHL", "place": 1, "of": 2, "pts": 8, "top": {"name": "Ann", "pts": 8, "me": True},
+                          "other": {"name": "Bo", "pts": 1}}]   # led by 7 over Bo
     assert w["group"] == {"people": 2, "picks": 10}
     assert wrapped.build("cy@x", {**NAMES, "cy@x": "Cy"}, 2026)["empty"]
 

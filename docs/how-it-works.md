@@ -354,7 +354,8 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   everything else (wrappedBanner, no waiting on the push check; dismissed or visited = localStorage wrappedSeen<year>),
   and the Christmas break card gets a row. Spoiler-free people: picks from today and yesterday left out. Alerts.on_wrapped
   sends one push at 9 AM-9 PM Dec 24 (sent-key wrapped:<year>) to people with a settled pick that year. The card is always
-  dark, washed in the most-picked team's colour. What's new: entries dated ahead stay hidden until their day
+  dark, in your team's colour (first NHL/PWHL favourite, else the most-picked team), and every line says what it
+  means ("right 12 of 14 times you backed them", "9 behind Mike"): it gets screenshotted and read cold. What's new: entries dated ahead stay hidden until their day
   (/api/changes filters by eastern_today; tools/release.py skips future days), so Wrapped's entry appears on Dec 24.
 - Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
   a handful of short lines ({text, href, live}) that gamesinpints.com shows under its logo: showcase games by name, up to

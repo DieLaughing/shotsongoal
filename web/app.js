@@ -1356,32 +1356,37 @@ async function wrappedView(year, quiet = false) {
   const team = abbr => esc(teamName(abbr));
   const short = iso => esc(fmtDay(iso, { month: "short", day: "numeric" }));
   const ml = n => (n > 0 ? `+${n}` : `${n}`);
-  const fav = w.most_picked.team, colour = TEAMS[fav]?.color || "#3a3f47";
+  // The card wears your team (your first favourite in Pick'em's leagues, like the app's colours), not the team you
+  // happened to pick most; with no favourite there, the most-picked one.
+  const mine = (ME?.settings?.favorites || []).find(a => TEAMS[a] && ["nhl", "pwhl"].includes(leagueOf(a)));
+  const fav = mine || w.most_picked.team, colour = TEAMS[fav]?.color || "#3a3f47";
   const top = w.pools[0];
   const tile = (big, label) => `<div class="wr-tile"><b>${big}</b><span>${label}</span></div>`;
   const line = (k, v) => v ? `<li><span>${k}</span><b>${v}</b></li>` : "";
+  const finish = p => `${ordinal(p.place)} of ${p.of} in ${esc(p.name)}` + (!p.other ? "" : p.place === 1
+    ? (p.pts > p.other.pts ? `, ${p.pts - p.other.pts} point${p.pts - p.other.pts === 1 ? "" : "s"} clear` : ", tied for the lead")
+    : `, ${p.other.pts - p.pts} behind ${esc(p.other.name)}`);
   view.innerHTML = `${backLink("#/picks", "Pick'em")}
     <div class="wrap-card" style="--c:${esc(colour)}">
       <div class="wr-head"><div><div class="wr-k">Shots on Goal · Pick'em</div><div class="wr-year">${w.year}</div>
         <div class="wr-name">${esc(w.name)}'s year</div></div>${mark(fav, true)}</div>
-      <div class="wr-big"><b>${w.pct}%</b><span>${w.right} right of ${w.picks} · ${w.pts} point${w.pts === 1 ? "" : "s"}</span></div>
-      <div class="wr-tiles">${tile(`🔥 ${w.best_run}`, "best run")}${w.perfect ? tile(`⭐ ${w.perfect}`, `perfect night${w.perfect === 1 ? "" : "s"}`) : tile(`🗓 ${w.nights}`, `night${w.nights === 1 ? "" : "s"} picked`)}
-        ${tile(`★ ${w.locks.right}–${w.locks.wrong}`, "locks")}${tile(`⚡ ${w.upsets}`, `upset${w.upsets === 1 ? "" : "s"}`)}</div>
+      <div class="wr-big"><b>${w.pct}%</b><span>of your picks were right · ${w.right} of ${w.picks} · ${w.pts} point${w.pts === 1 ? "" : "s"}</span></div>
+      <div class="wr-tiles">${tile(`🔥 ${w.best_run}`, "right in a row")}${w.perfect ? tile(`⭐ ${w.perfect}`, `perfect night${w.perfect === 1 ? "" : "s"}`) : tile(`🗓 ${w.nights}`, `night${w.nights === 1 ? "" : "s"} picked`)}
+        ${tile(`★ ${w.locks.right}–${w.locks.wrong}`, "lock record")}${tile(`⚡ ${w.upsets}`, `underdog win${w.upsets === 1 ? "" : "s"}`)}</div>
       <ul class="wr-lines">
-        ${line("Read best", w.best_team ? `${team(w.best_team.team)} · ${w.best_team.right} of ${w.best_team.of}` : "")}
-        ${line("Wildest call", w.wildest ? `${team(w.wildest.team)} at ${ml(w.wildest.ml)} · ${short(w.wildest.date)}` : "")}
-        ${line("Finished", top ? `${ordinal(top.place)} of ${top.of} · ${esc(top.name)}` : "")}
+        ${line("Most reliable team", w.best_team ? `${team(w.best_team.team)}, right ${w.best_team.right} of ${w.best_team.of} times you backed them` : "")}
+        ${line("Wildest call", w.wildest ? `${team(w.wildest.team)} won at ${ml(w.wildest.ml)} · ${short(w.wildest.date)}` : "")}
+        ${line("Pick'em finish", top ? finish(top) : "")}
       </ul>
       <div class="wr-foot">shotsongoal · picking since ${short(w.first)}</div>
     </div>
     <p class="help wr-hint">Screenshot the card for the group chat.</p>
     <h2>More from your year</h2>
     <div class="card"><ul class="wr-more">
-      ${line("Toughest read", w.worst_team ? `${team(w.worst_team.team)} · ${w.worst_team.right} of ${w.worst_team.of}` : "")}
-      ${line("Most picked", `${team(fav)} · ${w.most_picked.n} time${w.most_picked.n === 1 ? "" : "s"}`)}
-      ${line("Best night", `${short(w.best_night.date)} · ${w.best_night.right} of ${w.best_night.of}`)}
-      ${line("Record", `${w.right}–${w.wrong}`)}
-      ${w.pools.map(p => line(esc(p.name), `${ordinal(p.place)} of ${p.of} · ${p.pts} pts${p.top.me ? " · top of the table" : ` · ${esc(p.top.name)} led with ${p.top.pts}`}`)).join("")}
+      ${line("Least reliable team", w.worst_team ? `${team(w.worst_team.team)}, right ${w.worst_team.right} of ${w.worst_team.of} times you backed them` : "")}
+      ${line("Team you picked most", `${team(w.most_picked.team)}, ${w.most_picked.n} time${w.most_picked.n === 1 ? "" : "s"}`)}
+      ${line("Best night", `${short(w.best_night.date)}: ${w.best_night.right} right of ${w.best_night.of}`)}
+      ${w.pools.slice(1).map(p => line(`${esc(p.name)} finish`, finish(p))).join("")}
     </ul></div>
     <p class="help">The group made ${w.group.picks} picks between ${w.group.people} of you this year.${ME?.settings?.spoilers?.teams?.length || Object.keys(ME?.settings?.spoilers?.games || {}).length ? " Spoiler-free is on, so picks from today and yesterday aren't counted here yet." : ""}</p>`;
 }

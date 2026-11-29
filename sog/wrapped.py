@@ -116,8 +116,11 @@ def build(email: str, names: dict[str, str], year: int, spoiler_free: bool = Fal
             table[r["email"]] += _pts(r)
         order = sorted(table.items(), key=lambda kv: (-kv[1], names.get(kv[0], kv[0]).lower()))
         place = next(i for i, (e, _) in enumerate(order, 1) if e == email)
+        # Who you're measured against: the leader, or when you lead, whoever came second (for "12 points clear").
+        other = order[1] if place == 1 and len(order) > 1 else order[0] if place > 1 else None
         pools.append({"pool": pool, "name": POOL_NAMES[pool], "place": place, "of": len(order), "pts": table[email],
-                      "top": {"name": names.get(order[0][0], "Someone"), "pts": order[0][1], "me": order[0][0] == email}})
+                      "top": {"name": names.get(order[0][0], "Someone"), "pts": order[0][1], "me": order[0][0] == email},
+                      "other": {"name": names.get(other[0], "Someone"), "pts": other[1]} if other else None})
 
     out.update({
         "picks": len(mine), "right": w, "wrong": len(mine) - w, "pct": round(100 * w / len(mine)),
