@@ -34,6 +34,7 @@ function setLeague(l) {
 }
 function applyLeague() {
   document.body.classList.toggle("league-pwhl", LEAGUE === "pwhl");
+  if (typeof brandLine === "function" && document.getElementById("brand-line")) brandLine();
   document.querySelectorAll("[data-league]").forEach(b => b.classList.toggle("on", b.dataset.league === LEAGUE));
   applyLogos();
   applyAccent();
@@ -452,15 +453,32 @@ let menuOpen = false, liveNow = [];
 const LEAGUE_SHORT = { nhl: "NHL", pwhl: "PWHL", ncaa: "NCAA", both: "All leagues" };
 function brandLine() {
   const live = dockOn() ? liveNow : [], g = live[0], el = document.getElementById("brand-line");   // the dock's setting covers both
-  let text;
-  if (document.body.classList.contains("gated")) text = "";   // signed out or waiting: just the name
+  // The line is also the league drop-down: the league in a small pill with a chevron (while your team plays, the score
+  // and the chevron), then the day. A tap anywhere on the line opens the list (leaguePop).
+  let html = "", label = "";
+  const chev = `<svg class="bl-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const lg = LEAGUE_SHORT[LEAGUE] || "NHL";
+  if (document.body.classList.contains("gated")) html = "";   // signed out or waiting: just the name
   else if (g) {
     const mine = favs().has(g.away.abbr) ? "away" : "home", them = mine === "away" ? "home" : "away";
-    text = `${teamName(g[mine].abbr)} ${g[mine].score ?? 0}–${g[them].score ?? 0} · ${g.intermission ? `${g.period} INT` : g.period}`
+    const score = `${teamName(g[mine].abbr)} ${g[mine].score ?? 0}–${g[them].score ?? 0} · ${g.intermission ? `${g.period} INT` : g.period}`
       + (live.length > 1 ? ` · +${live.length - 1}` : "");
-  } else text = `${LEAGUE_SHORT[LEAGUE] || "NHL"} · ${new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}`;
-  if (el.textContent !== text) el.textContent = text;
+    html = `<span class="bl-live">${esc(score)}</span><span class="bl-lg bl-only">${chev}</span>`;
+    label = `${score}. League: ${lg}`;
+  } else {
+    const day = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    html = `<span class="bl-lg">${esc(lg)}${chev}</span><span>${esc(day)}</span>`;
+    label = `League: ${lg}, ${day}`;
+  }
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  el.hidden = !html;
+  el.setAttribute("aria-label", label ? `${label}. Change league` : "");
   el.classList.toggle("live", !!g);
+  document.querySelectorAll("#league-pop [data-pick-league]").forEach(b => {
+    const on = b.dataset.pickLeague === LEAGUE;
+    b.setAttribute("aria-checked", String(on));
+    b.classList.toggle("on", on);
+  });
   const info = live.length ? `${live.length === 1 ? "One of your games is" : `${live.length} of your games are`} on now` : "Scores and where to watch";
   const t = document.getElementById("info-tonight");
   if (t.textContent !== info) t.textContent = info;
@@ -1083,21 +1101,16 @@ function dayHead(day, games, { base = "#/day/", label = "", line = null } = {}) 
   const cal = day.date ? `<a href="${calHref(day.date, base === "#/picks/" ? "picks" : "")}" aria-label="Calendar" class="dh-cal">${CAL_ICON}</a>` : "";
   return `<div class="dayhead"><div class="dh-top"><div class="dh-k">${esc(kick)}</div>
       <div class="dh-arrows">${cal}${arrow(day.prev, "Previous day", "←")}${arrow(day.next, "Next day", "→")}</div></div>
-    <h1>${esc(word)}${day.date ? "." : ""}</h1><div class="dh-sum">${sum}${sum ? `<span aria-hidden="true">·</span>` : ""}${leagueChip()}</div></div>`;
+    <h1>${esc(word)}${day.date ? "." : ""}</h1>${sum ? `<div class="dh-sum">${sum}</div>` : ""}</div>`;
 }
-// The league on show, at the end of the day's line: a pill that drops down a short list right under it (the menu's
-// switch stays where people learned it). No row of its own, so the page doesn't get taller.
-const LEAGUE_OPTS = [["nhl", "NHL"], ["pwhl", "PWHL"], ["ncaa", "NCAA"], ["both", "All leagues"]];
-const leagueChip = () => `<span class="dh-lg"><button type="button" class="dh-league" data-league-pop aria-haspopup="menu" aria-expanded="false"
-    aria-label="League: ${esc(LEAGUE_SHORT[LEAGUE] || "NHL")}">${esc(LEAGUE_SHORT[LEAGUE] || "NHL")}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <span class="lg-pop" role="menu" hidden>${LEAGUE_OPTS.map(([k, l]) => `<button type="button" role="menuitemradio" aria-checked="${k === LEAGUE}" data-pick-league="${k}">${esc(l)}${k === LEAGUE ? `<span aria-hidden="true">✓</span>` : ""}</button>`).join("")}</span></span>`;
+// The league drop-down on the menu bar's second line (index.html #brand-line / #league-pop): on every page, and the bar
+// keeps its size. The menu's switch stays where people learned it; both change the same setting.
 function leaguePop(open, focus = false) {
-  const btn = view.querySelector("[data-league-pop]"), pop = view.querySelector(".lg-pop");
-  if (!btn || !pop) return;
+  const btn = document.getElementById("brand-line"), pop = document.getElementById("league-pop");
+  if (!btn || !pop || (open && btn.hidden)) return;
+  if (open && menuOpen) closeMenu();
   pop.hidden = !open;
   btn.setAttribute("aria-expanded", String(open));
-  // Opens to the right of the pill; near the right edge of the screen it lines up with the pill's right edge instead.
-  if (open) pop.classList.toggle("flip", btn.getBoundingClientRect().left + pop.offsetWidth > document.documentElement.clientWidth - 12);
   if (open && focus) pop.querySelector('[aria-checked="true"]')?.focus();
 }
 
@@ -3459,18 +3472,19 @@ async function start() {
   if (["nhl", "pwhl", "ncaa", "both"].includes(asked)) { LEAGUE = asked; try { localStorage.setItem("league", asked); } catch { /* fine */ } }
   applyLeague();
   document.querySelectorAll("[data-league]").forEach(b => b.addEventListener("click", () => setLeague(b.dataset.league)));
-  // The league pill on Tonight's and Pick'em's day line: opens its list; a pick switches (and redraws the page).
+  // The menu bar's league drop-down: the second line opens it; a pick switches (and redraws the page).
   document.addEventListener("click", e => {
     const pick = e.target.closest("[data-pick-league]");
     if (pick) { leaguePop(false); if (pick.dataset.pickLeague !== LEAGUE) setLeague(pick.dataset.pickLeague); return; }
-    const btn = e.target.closest("[data-league-pop]");
+    const btn = e.target.closest("#brand-line");
     if (btn) { leaguePop(btn.getAttribute("aria-expanded") !== "true", e.detail === 0); return; }
-    if (!e.target.closest(".lg-pop")) leaguePop(false);   // a tap anywhere else closes it
+    if (!e.target.closest("#league-pop")) leaguePop(false);   // a tap anywhere else closes it
   });
+  addEventListener("scroll", () => leaguePop(false), { passive: true });   // the bar tucks away on scroll: don't leave the list floating
   document.addEventListener("keydown", e => {
-    const pop = view.querySelector(".lg-pop:not([hidden])");
+    const pop = document.querySelector("#league-pop:not([hidden])");
     if (!pop) return;
-    if (e.key === "Escape") { leaguePop(false); view.querySelector("[data-league-pop]")?.focus(); }
+    if (e.key === "Escape") { leaguePop(false); document.getElementById("brand-line")?.focus(); }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {   // move through the list
       const items = [...pop.querySelectorAll("button")], i = items.indexOf(document.activeElement);
       items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();

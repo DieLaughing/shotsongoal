@@ -48,7 +48,8 @@
       <button class="pill-btn" id="horn-btn" type="button" aria-pressed="false" aria-label="Goal horn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="horn-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="horn-off" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <a class="pill-link" href="#/" data-nav="tonight">Tonight</a>
       <a class="pill-link" href="#/picks" data-nav="picks">Pick'em</a>
-      <a class="brand" href="#/"><span class="brand-name">Shots on Goal</span><span class="brand-line" id="brand-line"></span></a>
+      <div class="brand"><a class="brand-name" href="#/">Shots on Goal</a><button class="brand-line" id="brand-line" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="league-pop"></button>
+        <div class="lg-pop" id="league-pop" role="menu" aria-label="League" hidden><button type="button" role="menuitemradio" data-pick-league="nhl">NHL</button><button type="button" role="menuitemradio" data-pick-league="pwhl">PWHL</button><button type="button" role="menuitemradio" data-pick-league="ncaa">NCAA</button><button type="button" role="menuitemradio" data-pick-league="both">All leagues</button></div></div>
       <a class="pill-link" href="#/league" data-nav="league">League</a>
       <a class="pill-link" href="#/wire" data-nav="wire">Wire</a>
       <a class="pill-btn pill-search" href="#/search" data-nav="search" aria-label="Search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>

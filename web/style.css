@@ -95,11 +95,40 @@ body.has-dock { --dock-h: 60px; }
 @media (hover: hover) { .pill-btn:hover { background: color-mix(in srgb, var(--text) 7%, transparent); } .menu-links a:hover b { color: var(--accent); } }
 #horn-btn .horn-on, #horn-btn[aria-pressed="true"] .horn-off { display: none; }
 #horn-btn[aria-pressed="true"] .horn-on { display: inline; }
-.brand { min-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0 10px; text-decoration: none; }
-.brand-name { font: 800 20px/1 Arena, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; }
-.brand-line { display: flex; align-items: center; gap: 5px; font-size: 11px; line-height: 1.2; font-weight: 600; color: var(--muted);
-  white-space: nowrap; font-variant-numeric: tabular-nums; }
-.brand-line:empty { display: none; }
+.brand { position: relative; min-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0 6px; }
+.brand-name { font: 800 20px/1 Arena, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap;
+  color: inherit; text-decoration: none; }
+/* The second line is the league drop-down: the league in a faint pill with a chevron, then the day. The button fills the
+   lower half of the bar so it's an easy tap, without making the bar any bigger. */
+.brand-line { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 -6px; padding: 2px 8px 3px; border: 0;
+  border-radius: 10px; background: none; font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1.2; color: var(--muted); white-space: nowrap;
+  font-variant-numeric: tabular-nums; cursor: pointer; }
+.brand-line[hidden] { display: none; }
+.bl-lg { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px 1px 7px; border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.bl-lg.bl-only { padding: 1px 3px; }
+.bl-chev { width: 11px; height: 11px; transition: transform .15s ease; }
+.brand-line[aria-expanded="true"] .bl-chev { transform: rotate(180deg); }
+/* A bottom bar opens its list upward: the chevron points that way (phones only; from 900 px the bar is always on top). */
+@media (max-width: 899px) {
+  :root[data-nav="bottom"] .bl-chev { transform: rotate(180deg); }
+  :root[data-nav="bottom"] .brand-line[aria-expanded="true"] .bl-chev { transform: none; }
+}
+.brand-line[aria-expanded="true"] .bl-lg, .brand-line:focus-visible .bl-lg { border-color: var(--accent); }
+@media (hover: hover) { .brand-line:hover .bl-lg { border-color: var(--accent); } }
+.brand-line:focus-visible { outline: none; }
+/* The list hangs under the bar (over it when the bar sits at the bottom), centred on the line. */
+.lg-pop { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 30; min-width: 176px; padding: 5px;
+  display: grid; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+:root[data-nav="bottom"] .lg-pop { top: auto; bottom: calc(100% + 10px); }
+@media (min-width: 900px) { :root[data-nav="bottom"] .lg-pop { top: calc(100% + 10px); bottom: auto; } }
+.lg-pop[hidden] { display: none; }
+.lg-pop button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border: 0;
+  border-radius: 9px; background: none; color: var(--text); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.lg-pop button:hover, .lg-pop button:focus-visible { background: color-mix(in srgb, var(--text) 7%, transparent); outline: none; }
+.lg-pop button.on { font-weight: 650; }
+.lg-pop button.on::after { content: "✓"; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .bl-chev { transition: none; } }
 .brand-line.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .burger { position: relative; width: 18px; height: 12px; }
 .burger i { position: absolute; left: 0; width: 18px; height: 2px; border-radius: 1px; background: currentColor; }
@@ -386,24 +415,7 @@ h2 { font-size: 17px; line-height: 1.15; letter-spacing: .03em; color: var(--mut
 .dayhead h1 { font-size: clamp(48px, 17vw, 88px); line-height: .95; margin: 2px 0 6px; padding-bottom: 2px; letter-spacing: -.005em; }
 .dh-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; color: var(--muted); }
 .dh-sum .live { font-size: inherit; letter-spacing: 0; }
-/* The league pill on the day line and its drop-down list. An outlined pill with a chevron: reads as a control that opens
-   something, and keeps the line's height (negative margin eats its padding). */
-.dh-lg { position: relative; display: inline-flex; }
-.dh-league { display: inline-flex; align-items: center; gap: 4px; margin: -4px 0; padding: 3px 8px 3px 11px; border: 1px solid var(--border);
-  border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 650; cursor: pointer; }
-.dh-league svg { width: 12px; height: 12px; transition: transform .15s ease; }
-.dh-league[aria-expanded="true"] svg { transform: rotate(180deg); }
-.dh-league:hover, .dh-league[aria-expanded="true"] { border-color: var(--accent); }
-.lg-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 168px; padding: 5px; display: grid;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
-.lg-pop[hidden] { display: none; }
-.lg-pop.flip { left: auto; right: 0; }
-.lg-pop button { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 0 12px; border: 0;
-  border-radius: 9px; background: none; color: var(--text); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
-.lg-pop button:hover, .lg-pop button:focus-visible { background: var(--bg); outline: none; }
-.lg-pop [aria-checked="true"] { font-weight: 650; }
-.lg-pop [aria-checked="true"] span { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .dh-league svg { transition: none; } }
+
 
 /* Game tiles (Tonight, Settings > Display > Team-colour cards, html[data-cards]): each game a rounded card in your team's
    colour or the home team's (--c), its code faint behind; .light = dark ink on a bright colour. The list look is the

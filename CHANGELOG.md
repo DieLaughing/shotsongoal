@@ -5,6 +5,7 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 ## November 28, 2026
 
+- **Improved: Switch leagues from the bar.** Tap the league under Shots on Goal in the bar (NHL, PWHL, NCAA or All) and pick another from the list, from any page. The switch in the menu is still where it was.
 - **New: World Juniors Pick'em.** The World Juniors (Dec 26 to Jan 5 in Edmonton and Red Deer) get their own pool in Pick'em: pick the winner of every game, with your own ★ lock and a separate table. A right pick in the bronze or gold medal game counts double. The games also show on Tonight, under their own heading, so the Christmas break isn't an empty night. Both appear on Dec 19, a week before the opener. Schedule and scores come from Wikipedia, so a result counts once it's been checked twice, usually within 20 minutes of the final horn.
 
 ## November 25, 2026

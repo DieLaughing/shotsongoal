@@ -242,10 +242,12 @@ How the app moves (what animates, what must hold still, timings, rules for new U
 - Menu bar (web/index.html `.top` > `.navpill`, web/app.js startBar/openMenu/closeMenu): one floating pill, centred.
   On a phone: goal horn (the same per-device `horn` as Settings), the name with a second line (brandLine(): your
   team's score while they play, from the dock's /api/live via ctx.onLive, spoiler-free games left out; otherwise the
-  league on show and the day), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
+  league on show and the day; the line is also the league drop-down: the league in a faint pill with a chevron, and a tap
+  anywhere on it opens #league-pop under the bar (over it when the bar is at the bottom), leaguePop(): a pick switches,
+  a tap outside, Escape or scrolling closes it, arrow keys move; same setting as the menu's switch), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
   Pick'em left of the name, League and Wire right of it (active one underlined) and Search. The menu (#menu) is the
   whole screen: the pages in Arena capitals with a line each, the league switch (.league, so it gets the switch
-  pill; the only place to change it. Tonight's and Pick'em's day line ends with the league on show as an outlined pill (leagueChip() in dayHead) that drops down a short list under it (leaguePop: tap outside or Escape closes, arrow keys move): no row of its own, so the page doesn't grow) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
+  pill; where people learned to change it) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
   it redraws the page), the
   button or Escape closes it. Where the bar sits is per device (localStorage `navAt`, Settings > Display, top by
   default; html[data-nav]); at the bottom (phones only: from 900 px it's always on top) the menu reads upward from
