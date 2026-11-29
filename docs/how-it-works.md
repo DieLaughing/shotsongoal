@@ -336,6 +336,15 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   credit (wjcCredit), and first on its days (above the NHL list on Tonight and Pick'em; your team cards stay on top). Its Pick'em table tab only shows with games that day or results. Tiles open that day's Pick'em (no game page). Pick'em: its own pool (picks.POOLS["wjc"]) with its
   own lock and table; no odds; a right pick in a medal game (bronze, gold) counts double, stored as `dog`. Pick buttons
   show the IIHF code. The today feed adds one World Juniors line.
+- Holidays (sog/holiday.py; issues #9, #10): the Christmas break = the run of NHL-free days around Dec 25 in the saved
+  team schedules (holiday.christmas_break, like the Calendar's stripe; Dec 23-25 in 2026-27), only once all 32 are saved.
+  An empty NHL day inside it gets `break` {from, to, back {date, n, first}, wjc {date, n, game}} on /api/games and
+  /api/pickem (_break_note, late December only); the phone's breakCard() takes the empty day's place: when the NHL is back
+  and the World Juniors opener (Canada's or the USA's game first), each a link. Roster freeze: 11:59 PM Dec 19 to
+  12:01 AM Dec 28 Eastern (the league's rule); /api/me `freeze` {from, until} while it's on, and the Wire shows a note
+  (NHL only). Alerts.on_freeze_end (called every background pass, a date check otherwise) sends one push, "The roster
+  freeze is over", to people with trade alerts on and an NHL favourite, at 9 AM-9 PM on Dec 28 (never at midnight;
+  sent-key freeze-end:<year>, marked before sending).
 - Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
   a handful of short lines ({text, href, live}) that gamesinpints.com shows under its logo: showcase games by name, up to
   two live scores, the rest of the NHL slate as a count, the biggest national TV game still to come (market "N",

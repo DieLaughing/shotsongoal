@@ -227,7 +227,7 @@ class Feed:
 
     def schedules_saved(self) -> int:
         """How many NHL team schedules are saved (the Calendar trusts empty days only when all of them are)."""
-        return sum(1 for abbr in NHL_TEAMS if self.store.get(f"team:{abbr}:schedule"))
+        return sum(1 for abbr in NHL_TEAMS if self.store.meta(f"team:{abbr}:schedule"))   # meta: no parsing 32 schedules
 
     def pwhl_games_peek(self) -> list[dict] | None:
         """The saved PWHL season, refreshed in the background when it's old or missing. Never waits (Calendar)."""
@@ -841,6 +841,8 @@ class Feed:
                 if now - last_odds >= ODDS_POLL:
                     last_odds = now
                     await self.refresh_totals()
+                if self.alerts:   # the roster freeze's end: one push on Dec 28 (a cheap date check otherwise)
+                    await self.alerts.on_freeze_end()
                 if now - last_wjc >= WJC_POLL and wjc.showing(datetime.now(EASTERN).date()):
                     last_wjc = now
                     try:

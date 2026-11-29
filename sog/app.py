@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import access, bugs, alerts, changes, glance, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc
+from . import access, bugs, alerts, changes, glance, holiday, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc
 from . import calendar as cal_month
 from .db import Store, parse_iso
 from .feed import PWHL_TEAM_IDS, Feed, eastern_today
@@ -192,7 +192,8 @@ async def me(request: Request):
             "logos": logos_url() if user and (_settings(request).get("marks") == "logos") else None,
             "college_logos": college_logos_url() if user and (_settings(request).get("marks") == "logos") else None,
             # World Juniors: the phone adds it to Tonight and Pick'em while it shows (wjc.SHOW_FROM..SHOW_UNTIL).
-            "wjc": _wjc_info()}
+            "wjc": _wjc_info(),
+            "freeze": holiday.freeze(datetime.now(timezone.utc))}   # the Wire's banner while the roster freeze is on
 
 
 def _wjc_info() -> dict | None:
@@ -507,7 +508,28 @@ async def games(request: Request, date: str | None = None, league: str = "nhl"):
     # No date = today in Eastern time (last night's games until 6 am); see feed.slate_date.
     target = date or feed.opening_day()
     day = await _upstream(feed.today_page() if target == feed.today else feed.day(target))
-    return {**day, "games": odds.attach(_with_watchers(_with_watch(feed.with_events([dict(g) for g in day["games"]]), _settings(request)), request))}
+    out = {**day, "games": odds.attach(_with_watchers(_with_watch(feed.with_events([dict(g) for g in day["games"]]), _settings(request)), request))}
+    if not out["games"] and (note := _break_note(target)):
+        out["break"] = note
+    return out
+
+
+_breaks: dict[str, tuple[float, dict | None]] = {}   # day -> (worked out at, note): reading 32 schedules is ~70 ms
+BREAK_TTL = 600
+
+
+def _break_note(day: str) -> dict | None:
+    """The Christmas break note for an NHL day with no games (sog/holiday.py), from saved data only. Only late December,
+    and only once every team schedule is saved: before that an empty day may just be one we haven't read. Kept
+    BREAK_TTL per day, so Tonight and Pick'em don't each read every schedule on every load over the holidays."""
+    if day[5:7] != "12" or day[8:] < "15":
+        return None
+    hit = _breaks.get(day)
+    if hit and time.monotonic() - hit[0] < BREAK_TTL:
+        return hit[1]
+    note = holiday.break_note(day, feed.season_games(), feed.wjc_games()) if feed.schedules_saved() == len(teams.TEAMS) else None
+    _breaks[day] = (time.monotonic(), note)
+    return note
 
 
 LIVE_FIELDS = ("state", "raw_state", "period", "clock", "running", "intermission", "outcome", "situation")
@@ -951,7 +973,8 @@ async def pickem(request: Request, date: str | None = None, leagues: str = "nhl"
             # One table per pool shown (the pros, college): they score differently, so they never mix.
             "boards": {p: picks.board(me, names, [lg for lg in lgs if lg in pl], today)
                        for p, pl in picks.POOLS.items() if any(lg in pl for lg in lgs)},
-            "name": names.get(me, me.split("@")[0])}
+            "name": names.get(me, me.split("@")[0]),
+            "break": _break_note(date) if "nhl" in lgs and not any(g.get("league", "nhl") == "nhl" for g in games) else None}
 
 
 @app.post("/api/pickem/random")
@@ -1013,7 +1036,9 @@ def calendar_link(request: Request):
 @app.get("/cal/today.json")
 def today_json():
     """What's on today for gamesinpints.com (public: /cal skips sign-in). Leagues, counts and times only."""
-    hit = store.get("score:now")
+    # Our day's saved slate first: the NHL's own "now" can still be on yesterday until midday (2026-11-29 at 11 AM it
+    # was, and today's two games, Canucks at Bruins among them, were missing from the landing page).
+    hit = store.get(f"score:{feed.opening_day()}") or store.get("score:now")
     day = {**hit["data"], "games": feed.with_events([dict(g) for g in hit["data"].get("games") or []])} if hit else None
     pw = store.get("pwhl:games")
     return JSONResponse({"app": "Shots on Goal", "items": today.items(day, pwhl_games=pw["data"] if pw else None,

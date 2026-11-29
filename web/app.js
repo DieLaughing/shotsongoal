@@ -1107,7 +1107,7 @@ function dayHead(day, games, { base = "#/day/", label = "", line = null } = {}) 
 // keeps its size. The menu's switch stays where people learned it; both change the same setting.
 function leaguePop(open, focus = false) {
   const btn = document.getElementById("brand-line"), pop = document.getElementById("league-pop");
-  if (!btn || !pop || (open && btn.hidden)) return;
+  if (!btn || !pop || (open && btn.hidden) || (!open && pop.hidden)) return;   // closing a shut list: nothing to write
   if (open && menuOpen) closeMenu();
   pop.hidden = !open;
   btn.setAttribute("aria-expanded", String(open));
@@ -1256,6 +1256,7 @@ async function tonightView(date, quiet = false) {
     const rest = games.filter(g => !mine.includes(g));
     rest.sort((x, y) => order(x) - order(y) || (x.start || "").localeCompare(y.start || ""));
     const head = leagues.length > 1 ? `<div class="league-head ${league}">${LEAGUE_NAME[league]}</div>` : "";
+    if (!(day.games || []).length && day.break) return breakCard(day.break, "#/day/");   // Christmas: say why, and what's next
     if (!(day.games || []).length) return (LEAGUE === "both" && isCollege(league)) || league === WJC ? "" : head + `<div class="empty">No ${LEAGUE_NAME[league]} games this day.</div>`;
     if (folded(league)) {   // the heading is the drop-down: a busy college night folds away in one tap
       const n = day.games.length, yours = mine.length ? ` · ${mine.length} of yours` : "";
@@ -1313,6 +1314,18 @@ async function tonightView(date, quiet = false) {
   if (all.some(g => g.state === "live" || (g.state === "pre" && Date.parse(g.start) - Date.now() < 30 * 60000))) {
     autoRefresh(q => tonightView(date, q), LIVE_REFRESH);
   }
+}
+
+// The Christmas break (sog/holiday.py `break`, on an empty NHL day): why there are no games, when they're back and the
+// World Juniors if they're about to start. Takes the empty day's place, so a normal day never sees it.
+function breakCard(b, base) {
+  const day = iso => fmtDay(iso, { weekday: "long", month: "short", day: "numeric" });
+  const short = iso => fmtDay(iso, { month: "short", day: "numeric" });
+  const back = b.back ? `<a class="xm-row" href="${base}${b.back.date}"><span><b>Back ${esc(short(b.back.date))}</b> · ${b.back.n} game${b.back.n === 1 ? "" : "s"}${b.back.first ? `, first at ${esc(time(b.back.first))}` : ""}</span><span aria-hidden="true">→</span></a>` : "";
+  const w = b.wjc, wg = w?.game;
+  const wjc = w ? `<a class="xm-row" href="#/picks/${w.date}"><span><b>World Juniors start ${esc(short(w.date))}</b> · ${esc(TEAMS[wg.away]?.code || wg.away)} vs ${esc(TEAMS[wg.home]?.code || wg.home)}, ${esc(time(wg.start))}<i>Make your picks</i></span><span aria-hidden="true">→</span></a>` : "";
+  return `<div class="card xmas"><div class="xm-k">Christmas break</div>
+    <p class="xm-h">${b.back ? `No NHL games until ${esc(day(b.back.date))}.` : "No NHL games for the holidays."}</p>${back}${wjc}</div>`;
 }
 
 // ---- Pick'em -----------------------------------------------------------------------------------
@@ -1415,7 +1428,7 @@ async function pickemView(date, quiet = false) {
     <p class="help">Tap who wins: <b>1 point</b> for every one you get right${pro.some(g => g.bonus) ? `, or <b>2 points</b> if they win as the underdog (marked <b>2×</b>)` : ""}. Tap ★ on one game a night to make it your lock: it <b>doubles</b> that game's points (nothing if it's wrong). Picks lock at puck drop.${college.length ? ` College gets its own ★ and table; no underdog bonus there, and a tie counts as wrong.` : ""}${wjcOn ? ` World Juniors has its own ★ and table too, and a right pick in a medal game counts <b>double</b>.` : ""}</p>
     <div class="pick-clock" id="pickclock"></div>
     <div class="pick-dice"><button class="btn small primary" id="flick" hidden>🏒 Flick your picks</button><button class="btn small" id="dice" hidden></button></div>
-    ${rows || `<div class="empty">No games this day.</div>`}
+    ${rows || (d.break ? breakCard(d.break, "#/picks/") : `<div class="empty">No games this day.</div>`)}
     ${hid.length ? `<h2>The table</h2>${spoilCover(hid, "The Pick'em table")}` : `
       ${pools.length > 1 ? `<div class="seg seg-top" role="tablist" style="margin-top:22px">${pools.map(p => `<button data-board="${p}" class="${p === boardPick ? "on" : ""}">${esc(POOL_NAME[p])}</button>`).join("")}</div>` : ""}
       <div id="boards">${tables(boardPick)}</div>`}
@@ -1969,7 +1982,11 @@ async function wireView(quiet = false) {
     (items.length ? `<div class="card">${items.slice(0, leagues.length > 1 ? 40 : 150).map(i => wireItem(i, fav, hidden)).join("")}</div>`
       : `<div class="empty">Nothing here yet.${state.mine ? " Try turning off \"Only my teams\"." : ""}</div>`);
   try { localStorage.setItem("wireSeen", new Date().toISOString()); } catch { /* fine */ }   // the menu's "N new since"
+  // The holiday roster freeze (sog/holiday.py, /api/me `freeze`): why the moves list goes quiet. NHL only.
+  const frz = ME?.freeze && LEAGUE !== "pwhl" && new Date() < new Date(ME.freeze.until) ? `<div class="freeze-note" role="note"><span aria-hidden="true">❄</span>
+    <div><b>Holiday roster freeze</b><span>No trades or waivers until ${esc(new Date(ME.freeze.until).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}, ${esc(time(ME.freeze.until))}.</span></div></div>` : "";
   view.innerHTML = `
+    ${frz}
     <div class="seg">${WIRE_KINDS.map(([k, l]) => `<button data-kind="${k}" class="${k === state.kind ? "on" : ""}">${l}</button>`).join("")}</div>
     <label class="toggle"><input type="checkbox" id="mine" ${state.mine ? "checked" : ""}> Only my teams</label>
     ${lists.map((items, i) => block(items, leagues[i])).join("")}
