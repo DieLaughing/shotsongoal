@@ -1036,7 +1036,9 @@ def calendar_link(request: Request):
 @app.get("/cal/today.json")
 def today_json():
     """What's on today for gamesinpints.com (public: /cal skips sign-in). Leagues, counts and times only."""
-    hit = store.get("score:now")
+    # Our day's saved slate first: the NHL's own "now" can still be on yesterday until midday (2026-11-29 at 11 AM it
+    # was, and today's two games, Canucks at Bruins among them, were missing from the landing page).
+    hit = store.get(f"score:{feed.opening_day()}") or store.get("score:now")
     day = {**hit["data"], "games": feed.with_events([dict(g) for g in hit["data"].get("games") or []])} if hit else None
     pw = store.get("pwhl:games")
     return JSONResponse({"app": "Shots on Goal", "items": today.items(day, pwhl_games=pw["data"] if pw else None,
