@@ -185,6 +185,8 @@ def parse_detail(summary: dict, pxp: dict | None, base: dict | None) -> dict:
             by_id[str(p.get("player_id"))] = (side, p)
     stars = []
     for i, m in enumerate(g.get("mvps") or [], 1):
+        if not m:
+            continue   # before puck drop the league sends the three stars as empty slots
         side, p = by_id.get(str(m.get("player_id")), ("home" if str(m.get("home")) == "1" else "away", {}))
         team = key(code_of.get(home_id if side == "home" else away_id, ""))
         if p.get("position_str") == "G" or "saves" in p:

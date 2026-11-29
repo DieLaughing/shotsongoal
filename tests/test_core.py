@@ -456,6 +456,10 @@ def test_pwhl_detail_shot_map_and_recap():
     home = [s for s in d["shotmap"] if s["team"] == "PW-OTT"]
     assert home and all(s["x"] > 0 for s in home)  # home shoots right, like the NHL map
     assert "OTT outshot MTL 23-16" in nhl.recap(d)
+    # Before puck drop the league sends the three stars as empty slots: the page still opens, with no stars.
+    pre = load("pwhl_summary")
+    pre["GC"]["Gamesummary"]["mvps"] = [None, None, None]
+    assert pwhl.parse_detail(pre, {"GC": {"Pxpverbose": []}}, base)["stars"] == []
 
 
 def test_pwhl_standings_and_roster():
