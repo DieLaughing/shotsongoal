@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import access, bugs, alerts, changes, glance, holiday, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc
+from . import access, bugs, alerts, changes, glance, holiday, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc, wrapped
 from . import calendar as cal_month
 from .db import Store, parse_iso
 from .feed import PWHL_TEAM_IDS, Feed, eastern_today
@@ -193,7 +193,9 @@ async def me(request: Request):
             "college_logos": college_logos_url() if user and (_settings(request).get("marks") == "logos") else None,
             # World Juniors: the phone adds it to Tonight and Pick'em while it shows (wjc.SHOW_FROM..SHOW_UNTIL).
             "wjc": _wjc_info(),
-            "freeze": holiday.freeze(datetime.now(timezone.utc))}   # the Wire's banner while the roster freeze is on
+            "freeze": holiday.freeze(datetime.now(timezone.utc)),   # the Wire's banner while the roster freeze is on
+            # Pick'em Wrapped (sog/wrapped.py): the open year, and whether Tonight shows its banner (Dec 24 - Jan 10).
+            "wrapped": {"year": y, "banner": wrapped.banner()} if (y := wrapped.wrap_year()) else None}
 
 
 def _wjc_info() -> dict | None:
@@ -1074,7 +1076,20 @@ async def calendar(token: str, codes: str):
 
 @app.get("/api/changes")
 def whats_new():
-    return changes.load()
+    # An entry dated ahead (Wrapped, written before it unlocks on Dec 24) stays hidden until its day.
+    today = eastern_today()
+    return [c for c in changes.load() if c["date"] <= today]
+
+
+@app.get("/api/wrapped")
+def wrapped_view(request: Request, year: int | None = None):
+    """This person's Pick'em Wrapped. 404 until the year's unlocks (midnight Dec 24 Eastern)."""
+    open_year = wrapped.wrap_year()
+    year = year or open_year
+    if not open_year or not year or year > open_year or year < wrapped.FIRST_YEAR:
+        raise HTTPException(404, "Wrapped opens on December 24.")
+    sp = _settings(request).get("spoilers") or {}
+    return wrapped.build(request.state.email, friend_names(), year, spoiler_free=bool(sp.get("teams") or sp.get("games")))
 
 
 @app.get("/healthz")
