@@ -345,6 +345,17 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   (NHL only). Alerts.on_freeze_end (called every background pass, a date check otherwise) sends one push, "The roster
   freeze is over", to people with trade alerts on and an NHL favourite, at 9 AM-9 PM on Dec 28 (never at midnight;
   sent-key freeze-end:<year>, marked before sending).
+- Pick'em Wrapped (#/wrapped, GET /api/wrapped[?year=], sog/wrapped.py; issue #6): each person's year from their settled
+  picks (record, points, best run and perfect nights via picks.runs, locks, upsets (not World Juniors, whose `dog` is the
+  medal double), the wildest upset = the right underdog pick on the longest moneyline saved in game_odds, the team read
+  best/worst (TEAM_MIN 3 picks), most picked, best night, place in each pool among friends). Opens by itself at midnight
+  Dec 24 Eastern (wrap_year; 404 before; FIRST_YEAR 2026; SOG_WRAPPED_SHOW=1 opens it early on a staging copy) and stays
+  in Settings until next year's. /api/me `wrapped` {year, banner}: Tonight's banner slot shows it Dec 24 - Jan 10 ahead of
+  everything else (wrappedBanner, no waiting on the push check; dismissed or visited = localStorage wrappedSeen<year>),
+  and the Christmas break card gets a row. Spoiler-free people: picks from today and yesterday left out. Alerts.on_wrapped
+  sends one push at 9 AM-9 PM Dec 24 (sent-key wrapped:<year>) to people with a settled pick that year. The card is always
+  dark, washed in the most-picked team's colour. What's new: entries dated ahead stay hidden until their day
+  (/api/changes filters by eastern_today; tools/release.py skips future days), so Wrapped's entry appears on Dec 24.
 - Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
   a handful of short lines ({text, href, live}) that gamesinpints.com shows under its logo: showcase games by name, up to
   two live scores, the rest of the NHL slate as a count, the biggest national TV game still to come (market "N",

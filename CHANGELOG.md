@@ -3,6 +3,10 @@
 Every update to [Shots on Goal](https://github.com/DieLaughing/shotsongoal), newest first. The same list is on the app's What's new page.
 This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit that file, not this one.
 
+## December 24, 2026
+
+- **New: Your 2026 Pick'em Wrapped.** Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too.
+
 ## November 29, 2026
 
 - **New: Christmas break and the roster freeze.** The NHL takes Dec 23 to 25 off. Instead of an empty day, Tonight and Pick'em now say it's the Christmas break, when the games are back and when the World Juniors start, each one tap away. The Wire shows a note during the holiday roster freeze (no trades or waivers from Dec 19 to the 28th), and if you have trade alerts on, you'll get one push at 9 AM on Dec 28 when trades are back.

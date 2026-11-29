@@ -1298,13 +1298,12 @@ async function tonightView(date, quiet = false) {
     if (b.dataset.hap === "recap") { const t = tiles.find(x => x.recap === b.dataset.clip); if (t) openClip(t.recap, gameFilms({ video: { recap: t.recap } }, t.game)); }
     else openClip(b.dataset.clip, tiles.filter(t => t.kind === "goal"));
   }, on);
-  // One banner at a time: getting the app / alerts first, otherwise what's new.
-  getAppBanner().then(html => {
-    const next = html || newBanner(), box = document.getElementById("getapp");
-    if (!box || next === BANNER) return;
-    BANNER = next;
-    box.innerHTML = next;
-  });
+  // One banner at a time: Wrapped in its week (Dec 24 - Jan 10), then getting the app / alerts, then what's new.
+  // Wrapped's needs no checks, so it goes up straight away rather than waiting on the push-permission check.
+  const showBanner = next => { const box = document.getElementById("getapp"); if (box && next !== BANNER) { BANNER = next; box.innerHTML = next; } };
+  const wrap = wrappedBanner();
+  if (wrap) showBanner(wrap);
+  else getAppBanner().then(html => showBanner(html || newBanner()));
   const all = days.flatMap(d => d.games || []);
   // Warm your team cards' game pages on the server, so tapping one opens straight away.
   if (!quiet) setTimeout(() => (mineData?.teams || []).forEach(c => {
@@ -1324,8 +1323,67 @@ function breakCard(b, base) {
   const back = b.back ? `<a class="xm-row" href="${base}${b.back.date}"><span><b>Back ${esc(short(b.back.date))}</b> · ${b.back.n} game${b.back.n === 1 ? "" : "s"}${b.back.first ? `, first at ${esc(time(b.back.first))}` : ""}</span><span aria-hidden="true">→</span></a>` : "";
   const w = b.wjc, wg = w?.game;
   const wjc = w ? `<a class="xm-row" href="#/picks/${w.date}"><span><b>World Juniors start ${esc(short(w.date))}</b> · ${esc(TEAMS[wg.away]?.code || wg.away)} vs ${esc(TEAMS[wg.home]?.code || wg.home)}, ${esc(time(wg.start))}<i>Make your picks</i></span><span aria-hidden="true">→</span></a>` : "";
+  const wrap = ME?.wrapped?.banner ? `<a class="xm-row" href="#/wrapped"><span><b>Your ${ME.wrapped.year} Pick'em Wrapped</b> · your year, made to screenshot</span><span aria-hidden="true">→</span></a>` : "";
   return `<div class="card xmas"><div class="xm-k">Christmas break</div>
-    <p class="xm-h">${b.back ? `No NHL games until ${esc(day(b.back.date))}.` : "No NHL games for the holidays."}</p>${back}${wjc}</div>`;
+    <p class="xm-h">${b.back ? `No NHL games until ${esc(day(b.back.date))}.` : "No NHL games for the holidays."}</p>${back}${wjc}${wrap}</div>`;
+}
+
+// ---- Pick'em Wrapped (#/wrapped, sog/wrapped.py) ---------------------------------------------------
+// Your year in Pick'em. The card at the top is the one to screenshot: always dark, in the colour of the team you picked
+// most, numbers big. The rest of the year sits under it. Opens on Dec 24 (the server says when, /api/me `wrapped`).
+function wrappedBanner() {
+  const w = ME?.wrapped;
+  let seen = false;
+  try { seen = !!localStorage.getItem(`wrappedSeen${w?.year}`); } catch { /* fine */ }
+  if (!w?.banner || seen) return "";
+  return `<div class="newbar wrapbar"><span class="pill info">${w.year}</span><span><b>Your Pick'em Wrapped is here</b></span>
+    <a class="btn small primary" href="#/wrapped">See your year</a><button class="x" id="wrapbar-x" aria-label="Dismiss">×</button></div>`;
+}
+
+async function wrappedView(year, quiet = false) {
+  setNav("picks");
+  if (!quiet) showLoading("Wrapping up your year…");
+  let w;
+  try { w = await fast(`/api/wrapped${/^\d{4}$/.test(year || "") ? `?year=${year}` : ""}`, () => wrappedView(year, true), quiet); }
+  catch (e) { view.innerHTML = e.status === 404 ? `${backLink("#/picks", "Pick'em")}<div class="empty">Your Wrapped opens on December 24.</div>` : failed(e); return; }
+  try { localStorage.setItem(`wrappedSeen${w.year}`, "1"); } catch { /* fine */ }
+  if (BANNER.includes("wrapbar")) BANNER = "";
+  if (w.empty) {
+    view.innerHTML = `${backLink("#/picks", "Pick'em")}<h1>${w.year} Wrapped</h1>
+      <div class="empty">You didn't make any picks in ${w.year}. Pick'em is open every night: next year's Wrapped is yours to fill.</div>`;
+    return;
+  }
+  const team = abbr => esc(teamName(abbr));
+  const short = iso => esc(fmtDay(iso, { month: "short", day: "numeric" }));
+  const ml = n => (n > 0 ? `+${n}` : `${n}`);
+  const fav = w.most_picked.team, colour = TEAMS[fav]?.color || "#3a3f47";
+  const top = w.pools[0];
+  const tile = (big, label) => `<div class="wr-tile"><b>${big}</b><span>${label}</span></div>`;
+  const line = (k, v) => v ? `<li><span>${k}</span><b>${v}</b></li>` : "";
+  view.innerHTML = `${backLink("#/picks", "Pick'em")}
+    <div class="wrap-card" style="--c:${esc(colour)}">
+      <div class="wr-head"><div><div class="wr-k">Shots on Goal · Pick'em</div><div class="wr-year">${w.year}</div>
+        <div class="wr-name">${esc(w.name)}'s year</div></div>${mark(fav, true)}</div>
+      <div class="wr-big"><b>${w.pct}%</b><span>${w.right} right of ${w.picks} · ${w.pts} point${w.pts === 1 ? "" : "s"}</span></div>
+      <div class="wr-tiles">${tile(`🔥 ${w.best_run}`, "best run")}${w.perfect ? tile(`⭐ ${w.perfect}`, `perfect night${w.perfect === 1 ? "" : "s"}`) : tile(`🗓 ${w.nights}`, `night${w.nights === 1 ? "" : "s"} picked`)}
+        ${tile(`★ ${w.locks.right}–${w.locks.wrong}`, "locks")}${tile(`⚡ ${w.upsets}`, `upset${w.upsets === 1 ? "" : "s"}`)}</div>
+      <ul class="wr-lines">
+        ${line("Read best", w.best_team ? `${team(w.best_team.team)} · ${w.best_team.right} of ${w.best_team.of}` : "")}
+        ${line("Wildest call", w.wildest ? `${team(w.wildest.team)} at ${ml(w.wildest.ml)} · ${short(w.wildest.date)}` : "")}
+        ${line("Finished", top ? `${ordinal(top.place)} of ${top.of} · ${esc(top.name)}` : "")}
+      </ul>
+      <div class="wr-foot">shotsongoal · picking since ${short(w.first)}</div>
+    </div>
+    <p class="help wr-hint">Screenshot the card for the group chat.</p>
+    <h2>More from your year</h2>
+    <div class="card"><ul class="wr-more">
+      ${line("Toughest read", w.worst_team ? `${team(w.worst_team.team)} · ${w.worst_team.right} of ${w.worst_team.of}` : "")}
+      ${line("Most picked", `${team(fav)} · ${w.most_picked.n} time${w.most_picked.n === 1 ? "" : "s"}`)}
+      ${line("Best night", `${short(w.best_night.date)} · ${w.best_night.right} of ${w.best_night.of}`)}
+      ${line("Record", `${w.right}–${w.wrong}`)}
+      ${w.pools.map(p => line(esc(p.name), `${ordinal(p.place)} of ${p.of} · ${p.pts} pts${p.top.me ? " · top of the table" : ` · ${esc(p.top.name)} led with ${p.top.pts}`}`)).join("")}
+    </ul></div>
+    <p class="help">The group made ${w.group.picks} picks between ${w.group.people} of you this year.${ME?.settings?.spoilers?.teams?.length || Object.keys(ME?.settings?.spoilers?.games || {}).length ? " Spoiler-free is on, so picks from today and yesterday aren't counted here yet." : ""}</p>`;
 }
 
 // ---- Pick'em -----------------------------------------------------------------------------------
@@ -1541,6 +1599,10 @@ function bannerClicks(on) {
   view.addEventListener("click", async e => {
     if (e.target.closest("#getapp .getapp .x")) {
       try { localStorage.setItem("getappHidden", "1"); } catch { /* fine */ }
+      BANNER = "";
+      document.getElementById("getapp").innerHTML = "";
+    } else if (e.target.closest("#wrapbar-x")) {
+      try { localStorage.setItem(`wrappedSeen${ME.wrapped.year}`, "1"); } catch { /* fine */ }
       BANNER = "";
       document.getElementById("getapp").innerHTML = "";
     } else if (e.target.closest("#newbar-x")) {
@@ -2828,6 +2890,7 @@ function settingsView() {
 
   view.innerHTML = `
     <h1>Settings</h1>
+    ${ME?.wrapped ? `<a class="card pad whatsnew-link" href="#/wrapped"><b>Your ${ME.wrapped.year} Wrapped</b><span class="muted small">Your year in Pick'em, made to screenshot →</span></a>` : ""}
     <a class="card pad whatsnew-link" href="#/new"><b>What's new</b>${unseenChanges().length ? ` <span class="pill info">${unseenChanges().length} new</span>` : ""}<span class="muted small">Every update to the app →</span></a>
     <p class="help">Changes save as you make them.</p>
 
@@ -3465,6 +3528,7 @@ function renderRoute() {
   if (page === "settings") return settingsView();
   if (page === "app") return appView();
   if (page === "new") return whatsNewView();
+  if (page === "wrapped") return wrappedView(arg);
   if (page === "report") return reportView();
   if (page === "admin") return adminView();
   return tonightView();

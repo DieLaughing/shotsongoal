@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from . import holiday, home, social, spoilers, teams, watch
+from . import holiday, home, social, spoilers, teams, watch, wrapped
 from .db import Store
 from .push import Pusher
 
@@ -164,6 +164,26 @@ class Alerts:
             if prefs(settings)["trades"] and any(teams.league_of(t) == "nhl" for t in settings.get("favorites") or []):
                 n += await self.send(mine, {"title": "The roster freeze is over", "body": "Trades and waivers are back on. Follow them on the Wire.",
                                             "url": f"{self.base}/#/wire", "tag": key})
+        return n
+
+    async def on_wrapped(self, now: datetime | None = None) -> int:
+        """Pick'em Wrapped is open: one push at 9 AM on Dec 24 (wrapped.announce_due) to everyone with a settled pick
+        that year. Sent once a year; marked before sending so a restart can't repeat it."""
+        key = wrapped.announce_due(now)
+        if not key or self.store.was_sent(key):
+            return 0
+        self.store.mark_sent([key])
+        year = int(key.split(":")[1])
+        who = wrapped.pickers(year)
+        n = 0
+        people: dict[str, list] = {}
+        for s in self.store.pushes():
+            if s["email"] in who:
+                people.setdefault(s["email"], []).append(s)
+        for mine in people.values():
+            n += await self.send(mine, {"title": f"Your {year} Pick'em Wrapped is here",
+                                        "body": "Your best run, the team you read best, your wildest upset. Made to screenshot.",
+                                        "url": f"{self.base}/#/wrapped", "tag": key})
         return n
 
     async def _deliver(self, events: list[dict]) -> None:
