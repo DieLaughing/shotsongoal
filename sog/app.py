@@ -514,12 +514,22 @@ async def games(request: Request, date: str | None = None, league: str = "nhl"):
     return out
 
 
+_breaks: dict[str, tuple[float, dict | None]] = {}   # day -> (worked out at, note): reading 32 schedules is ~70 ms
+BREAK_TTL = 600
+
+
 def _break_note(day: str) -> dict | None:
     """The Christmas break note for an NHL day with no games (sog/holiday.py), from saved data only. Only late December,
-    and only once every team schedule is saved: before that an empty day may just be one we haven't read."""
-    if day[5:7] != "12" or day[8:] < "15" or feed.schedules_saved() != len(teams.TEAMS):
+    and only once every team schedule is saved: before that an empty day may just be one we haven't read. Kept
+    BREAK_TTL per day, so Tonight and Pick'em don't each read every schedule on every load over the holidays."""
+    if day[5:7] != "12" or day[8:] < "15":
         return None
-    return holiday.break_note(day, feed.season_games(), feed.wjc_games())
+    hit = _breaks.get(day)
+    if hit and time.monotonic() - hit[0] < BREAK_TTL:
+        return hit[1]
+    note = holiday.break_note(day, feed.season_games(), feed.wjc_games()) if feed.schedules_saved() == len(teams.TEAMS) else None
+    _breaks[day] = (time.monotonic(), note)
+    return note
 
 
 LIVE_FIELDS = ("state", "raw_state", "period", "clock", "running", "intermission", "outcome", "situation")

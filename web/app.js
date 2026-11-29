@@ -1107,7 +1107,7 @@ function dayHead(day, games, { base = "#/day/", label = "", line = null } = {}) 
 // keeps its size. The menu's switch stays where people learned it; both change the same setting.
 function leaguePop(open, focus = false) {
   const btn = document.getElementById("brand-line"), pop = document.getElementById("league-pop");
-  if (!btn || !pop || (open && btn.hidden)) return;
+  if (!btn || !pop || (open && btn.hidden) || (!open && pop.hidden)) return;   // closing a shut list: nothing to write
   if (open && menuOpen) closeMenu();
   pop.hidden = !open;
   btn.setAttribute("aria-expanded", String(open));
