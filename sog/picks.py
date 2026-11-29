@@ -2,6 +2,8 @@
 the underdog (the last DraftKings line before puck drop, see odds.py; games from UPSET_FROM on; college has no odds, so
 no bonus). One "lock of the night" per date and pool doubles that if right (0 if wrong): the pros (NHL + PWHL) and
 college are separate pools, each with its own lock and its own table. A college tie is a wrong pick for everyone.
+World Juniors (sog/wjc.py) is a third pool during the tournament: no odds, and a right pick in a medal game (bronze,
+gold) counts double, stored as `dog` like an upset so the points work out the same way.
 Results are filled in from the day slates the app already loads, so this never asks the leagues for anything extra.
 Friends' picks show once a game has started."""
 from __future__ import annotations
@@ -55,15 +57,15 @@ def _iso(t: datetime) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-POOLS = {"pro": ("nhl", "pwhl"), "college": ("ncaam", "ncaaw")}
+POOLS = {"pro": ("nhl", "pwhl"), "college": ("ncaam", "ncaaw"), "wjc": ("wjc",)}
 
 
 def league(g: dict) -> str:
-    return g.get("league") if g.get("league") in ("pwhl", "ncaam", "ncaaw") else "nhl"
+    return g.get("league") if g.get("league") in ("pwhl", "ncaam", "ncaaw", "wjc") else "nhl"
 
 
 def pool(lg: str) -> str:
-    return "college" if lg in POOLS["college"] else "pro"
+    return next((p for p, lgs in POOLS.items() if lg in lgs), "pro")
 
 
 def started(g: dict, now: datetime | None = None) -> bool:
@@ -102,13 +104,14 @@ def set_pick(email: str, g: dict, team: str | None, lock: bool = False, now: dat
             return
         if team not in (g["away"]["abbr"], g["home"]["abbr"]):
             raise ValueError("Pick one of the two teams.")
-        if lock:  # one lock per night in each pool: moving it only moves it within the pros or within college
+        if lock:  # one lock per night in each pool: moving it only moves it within that pool
             same = POOLS[pool(lg)]
+            marks = ",".join("?" * len(same))
             other = _conn.execute("SELECT league, game_id, start FROM pick WHERE email=? AND date=? AND lock=1 "
-                                  "AND league IN (?, ?) AND NOT (league=? AND game_id=?)", (email, g["date"], *same, lg, gid)).fetchone()
+                                  f"AND league IN ({marks}) AND NOT (league=? AND game_id=?)", (email, g["date"], *same, lg, gid)).fetchone()
             if other and other[2] and other[2] <= _iso(now or _now()):
                 raise ValueError("Your lock of the night is already on a game that has started.")
-            _conn.execute("UPDATE pick SET lock=0 WHERE email=? AND date=? AND league IN (?, ?)", (email, g["date"], *same))
+            _conn.execute(f"UPDATE pick SET lock=0 WHERE email=? AND date=? AND league IN ({marks})", (email, g["date"], *same))
         _conn.execute("""INSERT INTO pick (email, league, game_id, date, start, team, lock, created) VALUES (?,?,?,?,?,?,?,?)
                          ON CONFLICT (email, league, game_id) DO UPDATE SET team=excluded.team, lock=excluded.lock,
                          start=excluded.start""",
@@ -149,8 +152,10 @@ def record_results(games: list[dict]) -> int:
                 continue
             winner = g["away"]["abbr"] if a > h else g["home"]["abbr"]
             dog = odds.underdog(league(g), g["id"]) if (g.get("date") or "") >= UPSET_FROM else None
+            # `dog` doubles a right pick: the underdog that won, or (World Juniors) any right pick in a medal game.
+            double = winner if g.get("medal") else g[dog]["abbr"] if dog else ""
             n += _conn.execute("UPDATE pick SET won = (team = ?), dog = (team = ?) WHERE league=? AND game_id=? AND won IS NULL",
-                               (winner, g[dog]["abbr"] if dog else "", league(g), g["id"])).rowcount
+                               (winner, double, league(g), g["id"])).rowcount
     return n
 
 

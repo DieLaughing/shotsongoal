@@ -7,11 +7,16 @@ let CHANGES = [];       // What's new entries, newest first (/api/changes)
 let STANDINGS = {};     // per league: team names, records and divisions
 // Which leagues the app shows: nhl | pwhl | ncaa (college, men's and women's) | both (the "All" pill). Per device.
 let LEAGUE = (() => { try { return localStorage.getItem("league") || "nhl"; } catch { return "nhl"; } })();
-const LEAGUE_NAME = { nhl: "NHL", pwhl: "PWHL", ncaam: "NCAA men", ncaaw: "NCAA women" };
+const LEAGUE_NAME = { nhl: "NHL", pwhl: "PWHL", ncaam: "NCAA men", ncaaw: "NCAA women", wjc: "World Juniors" };
 const LEAGUE_TITLE = { ...LEAGUE_NAME, ncaam: "NCAA Men's Hockey", ncaaw: "NCAA Women's Hockey" };   // Tonight's league headings
 const COLLEGE = ["ncaam", "ncaaw"];
 const isCollege = lg => COLLEGE.includes(lg);
 const shownLeagues = () => ({ nhl: ["nhl"], pwhl: ["pwhl"], ncaa: COLLEGE, both: ["nhl", "pwhl", ...COLLEGE] }[LEAGUE] || ["nhl"]);
+// World Juniors (sog/wjc.py): added to Tonight and Pick'em for everyone while the tournament shows (/api/me `wjc`),
+// whatever the league pill says, folded under its own heading like a college league.
+const WJC = "wjc";
+const withWjc = list => ME?.wjc && !list.includes(WJC) ? [...list, WJC] : list;
+const folded = lg => isCollege(lg) || lg === WJC;
 // The Wire is NHL and PWHL only (no college news feed to tag): in college mode it shows both.
 const proLeagues = () => { const l = shownLeagues().filter(x => !isCollege(x)); return l.length ? l : ["nhl", "pwhl"]; };
 // Standings and Leaders show one league at a time; with several shown they remember their own pick.
@@ -29,6 +34,7 @@ function setLeague(l) {
 }
 function applyLeague() {
   document.body.classList.toggle("league-pwhl", LEAGUE === "pwhl");
+  if (typeof brandLine === "function" && document.getElementById("brand-line")) brandLine();
   document.querySelectorAll("[data-league]").forEach(b => b.classList.toggle("on", b.dataset.league === LEAGUE));
   applyLogos();
   applyAccent();
@@ -75,8 +81,11 @@ function applyAccent() {
   document.getElementById("team-accent").textContent = css;
   try { localStorage.setItem("accentCss", css); } catch { /* fine */ }
 }
-const leagueOf = abbr => { const a = abbr || ""; return a.startsWith("PW-") ? "pwhl" : a.startsWith("CM-") ? "ncaam" : a.startsWith("CW-") ? "ncaaw" : "nhl"; };
-const gameHref = g => g.league === "pwhl" ? `#/pgame/${g.id}` : isCollege(g.league) ? `#/cgame/${g.league}/${g.id}` : `#/game/${g.id}`;
+const leagueOf = abbr => { const a = abbr || ""; return a.startsWith("PW-") ? "pwhl" : a.startsWith("CM-") ? "ncaam" : a.startsWith("CW-") ? "ncaaw" : a.startsWith("WJ-") ? WJC : "nhl"; };
+// World Juniors games have no game page (Wikipedia has no box scores to build one from): a tap opens that day's Pick'em.
+const gameHref = g => g.league === "pwhl" ? `#/pgame/${g.id}` : isCollege(g.league) ? `#/cgame/${g.league}/${g.id}` : g.league === WJC ? `#/picks/${g.date}` : `#/game/${g.id}`;
+// Credit for the World Juniors schedule and scores (CC BY-SA), wherever they show.
+const wjcCredit = () => ME?.wjc ? `<p class="help wjc-credit">Schedule and scores from <a href="${esc(ME.wjc.url)}" target="_blank" rel="noopener">Wikipedia</a> (<a href="${esc(ME.wjc.licence)}" target="_blank" rel="noopener">CC BY-SA</a>), settled once two reads agree.</p>` : "";
 const gameApi = (league, id) => league === "pwhl" ? `/api/pwhl/game/${encodeURIComponent(id)}`
   : isCollege(league) ? `/api/college/${league}/game/${encodeURIComponent(id)}` : `/api/game/${encodeURIComponent(id)}`;
 // "Hockey East · NCAA men", "PWHL", "Atlantic"
@@ -185,7 +194,7 @@ async function prefetch() {
   const leagues = proLeagues();
   let wire = { kind: "", mine: false };
   try { wire = { ...wire, ...JSON.parse(localStorage.getItem("wire") || "{}") }; } catch { /* defaults */ }
-  const paths = [`/api/pickem?leagues=${shownLeagues().join(",")}`,
+  const paths = [`/api/pickem?leagues=${withWjc(shownLeagues()).join(",")}`,
     ...leagues.map(l => `/api/wire?league=${l}&kind=${wire.kind}&mine=${wire.mine ? 1 : 0}`),
     ...(ME.settings.favorites || []).map(a => `/api/team/${encodeURIComponent(a)}`), "/api/search"];
   standings(pageLeague()).catch(() => {});
@@ -233,7 +242,7 @@ const shortDate = iso => { const [y, m, d] = iso.split("-").map(Number); return 
 
 function statusCell(g) {
   if (g.state === "live") {
-    const where = g.intermission ? `${g.period} INT` : `${g.period} ${g.clock || ""}`;
+    const where = !g.period ? "" : g.intermission ? `${g.period} INT` : `${g.period} ${g.clock || ""}`;   // World Juniors: no clock
     const sit = g.situation && !g.intermission ? `<div class="sit">${esc(g.situation.power_play ? `${g.situation.power_play} PP` : g.situation.away_pulled || g.situation.home_pulled ? "Empty net" : g.situation.text)}</div>` : "";
     return `<div class="status"><div class="live">LIVE</div><div class="t">${esc(where)}</div>${sit}</div>`;
   }
@@ -444,15 +453,32 @@ let menuOpen = false, liveNow = [];
 const LEAGUE_SHORT = { nhl: "NHL", pwhl: "PWHL", ncaa: "NCAA", both: "All leagues" };
 function brandLine() {
   const live = dockOn() ? liveNow : [], g = live[0], el = document.getElementById("brand-line");   // the dock's setting covers both
-  let text;
-  if (document.body.classList.contains("gated")) text = "";   // signed out or waiting: just the name
+  // The line is also the league drop-down: the league in a small pill with a chevron (while your team plays, the score
+  // and the chevron), then the day. A tap anywhere on the line opens the list (leaguePop).
+  let html = "", label = "";
+  const chev = `<svg class="bl-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const lg = LEAGUE_SHORT[LEAGUE] || "NHL";
+  if (document.body.classList.contains("gated")) html = "";   // signed out or waiting: just the name
   else if (g) {
     const mine = favs().has(g.away.abbr) ? "away" : "home", them = mine === "away" ? "home" : "away";
-    text = `${teamName(g[mine].abbr)} ${g[mine].score ?? 0}–${g[them].score ?? 0} · ${g.intermission ? `${g.period} INT` : g.period}`
+    const score = `${teamName(g[mine].abbr)} ${g[mine].score ?? 0}–${g[them].score ?? 0} · ${g.intermission ? `${g.period} INT` : g.period}`
       + (live.length > 1 ? ` · +${live.length - 1}` : "");
-  } else text = `${LEAGUE_SHORT[LEAGUE] || "NHL"} · ${new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}`;
-  if (el.textContent !== text) el.textContent = text;
+    html = `<span class="bl-live">${esc(score)}</span><span class="bl-lg bl-only">${chev}</span>`;
+    label = `${score}. League: ${lg}`;
+  } else {
+    const day = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    html = `<span class="bl-lg">${esc(lg)}${chev}</span><span>${esc(day)}</span>`;
+    label = `League: ${lg}, ${day}`;
+  }
+  if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+  el.hidden = !html;
+  el.setAttribute("aria-label", label ? `${label}. Change league` : "");
   el.classList.toggle("live", !!g);
+  document.querySelectorAll("#league-pop [data-pick-league]").forEach(b => {
+    const on = b.dataset.pickLeague === LEAGUE;
+    b.setAttribute("aria-checked", String(on));
+    b.classList.toggle("on", on);
+  });
   const info = live.length ? `${live.length === 1 ? "One of your games is" : `${live.length} of your games are`} on now` : "Scores and where to watch";
   const t = document.getElementById("info-tonight");
   if (t.textContent !== info) t.textContent = info;
@@ -468,7 +494,7 @@ function sinceWhen(iso) {
 function menuLines() {
   const set = (id, text) => { const el = document.getElementById(`info-${id}`); if (el && el.textContent !== text) el.textContent = text || MENU_INFO[id]; };
   // Pick'em: how many are left to pick and when the first of them locks.
-  const pk = GET_CACHE.get(`/api/pickem?leagues=${shownLeagues().join(",")}`)?.data, now = new Date().toISOString();
+  const pk = GET_CACHE.get(`/api/pickem?leagues=${withWjc(shownLeagues()).join(",")}`)?.data, now = new Date().toISOString();
   let picks = "";
   if (pk?.games?.length) {
     const open = pk.games.filter(g => g.state === "pre" && g.start && g.start > now), left = open.filter(g => !g.mine);
@@ -1046,7 +1072,7 @@ let heroAt = 0;   // the team card swiped into view, kept across the live refres
 const foldKey = (league, page = "") => `fold:${page}${LEAGUE}:${league}`;
 function foldIsOpen(league, page = "") {
   try { const v = localStorage.getItem(foldKey(league, page)); if (v) return v === "1"; } catch { /* default */ }
-  return LEAGUE !== "both";
+  return league === WJC || LEAGUE !== "both";   // World Juniors: the special event, open unless you fold it
 }
 
 // Tonight's heading: the day in a word ("Tonight", "Tomorrow", "Saturday") in big Arena capitals, the date over it,
@@ -1076,6 +1102,16 @@ function dayHead(day, games, { base = "#/day/", label = "", line = null } = {}) 
   return `<div class="dayhead"><div class="dh-top"><div class="dh-k">${esc(kick)}</div>
       <div class="dh-arrows">${cal}${arrow(day.prev, "Previous day", "←")}${arrow(day.next, "Next day", "→")}</div></div>
     <h1>${esc(word)}${day.date ? "." : ""}</h1>${sum ? `<div class="dh-sum">${sum}</div>` : ""}</div>`;
+}
+// The league drop-down on the menu bar's second line (index.html #brand-line / #league-pop): on every page, and the bar
+// keeps its size. The menu's switch stays where people learned it; both change the same setting.
+function leaguePop(open, focus = false) {
+  const btn = document.getElementById("brand-line"), pop = document.getElementById("league-pop");
+  if (!btn || !pop || (open && btn.hidden)) return;
+  if (open && menuOpen) closeMenu();
+  pop.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  if (open && focus) pop.querySelector('[aria-checked="true"]')?.focus();
 }
 
 // ---- Calendar (#/calendar/<YYYY-MM>[/picks]): the month at a glance, from sog/calendar.py ----------------------------
@@ -1194,13 +1230,13 @@ async function calendarView(month, mode, quiet = false) {
 async function tonightView(date, quiet = false) {
   setNav("tonight");
   if (!quiet) { showLoading(`Loading games…`); heroAt = 0; }
-  const leagues = shownLeagues();
+  const leagues = withWjc(shownLeagues());
   let days, mineData = null, tiles = [];
   try {
     // Several leagues: the first one's date leads, so the others' slates are for the same day.
     const mine = date ? null : loadMyTeams();
     const again = () => tonightView(date, true);
-    const lately = date ? null : fast(`/api/happened?leagues=${leagues.join(",")}`, again, quiet).catch(() => null);
+    const lately = date ? null : fast(`/api/happened?leagues=${shownLeagues().join(",")}`, again, quiet).catch(() => null);
     const first = await fast(`/api/games?league=${leagues[0]}${date ? `&date=${encodeURIComponent(date)}` : ""}`, again, quiet);
     days = [first, ...await Promise.all(leagues.slice(1).map(l => fast(`/api/games?league=${l}&date=${encodeURIComponent(date || first.date)}`, again, quiet)))];
     mineData = await mine;
@@ -1220,12 +1256,12 @@ async function tonightView(date, quiet = false) {
     const rest = games.filter(g => !mine.includes(g));
     rest.sort((x, y) => order(x) - order(y) || (x.start || "").localeCompare(y.start || ""));
     const head = leagues.length > 1 ? `<div class="league-head ${league}">${LEAGUE_NAME[league]}</div>` : "";
-    if (!(day.games || []).length) return LEAGUE === "both" && isCollege(league) ? "" : head + `<div class="empty">No ${LEAGUE_NAME[league]} games this day.</div>`;
-    if (isCollege(league)) {   // the heading is the drop-down: a busy college night folds away in one tap
+    if (!(day.games || []).length) return (LEAGUE === "both" && isCollege(league)) || league === WJC ? "" : head + `<div class="empty">No ${LEAGUE_NAME[league]} games this day.</div>`;
+    if (folded(league)) {   // the heading is the drop-down: a busy college night folds away in one tap
       const n = day.games.length, yours = mine.length ? ` · ${mine.length} of yours` : "";
       return `<details class="league-fold" data-fold="${league}"${foldIsOpen(league) ? " open" : ""}>
         <summary class="league-head ${league}">${esc(LEAGUE_TITLE[league])}<span class="lf-count">${n} game${n > 1 ? "s" : ""}${yours}</span></summary>
-        ${section("Your teams", mine)}${section(mine.length ? "Around college hockey" : "All games", rest)}</details>`;
+        ${section("Your teams", mine)}${section(mine.length ? "Around college hockey" : "All games", rest)}${league === WJC ? wjcCredit() : ""}</details>`;
     }
     return head + section("Your teams", mine) + section(mine.length ? "Around the league" : "All games", rest);
   };
@@ -1239,7 +1275,7 @@ async function tonightView(date, quiet = false) {
     ${heroes(mineData, leagues, days.flatMap(d => d.games || []))}
     ${(n => n ? `<div class="spoil-note">🙈 Spoiler-free: ${n} game${n > 1 ? "s" : ""} hidden. Open one to reveal it when you've watched.</div>` : "")(days.flatMap(d => d.games || []).filter(spoilerHidden).length)}
     ${happenedRow(tiles)}
-    ${days.map((d, i) => slate(d, leagues[i])).join("")}`, quiet);
+    ${days.map((d, i) => [d, leagues[i]]).sort(([, a], [, b]) => (b === WJC) - (a === WJC)).map(([d, lg]) => slate(d, lg)).join("")}`, quiet);
   const on = listen();
   view.addEventListener("toggle", e => {
     const f = e.target.dataset?.fold;
@@ -1292,7 +1328,7 @@ function pickLine(games) {
 async function pickemView(date, quiet = false) {
   setNav("picks");
   if (!quiet) showLoading(`Loading Pick'em…`);
-  const leagues = shownLeagues();
+  const leagues = withWjc(shownLeagues());
   let d, hidden;
   try {
     [d, hidden] = await Promise.all([
@@ -1302,10 +1338,10 @@ async function pickemView(date, quiet = false) {
   const code = abbr => TEAMS[abbr]?.code || abbr;
   const now = new Date().toISOString();
   const begun = g => g.state !== "pre" || (g.start && g.start <= now);
-  const poolOf = lg => isCollege(lg) ? "college" : "pro";
+  const poolOf = lg => isCollege(lg) ? "college" : lg === WJC ? "wjc" : "pro";
   // A pick button fits ~6 letters on a phone: a longer school goes by its short code ("Northeastern" -> "NE"), not "North…".
   const pickName = abbr => { const n = teamName(abbr), c = TEAMS[abbr]?.code || "";
-    return isCollege(leagueOf(abbr)) && n.length > 6 && c && c.length <= 5 ? c : n; };
+    return leagueOf(abbr) === WJC ? c || n : isCollege(leagueOf(abbr)) && n.length > 6 && c && c.length <= 5 ? c : n; };   // national teams: always the IIHF code
   const rowOf = g => {
     const hide = spoilerHidden(g), k = spKey(g), started = begun(g);
     SPOIL_GAMES.set(k, g);
@@ -1321,7 +1357,8 @@ async function pickemView(date, quiet = false) {
       const dog = g.bonus && o.fav && o.fav !== t.abbr;
       return `<span class="${dog ? "dog" : ""}">${t === g.home ? o.home_pct : o.away_pct}%${dog ? " · 2× if right" : ""}</span>`;
     };
-    const chances = o?.away_pct && !started ? `<div class="pick-odds">${pct(g.away)}<span></span>${pct(g.home)}</div>` : "";
+    const chances = o?.away_pct && !started ? `<div class="pick-odds">${pct(g.away)}<span></span>${pct(g.home)}</div>`
+      : g.medal ? `<div class="pick-friends medal">🏅 ${esc(g.round)} · <b>2×</b> if right</div>` : "";
     const mid = hide ? "🙈" : g.state === "live" ? `<span class="live">LIVE</span>` : g.state === "final" ? "Final"
       : g.state === "postponed" ? "Postponed" : g.start ? esc(time(g.start)) : "TBD";
     const friends = (g.picks || []).filter(p => !p.me);
@@ -1338,22 +1375,27 @@ async function pickemView(date, quiet = false) {
   // The games: the pros together, then each college league folded under its heading like Tonight (your teams first).
   // With only one kind showing, no headings at all.
   const fav = favs();
-  const pro = d.games.filter(g => !isCollege(g.league)), college = COLLEGE.filter(lg => d.games.some(g => g.league === lg));
-  const proName = leagues.filter(l => !isCollege(l)).map(l => LEAGUE_NAME[l]).join(" & ");
-  let rows = pro.length ? `${college.length ? `<div class="league-head nhl">${esc(proName)}</div>` : ""}<div class="card picks">${pro.map(rowOf).join("")}</div>` : "";
-  for (const lg of college) {
+  const pro = d.games.filter(g => !folded(g.league)), folds = [...COLLEGE, WJC].filter(lg => d.games.some(g => g.league === lg));
+  const college = folds.filter(isCollege), wjcOn = folds.includes(WJC);
+  const proName = leagues.filter(l => !folded(l)).map(l => LEAGUE_NAME[l]).join(" & ");
+  const proRows = pro.length ? `${folds.length ? `<div class="league-head nhl">${esc(proName)}</div>` : ""}<div class="card picks">${pro.map(rowOf).join("")}</div>` : "";
+  // During the tournament World Juniors goes first: the NHL is on every night, this is the special event.
+  let rows = wjcOn ? "" : proRows;
+  for (const lg of folds) {
     const games = d.games.filter(g => g.league === lg).sort((x, y) => (fav.has(y.away.abbr) || fav.has(y.home.abbr)) - (fav.has(x.away.abbr) || fav.has(x.home.abbr)));
     const picked = games.filter(g => g.mine).length;
     rows += `<details class="league-fold" data-fold="${lg}"${foldIsOpen(lg, "picks:") ? " open" : ""}>
       <summary class="league-head ${lg}">${esc(LEAGUE_TITLE[lg])}<span class="lf-count">${games.length} game${games.length > 1 ? "s" : ""}${picked ? ` · ${picked} picked` : ""}</span></summary>
-      <div class="card picks">${games.map(rowOf).join("")}</div></details>`;
+      <div class="card picks">${games.map(rowOf).join("")}</div>${lg === WJC ? wjcCredit() : ""}</details>`;
+    if (lg === WJC) rows += proRows;
   }
   // One table per pool (the pros, college): they score differently, so they never mix. Both showing = a switch.
-  const POOL_NAME = { pro: proName || "NHL & PWHL", college: "College" };
+  const POOL_NAME = { pro: proName || "NHL & PWHL", college: "College", wjc: "World Juniors" };
   const table = (list, upsets) => list.length ? `<div class="card"><table class="board"><tr><th></th><th>Name</th><th>Pts</th><th>Right–<wbr>wrong</th>${upsets ? `<th title="Right picks on an underdog that won">Upsets</th>` : ""}</tr>
     ${list.map((r, i) => `<tr class="${r.me ? "me" : ""}"><td class="muted">${i + 1}</td><td>${esc(r.name)}${r.me ? " (you)" : ""}${r.streak >= 3 ? ` <span class="streak" title="${r.streak} right in a row">🔥${r.streak}</span>` : ""}</td><td><b>${r.pts}</b></td><td>${r.w}–${r.l}</td>${upsets ? `<td class="upsets">${r.upsets ? `<span aria-hidden="true">⚡</span> ${r.upsets}` : `<span class="muted">–</span>`}</td>` : ""}</tr>`).join("")}</table></div>`
     : `<div class="card"><div class="empty">No results yet. Make some picks!</div></div>`;
-  const pools = Object.keys(d.boards);
+  // The World Juniors table shows once it has something: games that day or results (not a week before the opener).
+  const pools = Object.keys(d.boards).filter(p => p !== "wjc" || wjcOn || d.boards.wjc.table.length);
   let boardPick = pools[0];
   try { const p = localStorage.getItem("pickBoard"); if (pools.includes(p)) boardPick = p; } catch { /* fine */ }
   const tables = p => {
@@ -1370,7 +1412,7 @@ async function pickemView(date, quiet = false) {
   const hid = hidden.filter(g => g.state === "final" && leagues.includes(g.league || "nhl"));
   view.innerHTML = `
     ${dayHead(d, d.games, { base: "#/picks/", label: "Pick'em", line: pickLine(d.games) })}
-    <p class="help">Tap who wins: <b>1 point</b> for every one you get right${pro.some(g => g.bonus) ? `, or <b>2 points</b> if they win as the underdog (marked <b>2×</b>)` : ""}. Tap ★ on one game a night to make it your lock: it <b>doubles</b> that game's points (nothing if it's wrong). Picks lock at puck drop.${college.length ? ` College gets its own ★ and table; no underdog bonus there, and a tie counts as wrong.` : ""}</p>
+    <p class="help">Tap who wins: <b>1 point</b> for every one you get right${pro.some(g => g.bonus) ? `, or <b>2 points</b> if they win as the underdog (marked <b>2×</b>)` : ""}. Tap ★ on one game a night to make it your lock: it <b>doubles</b> that game's points (nothing if it's wrong). Picks lock at puck drop.${college.length ? ` College gets its own ★ and table; no underdog bonus there, and a tie counts as wrong.` : ""}${wjcOn ? ` World Juniors has its own ★ and table too, and a right pick in a medal game counts <b>double</b>.` : ""}</p>
     <div class="pick-clock" id="pickclock"></div>
     <div class="pick-dice"><button class="btn small primary" id="flick" hidden>🏒 Flick your picks</button><button class="btn small" id="dice" hidden></button></div>
     ${rows || `<div class="empty">No games this day.</div>`}
@@ -1399,7 +1441,7 @@ async function pickemView(date, quiet = false) {
   // 🎲 Pick for me: every game you haven't picked that hasn't started, in the sections that are open (fold a college
   // league away to leave it out). The server leans on the odds where there are any, else flips a coin.
   const dice = document.getElementById("dice");
-  const open = lg => !isCollege(lg) || view.querySelector(`details[data-fold="${lg}"]`)?.open;
+  const open = lg => !folded(lg) || view.querySelector(`details[data-fold="${lg}"]`)?.open;
   const unpicked = () => d.games.filter(g => !g.mine && g.state === "pre" && !begun(g) && open(g.league || "nhl"));
   const flick = document.getElementById("flick");
   const diceLabel = () => { const n = unpicked().length; dice.hidden = flick.hidden = !n; dice.parentElement.hidden = !n;
@@ -3430,6 +3472,45 @@ async function start() {
   if (["nhl", "pwhl", "ncaa", "both"].includes(asked)) { LEAGUE = asked; try { localStorage.setItem("league", asked); } catch { /* fine */ } }
   applyLeague();
   document.querySelectorAll("[data-league]").forEach(b => b.addEventListener("click", () => setLeague(b.dataset.league)));
+  // The menu bar's league drop-down: the second line opens it; a pick switches (and redraws the page).
+  // A sideways swipe on that line steps to the next league (left) or the previous one (right), wrapping round; an
+  // up-or-down drag stays a page scroll. Touch only: a mouse has the list.
+  const ORDER = ["nhl", "pwhl", "ncaa", "both"], line = document.getElementById("brand-line");
+  let swipe = null, swiped = false;
+  line.addEventListener("pointerdown", e => { swiped = false; swipe = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null; });
+  line.addEventListener("pointermove", e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (Math.abs(dy) > 24) { swipe = null; return; }                 // a scroll, not a swipe
+    if (Math.abs(dx) < 36 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    swipe = null; swiped = true;
+    const dir = dx < 0 ? 1 : -1, next = ORDER[(ORDER.indexOf(LEAGUE) + dir + ORDER.length) % ORDER.length];
+    leaguePop(false);
+    setLeague(next);
+    const pill = line.querySelector(".bl-lg");
+    if (pill && motionOn()) pill.animate([{ transform: `translateX(${dir * 14}px)`, opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+  });
+  ["pointerup", "pointercancel"].forEach(t => line.addEventListener(t, () => { swipe = null; }));
+  document.addEventListener("click", e => {
+    if (swiped && e.target.closest("#brand-line")) { swiped = false; return; }   // the swipe's own tap doesn't open the list
+    swiped = false;
+    const pick = e.target.closest("[data-pick-league]");
+    if (pick) { leaguePop(false); if (pick.dataset.pickLeague !== LEAGUE) setLeague(pick.dataset.pickLeague); return; }
+    const btn = e.target.closest("#brand-line");
+    if (btn) { leaguePop(btn.getAttribute("aria-expanded") !== "true", e.detail === 0); return; }
+    if (!e.target.closest("#league-pop")) leaguePop(false);   // a tap anywhere else closes it
+  });
+  addEventListener("scroll", () => leaguePop(false), { passive: true });   // the bar tucks away on scroll: don't leave the list floating
+  document.addEventListener("keydown", e => {
+    const pop = document.querySelector("#league-pop:not([hidden])");
+    if (!pop) return;
+    if (e.key === "Escape") { leaguePop(false); document.getElementById("brand-line")?.focus(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {   // move through the list
+      const items = [...pop.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+      e.preventDefault();
+    }
+  });
   window.addEventListener("hashchange", navigate);
   // Spoiler-free buttons can sit on any page (cards, game page, covers); one listener handles them all.
   view.addEventListener("click", e => {

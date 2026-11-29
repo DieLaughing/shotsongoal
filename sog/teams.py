@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from . import wjc
 
 TEAMS = {
     "ANA": ("Anaheim", "Ducks", "#F47A38"),
@@ -75,15 +76,20 @@ COLLEGE_INFO = {f"{prefix}{t['id']}": {**t, "league": lg}
                 for lg, prefix in (("ncaam", "CM-"), ("ncaaw", "CW-"))
                 for t in json.loads((Path(__file__).resolve().parent / "data" / "college.json").read_text())[lg]}
 COLLEGE = {k: ("", t["school"], t["color"]) for k, t in COLLEGE_INFO.items()}
-ALL = {**TEAMS, **PWHL, **COLLEGE}
+# World Juniors national teams, keyed "WJ-<IIHF code>" (sog/wjc.py): only on Tonight and Pick'em during the tournament.
+WJC = {wjc.PREFIX + c: ("", n, col) for c, (n, col) in wjc.TEAMS.items()}
+ALL = {**TEAMS, **PWHL, **COLLEGE, **WJC}
 
 
 def league_of(key: str) -> str:
-    return "pwhl" if key.startswith("PW-") else "ncaam" if key.startswith("CM-") else "ncaaw" if key.startswith("CW-") else "nhl"
+    return ("pwhl" if key.startswith("PW-") else "ncaam" if key.startswith("CM-") else "ncaaw" if key.startswith("CW-")
+            else "wjc" if key.startswith(wjc.PREFIX) else "nhl")
 
 
 def as_list() -> list[dict]:
     out = [{"abbr": a, "code": a.removeprefix("PW-"), "league": league_of(a), "place": p, "name": n, "color": c,
             "light": a in LIGHT, "div": DIVISION_OF.get(a)} for a, (p, n, c) in {**TEAMS, **PWHL}.items()]
     return out + [{"abbr": k, "code": t["code"], "league": t["league"], "place": "", "name": t["school"], "full": t["full"],
-                   "color": t["color"], "light": t["light"], "div": t["conf"]} for k, t in COLLEGE_INFO.items()]
+                   "color": t["color"], "light": t["light"], "div": t["conf"]} for k, t in COLLEGE_INFO.items()] + [
+        {"abbr": k, "code": k.removeprefix(wjc.PREFIX), "league": "wjc", "place": "", "name": n, "color": c, "light": False,
+         "div": None} for k, (_, n, c) in WJC.items()]

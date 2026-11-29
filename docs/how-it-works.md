@@ -242,10 +242,12 @@ How the app moves (what animates, what must hold still, timings, rules for new U
 - Menu bar (web/index.html `.top` > `.navpill`, web/app.js startBar/openMenu/closeMenu): one floating pill, centred.
   On a phone: goal horn (the same per-device `horn` as Settings), the name with a second line (brandLine(): your
   team's score while they play, from the dock's /api/live via ctx.onLive, spoiler-free games left out; otherwise the
-  league on show and the day), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
+  league on show and the day; the line is also the league drop-down: the league in a faint pill with a chevron, and a tap
+  anywhere on it opens #league-pop under the bar (over it when the bar is at the bottom), leaguePop(): a pick switches,
+  a tap outside, Escape or scrolling closes it, arrow keys move; a sideways touch swipe on the line steps to the next (left) or previous (right) league, wrapping, while an up-or-down drag stays a scroll; same setting as the menu's switch), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
   Pick'em left of the name, League and Wire right of it (active one underlined) and Search. The menu (#menu) is the
   whole screen: the pages in Arena capitals with a line each, the league switch (.league, so it gets the switch
-  pill) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
+  pill; where people learned to change it) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
   it redraws the page), the
   button or Escape closes it. Where the bar sits is per device (localStorage `navAt`, Settings > Display, top by
   default; html[data-nav]); at the bottom (phones only: from 900 px it's always on top) the menu reads upward from
@@ -318,6 +320,22 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   Leaders pick one league from those shown (pageLeague). College logos are their own sheet, /img/college-logos.css
   (Division I only, ~120 KB gz), loaded only by people who show or follow college; the team picker folds each
   college league by conference.
+- World Juniors (sog/wjc.py; issue #8): the IIHF World Junior Championship from English Wikipedia's "<year> World
+  Junior Ice Hockey Championships" article (ESPN doesn't carry it; the IIHF has no open data). Every Top Division game is
+  an {{Ice hockey box}}: date, local time, team1/team2 ({{ihj|SWE}}), score with OT/GWS, arena. wjc.parse reads them
+  (section headings give the round; Division I and below are left out), wjc.build turns them into the NHL game shape with
+  team keys "WJ-<IIHF code>" (team1 = away, so cards list them in the article's order) and ids from the local start +
+  an arena digit (no ids in the article). Times: the arena's city through the tz database (VENUE_TZ; Alberta is UTC-6
+  all year from Nov 1, 2026, which the 2027 article's note also says), the note as fallback. Playoff boxes without teams
+  are left out until filled. A score counts only when two reads in a row agree (wjc:seen:<year>), so a reverted vandal
+  edit never settles picks. Feed.refresh_wjc reads the article every WJC_POLL (10 min) in the background loop while
+  wjc.showing (Dec 19 - Jan 9); pages only read the saved copy (wjc:<year>) via Feed.wjc_games, which works out
+  pre/live from the clock. "wjc" is in app.LEAGUES (/api/games, _slate, Pick'em); not standings, not favourites (the
+  settings save drops WJ- keys). /api/me `wjc` {year, url, licence} while it shows: the phone's withWjc() adds it to
+  Tonight and Pick'em whatever the league pill says, folded like a college league (open by default) with the CC BY-SA
+  credit (wjcCredit), and first on its days (above the NHL list on Tonight and Pick'em; your team cards stay on top). Its Pick'em table tab only shows with games that day or results. Tiles open that day's Pick'em (no game page). Pick'em: its own pool (picks.POOLS["wjc"]) with its
+  own lock and table; no odds; a right pick in a medal game (bronze, gold) counts double, stored as `dog`. Pick buttons
+  show the IIHF code. The today feed adds one World Juniors line.
 - Today feed for the landing page (GET /cal/today.json, sog/today.py, public: /cal skips Access): what's on today as up to
   a handful of short lines ({text, href, live}) that gamesinpints.com shows under its logo: showcase games by name, up to
   two live scores, the rest of the NHL slate as a count, the biggest national TV game still to come (market "N",
