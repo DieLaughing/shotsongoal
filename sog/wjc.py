@@ -29,7 +29,9 @@ from curl_cffi.requests import AsyncSession
 LEAGUE = "wjc"
 PREFIX = "WJ-"
 API = "https://en.wikipedia.org/w/api.php"
-HEADERS = {"Api-User-Agent": "ShotsOnGoal/1.0 (https://github.com/DieLaughing/shotsongoal)"}
+# Wikimedia refuses requests without a real User-Agent naming the app and a contact (403 "Please set a user-agent").
+UA = "ShotsOnGoal/1.0 (https://github.com/DieLaughing/shotsongoal)"
+HEADERS = {"User-Agent": UA, "Api-User-Agent": UA}
 EASTERN = ZoneInfo("America/New_York")
 LICENCE = "https://creativecommons.org/licenses/by-sa/4.0/"
 
