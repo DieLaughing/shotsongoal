@@ -3473,7 +3473,27 @@ async function start() {
   applyLeague();
   document.querySelectorAll("[data-league]").forEach(b => b.addEventListener("click", () => setLeague(b.dataset.league)));
   // The menu bar's league drop-down: the second line opens it; a pick switches (and redraws the page).
+  // A sideways swipe on that line steps to the next league (left) or the previous one (right), wrapping round; an
+  // up-or-down drag stays a page scroll. Touch only: a mouse has the list.
+  const ORDER = ["nhl", "pwhl", "ncaa", "both"], line = document.getElementById("brand-line");
+  let swipe = null, swiped = false;
+  line.addEventListener("pointerdown", e => { swiped = false; swipe = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null; });
+  line.addEventListener("pointermove", e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (Math.abs(dy) > 24) { swipe = null; return; }                 // a scroll, not a swipe
+    if (Math.abs(dx) < 36 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    swipe = null; swiped = true;
+    const dir = dx < 0 ? 1 : -1, next = ORDER[(ORDER.indexOf(LEAGUE) + dir + ORDER.length) % ORDER.length];
+    leaguePop(false);
+    setLeague(next);
+    const pill = line.querySelector(".bl-lg");
+    if (pill && motionOn()) pill.animate([{ transform: `translateX(${dir * 14}px)`, opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 200, easing: "ease-out" });
+  });
+  ["pointerup", "pointercancel"].forEach(t => line.addEventListener(t, () => { swipe = null; }));
   document.addEventListener("click", e => {
+    if (swiped && e.target.closest("#brand-line")) { swiped = false; return; }   // the swipe's own tap doesn't open the list
+    swiped = false;
     const pick = e.target.closest("[data-pick-league]");
     if (pick) { leaguePop(false); if (pick.dataset.pickLeague !== LEAGUE) setLeague(pick.dataset.pickLeague); return; }
     const btn = e.target.closest("#brand-line");

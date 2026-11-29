@@ -244,7 +244,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   team's score while they play, from the dock's /api/live via ctx.onLive, spoiler-free games left out; otherwise the
   league on show and the day; the line is also the league drop-down: the league in a faint pill with a chevron, and a tap
   anywhere on it opens #league-pop under the bar (over it when the bar is at the bottom), leaguePop(): a pick switches,
-  a tap outside, Escape or scrolling closes it, arrow keys move; same setting as the menu's switch), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
+  a tap outside, Escape or scrolling closes it, arrow keys move; a sideways touch swipe on the line steps to the next (left) or previous (right) league, wrapping, while an up-or-down drag stays a scroll; same setting as the menu's switch), and the menu button (dot = unseen What's new). From 900 px the pill adds Tonight and
   Pick'em left of the name, League and Wire right of it (active one underlined) and Search. The menu (#menu) is the
   whole screen: the pages in Arena capitals with a line each, the league switch (.league, so it gets the switch
   pill; where people learned to change it) and House lights; #view, the footer and the dock go inert and the page can't scroll under it. A link (or a league:
