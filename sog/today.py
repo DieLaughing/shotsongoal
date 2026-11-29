@@ -23,12 +23,17 @@ BIG = ("ABC", "ESPN", "TNT", "TRUTV", "CBC", "SN", "TVAS", "NHLN", "ESPN+", "HUL
 LIVE_SHOWN = 2
 
 
+def _code(t: dict) -> str:
+    """A team as people know it: 'PW-SEA' -> 'SEA', 'WJ-CAN' -> 'CAN' (the app's league prefixes stay inside)."""
+    return t.get("code") or t["abbr"].split("-", 1)[-1]
+
+
 def _live(g: dict) -> str:
     """'BOS 1, TOR 2 (2nd)'; '(end of 2nd)' in an intermission."""
     a, h = g["away"], g["home"]
     when = g.get("period") or ""
     when = f"end of {when}" if g.get("intermission") and when else when
-    return f"{a['abbr']} {a.get('score') or 0}, {h['abbr']} {h.get('score') or 0}" + (f" ({when})" if when else "")
+    return f"{_code(a)} {a.get('score') or 0}, {_code(h)} {h.get('score') or 0}" + (f" ({when})" if when else "")
 
 
 def _national(g: dict) -> list[str]:
@@ -41,7 +46,7 @@ def _wjc(games: list[dict], today: str) -> dict | None:
     left = sorted((g for g in games if g.get("date") == today and g.get("state") in ("pre", "live")), key=lambda g: g["start"])
     if not left:
         return None
-    vs = lambda g: f"{g['away']['abbr'].removeprefix('WJ-')} vs {g['home']['abbr'].removeprefix('WJ-')}"
+    vs = lambda g: f"{_code(g['away'])} vs {_code(g['home'])}"
     on = next((g for g in left if g["state"] == "live"), None)
     text = (f"World Juniors: {vs(on)}, live now" if on else f"World Juniors: {vs(left[0])}, {clock(left[0]['start'])}"
             if len(left) == 1 else f"World Juniors: {len(left)} games from {clock(left[0]['start'])}")
@@ -62,7 +67,7 @@ def items(day: dict | None, now: datetime | None = None, pwhl_games: list | None
         for g in games:
             ev = g.get("event")
             if ev and ev.get("kind") in ("outdoor", "stadium", "global"):
-                when = _live(g) if g["state"] == "live" else f"{g['away']['abbr']} at {g['home']['abbr']}, {clock(g['start'])}"
+                when = _live(g) if g["state"] == "live" else f"{_code(g['away'])} at {_code(g['home'])}, {clock(g['start'])}"
                 out.append({"text": f"{ev['name']}: {when}", "href": f"{APP}#/game/{g['id']}", "live": g["state"] == "live"})
             else:
                 rest.append(g)
@@ -80,7 +85,7 @@ def items(day: dict | None, now: datetime | None = None, pwhl_games: list | None
         rank = lambda g: (BIG.index(_national(g)[0]) if _national(g)[0] in BIG else 99, g["start"])
         tv = min((g for g in later if _national(g)), key=rank, default=None)
         if tv:
-            out.append({"text": f"On national TV: {tv['away']['abbr']} at {tv['home']['abbr']}, {clock(tv['start'])} "
+            out.append({"text": f"On national TV: {_code(tv['away'])} at {_code(tv['home'])}, {clock(tv['start'])} "
                                 f"({', '.join(_national(tv)[:3])})", "href": f"{APP}#/game/{tv['id']}", "live": False})
     if not (day and day.get("date") == today) and (wj := _wjc(wjc_games or [], today)):   # no NHL slate (Christmas)
         out.append(wj)
@@ -89,7 +94,7 @@ def items(day: dict | None, now: datetime | None = None, pwhl_games: list | None
         pw.sort(key=lambda g: g["start"])
         on = [g for g in pw if g["state"] == "live"]
         text = (f"PWHL: {_live(on[0])}" + (f", {len(pw) - 1} more" if len(pw) > 1 else "") if on else
-                f"PWHL: {pw[0]['away']['abbr']} at {pw[0]['home']['abbr']}, {clock(pw[0]['start'])}" if len(pw) == 1 else
+                f"PWHL: {_code(pw[0]['away'])} at {_code(pw[0]['home'])}, {clock(pw[0]['start'])}" if len(pw) == 1 else
                 f"PWHL: {len(pw)} games from {clock(pw[0]['start'])}")
         out.append({"text": text, "href": f"{APP}#/pgame/{pw[0]['id']}" if len(pw) == 1 else APP, "live": bool(on)})
     return out

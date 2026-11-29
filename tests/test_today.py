@@ -32,7 +32,7 @@ def test_live_scores_tv_and_pwhl():
     assert [i["text"] for i in today.items(day, NOW)] == ["NHL: 2 games from 7\u00a0PM", "On national TV: BOS at TOR, 7:30\u00a0PM (TNT, SN)"]
     day["games"][0].update(state="live", period="2nd", intermission=True, away={"abbr": "COL", "score": 1}, home={"abbr": "UTA", "score": 2})
     assert [i["text"] for i in today.items(day, NOW)] == ["NHL: COL 1, UTA 2 (end of 2nd)", "NHL: 1 more game from 7:30\u00a0PM", "On national TV: BOS at TOR, 7:30\u00a0PM (TNT, SN)"]
-    pw = [{**game(9, "2026-12-31T23:00:00Z", away="BOS", home="MTL"), "date": "2026-12-31"}]
+    pw = [{**game(9, "2026-12-31T23:00:00Z", away="PW-BOS", home="PW-MTL"), "date": "2026-12-31"}]   # PWHL keys carry a prefix
     assert today.items(None, NOW, pw)[0]["text"] == "PWHL: BOS at MTL, 6\u00a0PM"
 
 
