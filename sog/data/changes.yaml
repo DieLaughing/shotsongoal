@@ -3,17 +3,17 @@
 # After editing: `.venv/bin/python tools/changelog.py` rewrites CHANGELOG.md (a test checks they match),
 # and `.venv/bin/python tools/release.py` publishes the day's GitHub Release.
 
-- date: 2026-12-03
-  kind: fixed
-  title: "One broken source no longer takes the whole app down"
-  text: "On Dec 2 ESPN stopped answering us, and because college scores come from ESPN, the app jumped to its \"can't reach the server\" page for anyone showing college hockey. Now the rest of the app keeps working, and if a source like ESPN or the NHL stops answering for a while, a bar at the top says which one and what might be missing. If you see it and it doesn't go away, tap Tell us. College scores and ESPN news are back too."
-  link: "#/"
-
 - date: 2026-12-24
   kind: new
   title: "Your 2026 Pick'em Wrapped"
   text: "Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too."
   link: "#/wrapped"
+
+- date: 2026-12-03
+  kind: fixed
+  title: "One broken source no longer takes the whole app down"
+  text: "On Dec 2 ESPN stopped answering us, and because college scores come from ESPN, the app jumped to its \"can't reach the server\" page for anyone showing college hockey. Now the rest of the app keeps working, and if a source like ESPN or the NHL stops answering for a while, a bar at the top says which one and what might be missing. If you see it and it doesn't go away, tap Tell us. College scores and ESPN news are back too."
+  link: "#/"
 
 - date: 2026-11-29
   kind: new

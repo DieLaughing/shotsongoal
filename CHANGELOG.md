@@ -3,13 +3,13 @@
 Every update to [Shots on Goal](https://github.com/DieLaughing/shotsongoal), newest first. The same list is on the app's What's new page.
 This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit that file, not this one.
 
-## December 3, 2026
-
-- **Fixed: One broken source no longer takes the whole app down.** On Dec 2 ESPN stopped answering us, and because college scores come from ESPN, the app jumped to its "can't reach the server" page for anyone showing college hockey. Now the rest of the app keeps working, and if a source like ESPN or the NHL stops answering for a while, a bar at the top says which one and what might be missing. If you see it and it doesn't go away, tap Tell us. College scores and ESPN news are back too.
-
 ## December 24, 2026
 
 - **New: Your 2026 Pick'em Wrapped.** Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too.
+
+## December 3, 2026
+
+- **Fixed: One broken source no longer takes the whole app down.** On Dec 2 ESPN stopped answering us, and because college scores come from ESPN, the app jumped to its "can't reach the server" page for anyone showing college hockey. Now the rest of the app keeps working, and if a source like ESPN or the NHL stops answering for a while, a bar at the top says which one and what might be missing. If you see it and it doesn't go away, tap Tell us. College scores and ESPN news are back too.
 
 ## November 29, 2026
 
