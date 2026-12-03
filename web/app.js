@@ -121,9 +121,33 @@ const GET_CACHE = new Map();
 const SHOW_COPY_FOR = 30 * 60000;   // older copies wait for fresh data instead
 const FRESH_WAIT = 150;             // ms a page waits for fresh data before drawing the phone's copy
 
+// A source the server reads from that has been failing for a while (X-Down on every API answer, sog/health.py):
+// a bar under the menu bar says what's missing, so a blocked feed reads as that, not as the app being broken.
+// Same list as health.LABEL.
+const DOWN_LABEL = {
+  nhl: ["The NHL", "NHL scores, standings and stats"],
+  espn: ["ESPN", "college scores and ESPN news"],
+  pwhl: ["The PWHL", "PWHL scores, stats and news"],
+  sportsnet: ["Sportsnet", "Sportsnet stories on the Wire"],
+  bluesky: ["Bluesky", "insider posts on the Wire"],
+  moneypuck: ["MoneyPuck", "advanced stats"],
+};
+let downNow = "";
+function showDown(v) {
+  if (v === null || v === downNow) return;
+  downNow = v;
+  const bar = document.getElementById("downbar"), list = v ? v.split(",") : [];
+  bar.hidden = !list.length;
+  bar.innerHTML = list.length ? `<div><div class="down-text">${list.map(p => {
+    const [name, what] = DOWN_LABEL[p] || [p, "some data"];
+    return `<p><b>${esc(name)} isn't answering.</b> ${esc(what[0].toUpperCase() + what.slice(1))} may be missing.</p>`;
+  }).join("")}</div><a href="#/report">Tell us</a></div>` : "";
+}
+
 async function api(path, opts = {}) {
   const r = await fetch(path, { headers: { Accept: "application/json", "Content-Type": "application/json" }, ...opts });
   if (PI_DOWN(r.status)) goOffline();
+  showDown(r.headers.get("X-Down"));
   if (!r.ok) {
     const err = new Error(`${path}: ${r.status}`);
     err.status = r.status;
@@ -1238,7 +1262,9 @@ async function tonightView(date, quiet = false) {
     const again = () => tonightView(date, true);
     const lately = date ? null : fast(`/api/happened?leagues=${shownLeagues().join(",")}`, again, quiet).catch(() => null);
     const first = await fast(`/api/games?league=${leagues[0]}${date ? `&date=${encodeURIComponent(date)}` : ""}`, again, quiet);
-    days = [first, ...await Promise.all(leagues.slice(1).map(l => fast(`/api/games?league=${l}&date=${encodeURIComponent(date || first.date)}`, again, quiet)))];
+    // One league's source down (ESPN for college, say) leaves a note in its place, not a failed page.
+    days = [first, ...await Promise.all(leagues.slice(1).map(l => fast(`/api/games?league=${l}&date=${encodeURIComponent(date || first.date)}`, again, quiet)
+      .catch(() => ({ games: [], unavailable: true }))))];
     mineData = await mine;
     tiles = (await lately)?.tiles?.filter(t => !spoilerHidden(t.game)) || [];
   } catch (e) {
@@ -1256,6 +1282,7 @@ async function tonightView(date, quiet = false) {
     const rest = games.filter(g => !mine.includes(g));
     rest.sort((x, y) => order(x) - order(y) || (x.start || "").localeCompare(y.start || ""));
     const head = leagues.length > 1 ? `<div class="league-head ${league}">${LEAGUE_NAME[league]}</div>` : "";
+    if (day.unavailable) return head + `<div class="empty">Couldn't load ${LEAGUE_NAME[league]} games right now. Try again in a minute.</div>`;
     if (!(day.games || []).length && day.break) return breakCard(day.break, "#/day/");   // Christmas: say why, and what's next
     if (!(day.games || []).length) return (LEAGUE === "both" && isCollege(league)) || league === WJC ? "" : head + `<div class="empty">No ${LEAGUE_NAME[league]} games this day.</div>`;
     if (folded(league)) {   // the heading is the drop-down: a busy college night folds away in one tap

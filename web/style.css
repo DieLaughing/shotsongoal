@@ -209,6 +209,14 @@ h1 { font-size: 31px; line-height: 1.05; letter-spacing: .012em; margin: 18px 0 
 h2 { font-size: 17px; line-height: 1.15; letter-spacing: .03em; color: var(--muted); margin: 24px 0 8px; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
+/* A data source down (showDown in app.js): one quiet bar under the menu bar, in the page's width. */
+.downbar { max-width: calc(760px + var(--sl) + var(--sr)); margin: 6px auto 0; padding: 0 calc(16px + var(--sr)) 0 calc(16px + var(--sl)); }
+.downbar > div { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px;
+  background: var(--need-bg); color: var(--need-fg); font-size: .875rem; line-height: 1.35; }
+.downbar .down-text { flex: 1; }
+.downbar p { margin: 0; }
+.downbar p + p { margin-top: 4px; }
+.downbar a { flex: none; color: inherit; font-weight: 600; }
 .empty, .notice { padding: 28px 16px; text-align: center; color: var(--muted); }
 .notice.error { color: var(--need-fg); }
 

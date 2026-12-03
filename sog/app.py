@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import access, bugs, alerts, changes, glance, holiday, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc, wrapped
+from . import access, bugs, alerts, changes, glance, health, holiday, home, ics, moneypuck, ncaa, nhl, odds, picks, pwhl, slow, social, spoilers, teams, today, usage, watch, wire, wjc, wrapped
 from . import calendar as cal_month
 from .db import Store, parse_iso
 from .feed import PWHL_TEAM_IDS, Feed, eastern_today
@@ -47,6 +47,25 @@ social.init(store.conn)
 usage.init(sqlite3.connect(store.path, check_same_thread=False, timeout=10))   # its own: see usage.init
 slow.init(sqlite3.connect(store.path, check_same_thread=False, timeout=10))
 feed = Feed(store)
+sources = health.Health()
+store.on_run = sources.ran
+
+
+def _source_changed(provider: str, down: bool, error: str | None) -> None:
+    """One push to the owner when a provider has been failing for health.DOWN_AFTER, and one when it's back."""
+    name, missing = health.label(provider)
+    if down:
+        title, text = f"Shots on Goal: {name} isn't answering", f"Missing for everyone: {missing}.\n{error or ''}".strip()
+    else:
+        title, text = f"Shots on Goal: {name} is back", f"{missing[0].upper()}{missing[1:]} are loading again."
+    log.warning("source %s %s: %s", provider, "down" if down else "back", error or "")
+    try:
+        asyncio.get_running_loop().create_task(access.notify(title, text, tags="warning" if down else "white_check_mark"))
+    except RuntimeError:   # no loop (tests): the log line is enough
+        pass
+
+
+sources.on_change = _source_changed
 images = Images(DATA_DIR / "img", lambda: nhl.current_season(eastern_today()), feed.headshot)
 pusher = Pusher(DATA_DIR, access.ADMIN)
 feed.alerts = alerts.Alerts(store, pusher, access.BASE_URL)
@@ -125,7 +144,9 @@ async def gate(request: Request, call_next):
         log.warning("slow request: %s %s %.0f ms", request.method, path, took * 1000)
         route = getattr(request.scope.get("route"), "path", None) or "(no route)"   # /api/game/{gid}, not each game
         asyncio.get_running_loop().run_in_executor(None, slow.add, route, round(took * 1000), feed.busy)
-    if not path.startswith("/api/"):
+    if path.startswith("/api/"):
+        response.headers["X-Down"] = ",".join(sources.down())   # the phone's "ESPN isn't answering" bar (web/app.js)
+    else:
         # Without this, Cloudflare caches .js/.css for hours and new versions don't show up. Icons barely change (and the
         # page asks for them with ?v=), so a day's cache saves a round trip per navigation on the favicon.
         response.headers.setdefault("Cache-Control", "public, max-age=86400" if path.startswith("/icons/") else "no-cache")
@@ -477,11 +498,16 @@ def _with_watch(games: list[dict], s: dict) -> list[dict]:
     return games
 
 
+# A source we read from (NHL, ESPN, HockeyTech) failing is 424, never 502: the phone reads 502/503/504 as "the
+# server is down" (PI_DOWN in web/app.js) and jumps to the offline page, which made one blocked feed look like an outage.
+UPSTREAM_DOWN = 424
+
+
 async def _upstream(coro):
     try:
         return await coro
     except Exception as exc:
-        raise HTTPException(502, f"NHL data unavailable right now ({type(exc).__name__})")
+        raise HTTPException(UPSTREAM_DOWN, f"That data is unavailable right now ({type(exc).__name__}). Try again in a minute.")
 
 
 _cleaned = {"at": datetime.min.replace(tzinfo=timezone.utc)}
@@ -664,7 +690,7 @@ async def _player(coro):
     except Exception as exc:
         if getattr(getattr(exc, "response", None), "status_code", None) == 404:
             raise HTTPException(404, "No such player")
-        raise HTTPException(502, f"Player data unavailable right now ({type(exc).__name__})")
+        raise HTTPException(UPSTREAM_DOWN, f"Player data unavailable right now ({type(exc).__name__})")
 
 
 @app.get("/api/player/{pid}")

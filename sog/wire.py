@@ -15,6 +15,7 @@ from html import unescape
 
 from curl_cffi.requests import AsyncSession
 
+from .net import proxy_for
 from .teams import PWHL, TEAMS
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl"
@@ -89,7 +90,7 @@ async def _get(url: str, **params):
     global _session
     if _session is None:
         _session = AsyncSession(impersonate="chrome", timeout=20)
-    r = await _session.get(url, params=params or None, allow_redirects=True)
+    r = await _session.get(url, params=params or None, allow_redirects=True, proxy=proxy_for(url))
     r.raise_for_status()
     return r
 

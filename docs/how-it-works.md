@@ -26,6 +26,14 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   vars: see .env.example. compose.yaml runs the published image (+ optional cloudflared).
 - `./deploy.sh` (maintainers) rsyncs the source to a server over SSH, builds there and restarts; settings in deploy.env.
 - web/sw.js caches the shell and shows web/offline.html when the server can't be reached (Cloudflare 502/530).
+- Source health (sog/health.py): every fetch reports to Health through Store.record_run. Sources are grouped by
+  provider (college, the ESPN Wire feeds and over/unders are all "espn"); one is down after 3+ failures over 10 min
+  with no success between (a 404 doesn't count), and one success clears it. Every /api answer carries `X-Down`
+  (comma-separated providers); showDown() in web/app.js puts a bar under the menu bar saying what's missing, with a
+  Tell us link. Going down and coming back each send the owner one ntfy push. A failing source answers 424 (never
+  502/503/504, which the phone reads as "server down" and shows web/offline.html for), and Tonight draws a note in place
+  of a league whose request failed instead of failing the page. Since 2026-12-02 ESPN refuses the server's address,
+  so with SOG_ESPN_PROXY (socks5h://host:port) set, requests to ESPN's API hosts go through that relay (sog/net.py).
 - Pages only read the saved copy (sog/feed.py); pollers refresh it on schedules. Live game pages refresh only while
   viewed. Feed.cached serves an expired copy younger than STALE_OK (1 day; game pages 1 min) at once and refreshes it in
   the background (refresh_later, one task per key); pages use today_page(), never poll_today(). Only a missing copy

@@ -55,6 +55,7 @@ def parse_iso(s: str) -> datetime:
 
 class Store:
     def __init__(self, path: Path):
+        self.on_run = None   # (source, ok, error) -> None: sog/health.py hears every fetch
         path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
@@ -133,6 +134,8 @@ class Store:
                     do()
 
     def record_run(self, source: str, ok: bool, error: str | None = None) -> None:
+        if self.on_run:
+            self.on_run(source, ok, error)
         now = now_iso()
 
         def do():

@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from curl_cffi.requests import AsyncSession
 
+from .net import proxy_for
 from .nhl import ORDINAL
 
 SITE = "https://site.api.espn.com/apis/site/v2/sports/hockey"
@@ -28,7 +29,8 @@ async def get(league: str, path: str, base: str = SITE, **params) -> dict:
     global _session
     if _session is None:
         _session = AsyncSession(impersonate="chrome", timeout=20)
-    r = await _session.get(f"{base}/{PATH[league]}/{path}", params=params or None)
+    url = f"{base}/{PATH[league]}/{path}"
+    r = await _session.get(url, params=params or None, proxy=proxy_for(url))
     r.raise_for_status()
     return r.json()
 
