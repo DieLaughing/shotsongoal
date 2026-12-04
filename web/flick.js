@@ -1,5 +1,6 @@
 // Flick your picks: Pick'em one game at a time. Flick the puck at a team (or tap its side) and the next game comes up.
 // Loaded on demand from the Pick'em page (web/app.js); saves through the same POST /api/pickem as the list.
+const LOCK = `<svg class="lk-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;   // same padlock as LOCK_ICON in app.js
 const CSS = `
 .flick { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; color: #fff; background: #0a0d12;
   padding: env(safe-area-inset-top, 0px) var(--sr, 0px) env(safe-area-inset-bottom, 0px) var(--sl, 0px); touch-action: none; user-select: none; -webkit-user-select: none; outline: 0; }
@@ -73,7 +74,7 @@ export function open({ games, mark, esc, name, colour, record, oddsFor, send, po
       <div class="fk-ice" style="--a:${esc(colour(a, h))};--h:${esc(colour(h))}">${side(g.away, "a")}${side(g.home, "h")}
         <div class="fk-when">${esc(g.when)}</div><div class="fk-puck" role="presentation"></div>
         ${at ? "" : `<div class="fk-hint">Flick the puck at your pick</div>`}</div>
-      <div class="fk-foot">${stuck ? "" : `<button class="fk-lock" aria-pressed="false">★ ${moves ? "Move my lock here" : "Lock of the night"}</button>`}<button class="fk-skip">Skip</button></div>`;
+      <div class="fk-foot">${stuck ? "" : `<button class="fk-lock" aria-pressed="false">${LOCK} ${moves ? "Move my lock here" : "Lock of the night"}</button>`}<button class="fk-skip">Skip</button></div>`;
     ice = root.querySelector(".fk-ice"); puck = root.querySelector(".fk-puck");
     root.querySelector(".fk-x").onclick = close;
     root.querySelector(".fk-skip").onclick = () => { if (!busy) { at++; draw(); } };
@@ -138,7 +139,7 @@ export function open({ games, mark, esc, name, colour, record, oddsFor, send, po
     await Promise.all(made.map(m => m.done));
     const list = made.filter(m => m.saved), n = list.length;
     root.innerHTML = `<div class="fk-done"><h2>${n ? `${n} pick${n > 1 ? "s" : ""} in` : "Nothing picked"}</h2>
-      <div class="fk-list">${list.map(p => `<div>${mark(p.team)}<span>${esc(name(p.team))}</span>${p.lock ? "<b>★ Lock</b>" : ""}</div>`).join("")}</div></div>
+      <div class="fk-list">${list.map(p => `<div>${mark(p.team)}<span>${esc(name(p.team))}</span>${p.lock ? `<b>${LOCK} Lock</b>` : ""}</div>`).join("")}</div></div>
       <div class="fk-foot"><button class="fk-close on">Done</button></div>`;
     root.querySelector(".fk-close").onclick = close;
     root.querySelector(".fk-close").focus();

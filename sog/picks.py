@@ -96,7 +96,7 @@ def set_pick(email: str, g: dict, team: str | None, lock: bool = False, now: dat
     if g.get("state") in ("postponed",):
         raise ValueError("This game was postponed.")
     if started(g, now):
-        raise ValueError("Picks lock at puck drop. This one has started.")
+        raise ValueError("Picks close at puck drop. This one has started.")
     lg, gid = league(g), g["id"]
     with _lock, _conn:
         if team is None:
@@ -230,10 +230,14 @@ def board(email: str, names: dict[str, str], leagues: list[str], today: str) -> 
         people: dict[str, dict] = {}
         for r in picked:
             p = people.setdefault(r["email"], {"name": names[r["email"]], "me": r["email"] == email, "pts": 0, "w": 0, "l": 0, "upsets": 0,
-                                               "streak": run[r["email"]]["streak"]})
-            p["w" if r["won"] else "l"] += 1
-            p["upsets"] += 1 if r["won"] and r["dog"] else 0
-            p["pts"] += points(bool(r["won"]), bool(r["lock"]), bool(r["dog"]))
+                                               "lock_pts": 0, "lock_w": 0, "lock_l": 0, "streak": run[r["email"]]["streak"]})
+            won, lock, dog = bool(r["won"]), bool(r["lock"]), bool(r["dog"])
+            p["w" if won else "l"] += 1
+            p["upsets"] += 1 if won and dog else 0
+            p["pts"] += points(won, lock, dog)
+            if lock:   # what the lock added on top of the pick itself, so pts = right + upsets + lock_pts (outside World Juniors)
+                p["lock_w" if won else "lock_l"] += 1
+                p["lock_pts"] += points(won, True, dog) - points(won, False, dog)
         return sorted(people.values(), key=lambda p: (-p["pts"], -p["w"], p["l"], p["name"].lower()))
 
     last_day = max((r["date"] for r in rows), default=None)

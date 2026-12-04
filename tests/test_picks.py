@@ -48,7 +48,8 @@ def test_one_lock_per_night_and_scoring():
     nhl = picks.board("a@x", names, ["nhl"], "2026-10-14")["table"]
     assert [(r["name"], r["pts"], r["w"], r["l"]) for r in nhl] == [("Al", 1, 1, 1), ("Bo", 0, 0, 2)]
     both = picks.board("a@x", names, ["nhl", "pwhl"], "2026-10-14")
-    assert both["table"][0] == {"name": "Al", "me": True, "pts": 2, "w": 2, "l": 1, "upsets": 0, "streak": 1}  # the lost lock scores nothing
+    assert both["table"][0] == {"name": "Al", "me": True, "pts": 2, "w": 2, "l": 1, "upsets": 0,
+                                  "lock_pts": 0, "lock_w": 0, "lock_l": 1, "streak": 1}  # the lost lock scores nothing
     assert both["last"]["date"] == "2026-10-13" and both["season"] == "2026-27"
 
 
@@ -86,7 +87,7 @@ def test_a_tie_is_a_wrong_pick():
     assert picks.record_results([g(401, "CM-103", "CM-2172", state="final", a=2, h=2, league="ncaam")]) == 1
     assert picks.pending("2026-10-14") == []   # settled, not waiting forever
     assert picks.board("a@x", {"a@x": "Al"}, ["ncaam"], "2026-10-14")["table"][0] == {
-        "name": "Al", "me": True, "pts": 0, "w": 0, "l": 1, "upsets": 0, "streak": 0}
+        "name": "Al", "me": True, "pts": 0, "w": 0, "l": 1, "upsets": 0, "lock_pts": 0, "lock_w": 0, "lock_l": 1, "streak": 0}
 
 
 def test_pick_for_me_fills_only_open_unpicked_games():

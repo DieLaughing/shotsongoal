@@ -106,6 +106,8 @@ function device() {
   return "desktop";
 }
 const SHARE_ICON = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+// The Pick'em lock (lock of the night): a padlock in currentColor, sized to the text around it.
+const LOCK_ICON = `<svg class="lk-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 const DOTS_ICON = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
 
 // ---- helpers ------------------------------------------------------------------
@@ -525,7 +527,7 @@ function menuLines() {
     const day = pk.date && pk.date !== pk.today ? `${shortDate(pk.date).split(",")[0]} · ` : "";
     picks = left.length ? `${day}${left.length} to pick · first locks at ${time(left.map(g => g.start).sort()[0])}`
       : open.length ? `${day}All picked · good luck`
-      : pk.games.some(g => g.state === "live") ? "Picks locked · games on now" : "";
+      : pk.games.some(g => g.state === "live") ? "Picks closed · games on now" : "";
   }
   set("picks", picks);
   // League: where your first team stands.
@@ -1399,7 +1401,7 @@ async function wrappedView(year, quiet = false) {
         <div class="wr-name">${esc(w.name)}'s year</div></div>${mark(fav, true)}</div>
       <div class="wr-big"><b>${w.pct}%</b><span>of your picks were right · ${w.right} of ${w.picks} · ${w.pts} point${w.pts === 1 ? "" : "s"}</span></div>
       <div class="wr-tiles">${tile(`🔥 ${w.best_run}`, "right in a row")}${w.perfect ? tile(`⭐ ${w.perfect}`, `perfect night${w.perfect === 1 ? "" : "s"}`) : tile(`🗓 ${w.nights}`, `night${w.nights === 1 ? "" : "s"} picked`)}
-        ${tile(`★ ${w.locks.right}–${w.locks.wrong}`, "lock record")}${tile(`⚡ ${w.upsets}`, `underdog win${w.upsets === 1 ? "" : "s"}`)}</div>
+        ${tile(`${LOCK_ICON} ${w.locks.right}–${w.locks.wrong}`, "lock record")}${tile(`⚡ ${w.upsets}`, `underdog win${w.upsets === 1 ? "" : "s"}`)}</div>
       <ul class="wr-lines">
         ${line("Most reliable team", w.best_team ? `${team(w.best_team.team)}, right ${w.best_team.right} of ${w.best_team.of} times you backed them` : "")}
         ${line("Wildest call", w.wildest ? `${team(w.wildest.team)} won at ${ml(w.wildest.ml)} · ${short(w.wildest.date)}` : "")}
@@ -1419,14 +1421,15 @@ async function wrappedView(year, quiet = false) {
 }
 
 // ---- Pick'em -----------------------------------------------------------------------------------
-// Pick a winner for every game before puck drop. ★ = lock of the night: 2 points if right, nothing if wrong.
+// Pick a winner for every game before puck drop. Padlock = lock of the night: doubles that pick's points if right, nothing if wrong.
+// "Lock" means only that here: picks *close* at puck drop.
 // Friends' picks show once a game starts. Scores follow spoiler-free like everywhere else.
 // Pick'em's line under the day: how many games, and how many are left to pick (or that they're all in).
 function pickLine(games) {
   if (!games.length) return "";
   const now = new Date().toISOString(), open = games.filter(g => g.state === "pre" && g.start && g.start > now);
   const left = open.filter(g => !g.mine).length, sep = `<span aria-hidden="true">·</span>`;
-  return `${games.length} game${games.length > 1 ? "s" : ""}${sep}${left ? `<b>${left} to pick</b>` : open.length ? "All picked" : "Picks locked"}`;
+  return `${games.length} game${games.length > 1 ? "s" : ""}${sep}${left ? `<b>${left} to pick</b>` : open.length ? "All picked" : "Picks closed"}`;
 }
 async function pickemView(date, quiet = false) {
   setNav("picks");
@@ -1465,12 +1468,18 @@ async function pickemView(date, quiet = false) {
     const mid = hide ? "🙈" : g.state === "live" ? `<span class="live">LIVE</span>` : g.state === "final" ? "Final"
       : g.state === "postponed" ? "Postponed" : g.start ? esc(time(g.start)) : "TBD";
     const friends = (g.picks || []).filter(p => !p.me);
-    const upset = o?.upset && done ? `<div class="pick-friends"><span class="upset">⚡ Upset!</span>${g.won && g.pts > 1 ? ` You got <b>${g.pts} points</b>.` : ""}</div>` : "";
+    // Once final, how your pick scored, step by step when there's more than 1 point in it: a locked pick always says what the lock did.
+    const scored = done && g.won != null && (g.lock || g.pts > 1);
+    const how = !scored ? "" : !g.won ? `<span class="lk-line">${LOCK_ICON} Your lock missed: 0 points, same as any wrong pick.</span>`
+      : g.lock ? `<span class="lk-line">${LOCK_ICON} Your lock hit: ${g.pts / 2}${g.pts > 2 ? (g.medal ? " for a medal game" : " for the upset") : " for the pick"} × 2 = <b>${g.pts} points</b>.</span>`
+      : ` You got <b>${g.pts} points</b>.`;
+    const upset = o?.upset && done ? `<div class="pick-friends"><span class="upset">⚡ Upset!</span>${how}</div>`
+      : how ? `<div class="pick-friends">${how}</div>` : "";
     return `<div class="pick-row">
       <div class="pick-line">${side(g.away)}<div class="pick-mid">${mid}</div>${side(g.home)}
-        <button class="lockbtn${g.lock ? " on" : ""}" data-lockk="${esc(k)}" data-pool="${poolOf(g.league)}" ${started ? "disabled" : ""} aria-pressed="${g.lock}" title="Lock of the night">★</button></div>
+        <button class="lockbtn${g.lock ? " on" : ""}" data-lockk="${esc(k)}" data-pool="${poolOf(g.league)}" ${started ? "disabled" : ""} aria-pressed="${g.lock}" title="Lock of the night" aria-label="Lock of the night">${LOCK_ICON}</button></div>
       ${chances}
-      ${started && friends.length ? `<div class="pick-friends">${friends.map(p => `${esc(p.name)} ${esc(code(p.team))}${p.lock ? " ★" : ""}`).join(" · ")}</div>`
+      ${started && friends.length ? `<div class="pick-friends">${friends.map(p => `${esc(p.name)} ${esc(code(p.team))}${p.lock ? ` ${LOCK_ICON}` : ""}`).join(" · ")}</div>`
         : !started && g.count > (g.mine ? 1 : 0) ? `<div class="pick-friends">${g.count - (g.mine ? 1 : 0)} friend${g.count - (g.mine ? 1 : 0) > 1 ? "s have" : " has"} picked</div>` : ""}
       ${upset}
     </div>`;
@@ -1494,9 +1503,19 @@ async function pickemView(date, quiet = false) {
   }
   // One table per pool (the pros, college): they score differently, so they never mix. Both showing = a switch.
   const POOL_NAME = { pro: proName || "NHL & PWHL", college: "College", wjc: "World Juniors" };
-  const table = (list, upsets) => list.length ? `<div class="card"><table class="board"><tr><th></th><th>Name</th><th>Pts</th><th>Right–<wbr>wrong</th>${upsets ? `<th title="Right picks on an underdog that won">Upsets</th>` : ""}</tr>
-    ${list.map((r, i) => `<tr class="${r.me ? "me" : ""}"><td class="muted">${i + 1}</td><td>${esc(r.name)}${r.me ? " (you)" : ""}${r.streak >= 3 ? ` <span class="streak" title="${r.streak} right in a row">🔥${r.streak}</span>` : ""}</td><td><b>${r.pts}</b></td><td>${r.w}–${r.l}</td>${upsets ? `<td class="upsets">${r.upsets ? `<span aria-hidden="true">⚡</span> ${r.upsets}` : `<span class="muted">–</span>`}</td>` : ""}</tr>`).join("")}</table></div>`
-    : `<div class="card"><div class="empty">No results yet. Make some picks!</div></div>`;
+  // Pts = right picks + ⚡ upsets (1 more each) + what locks added, so the columns add up to the total.
+  // The lock column shows once anyone in the table has played a lock: "+26" with the lock record under it ("20/37" right).
+  const table = (list, upsets, pool) => {
+    if (!list.length) return `<div class="card"><div class="empty">No results yet. Make some picks!</div></div>`;
+    const locks = list.some(r => r.lock_w + r.lock_l);
+    const lockCell = r => r.lock_w + r.lock_l
+      ? `<td class="upsets lockcol">+${r.lock_pts}<small title="Locks right">${r.lock_w}/${r.lock_w + r.lock_l}</small></td>`
+      : `<td class="upsets lockcol"><span class="muted">–</span></td>`;
+    const sum = ["1 per right pick", upsets ? "⚡ 1 more per upset" : "", pool === "wjc" ? "double in a medal game" : "", locks ? `${LOCK_ICON} lock bonus (under it: locks right/played)` : ""].filter(Boolean);
+    return `<div class="card"><table class="board"><tr><th></th><th>Name</th><th>Pts</th><th>Right–<wbr>wrong</th>${upsets ? `<th class="ico" title="Upsets: right picks on an underdog that won" aria-label="Upsets">⚡</th>` : ""}${locks ? `<th class="ico lk" title="Lock bonus: extra points from the lock of the night" aria-label="Lock bonus">${LOCK_ICON}</th>` : ""}</tr>
+    ${list.map((r, i) => `<tr class="${r.me ? "me" : ""}"><td class="muted">${i + 1}</td><td>${esc(r.name)}${r.me ? " (you)" : ""}${r.streak >= 3 ? ` <span class="streak" title="${r.streak} right in a row">🔥${r.streak}</span>` : ""}</td><td><b>${r.pts}</b></td><td>${r.w}–${r.l}</td>${upsets ? `<td class="upsets">${r.upsets || `<span class="muted">–</span>`}</td>` : ""}${locks ? lockCell(r) : ""}</tr>`).join("")}</table>
+    ${sum.length > 1 ? `<p class="board-sum">Pts = ${sum.join(" + ")}</p>` : ""}</div>`;
+  };
   // The World Juniors table shows once it has something: games that day or results (not a week before the opener).
   const pools = Object.keys(d.boards).filter(p => p !== "wjc" || wjcOn || d.boards.wjc.table.length);
   let boardPick = pools[0];
@@ -1509,13 +1528,13 @@ async function pickemView(date, quiet = false) {
       run.best >= 3 ? `<span class="rec"><b>${run.best}</b> your best run</span>` : "",
       run.perfect ? `<span class="rec"><b>⭐ ${run.perfect}</b> perfect night${run.perfect > 1 ? "s" : ""}</span>` : ""].filter(Boolean).join("");
     return `${record ? `<div class="card pad recs">${record}</div>` : ""}${lastLine ? `<h2>Last results</h2>${lastLine}` : ""}
-      <h2>This week</h2>${table(b.week, p === "pro")}
-      <h2>Season ${esc(b.season)}${pools.length > 1 || leagues.length > 1 ? "" : ` · ${LEAGUE_NAME[leagues[0]]}`}</h2>${table(b.table, p === "pro")}`;
+      <h2>This week</h2>${table(b.week, p === "pro", p)}
+      <h2>Season ${esc(b.season)}${pools.length > 1 || leagues.length > 1 ? "" : ` · ${LEAGUE_NAME[leagues[0]]}`}</h2>${table(b.table, p === "pro", p)}`;
   };
   const hid = hidden.filter(g => g.state === "final" && leagues.includes(g.league || "nhl"));
   view.innerHTML = `
     ${dayHead(d, d.games, { base: "#/picks/", label: "Pick'em", line: pickLine(d.games) })}
-    <p class="help">Tap who wins: <b>1 point</b> for every one you get right${pro.some(g => g.bonus) ? `, or <b>2 points</b> if they win as the underdog (marked <b>2×</b>)` : ""}. Tap ★ on one game a night to make it your lock: it <b>doubles</b> that game's points (nothing if it's wrong). Picks lock at puck drop.${college.length ? ` College gets its own ★ and table; no underdog bonus there, and a tie counts as wrong.` : ""}${wjcOn ? ` World Juniors has its own ★ and table too, and a right pick in a medal game counts <b>double</b>.` : ""}</p>
+    <p class="help">Tap who wins: <b>1 point</b> for every one you get right${pro.some(g => g.bonus) ? `, or <b>2 points</b> if they win as the underdog (marked <b>2×</b>)` : ""}. <b>${LOCK_ICON} Lock of the night:</b> once a night, tap the padlock on the pick you're surest of. If it's right it counts <b>double</b> (2 points, or 4 on an upset); if it's wrong it's 0, same as any miss, so it never costs you anything. Picks close at puck drop.${college.length ? ` College gets its own lock and table; no underdog bonus there, and a tie counts as wrong.` : ""}${wjcOn ? ` World Juniors has its own lock and table too, and a right pick in a medal game counts <b>double</b>.` : ""}</p>
     <div class="pick-clock" id="pickclock"></div>
     <div class="pick-dice"><button class="btn small primary" id="flick" hidden>🏒 Flick your picks</button><button class="btn small" id="dice" hidden></button></div>
     ${rows || (d.break ? breakCard(d.break, "#/picks/") : `<div class="empty">No games this day.</div>`)}

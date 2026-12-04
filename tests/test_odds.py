@@ -72,6 +72,9 @@ def test_upset_bonus_doubles_and_stacks_with_the_lock(monkeypatch):
     picks.record_results([{**g(1, "BUF", "TOR", "final", 4, 2), "league": "nhl"}, {**g(2, "DET", "OTT", "final", 3, 1), "league": "nhl"}])
     table = picks.board("a@x", names, ["nhl"], "2026-10-20")["table"]
     assert [(r["name"], r["pts"], r["upsets"]) for r in table] == [("Al", 6, 2), ("Bo", 2, 1)]
+    # The table's columns add up: right picks + upsets + what the lock added (the underdog lock's 4 = 2 + 2 more).
+    assert [(r["w"], r["upsets"], r["lock_pts"], r["lock_w"]) for r in table] == [(2, 2, 2, 1), (1, 1, 0, 0)]
+    assert all(r["pts"] == r["w"] + r["upsets"] + r["lock_pts"] for r in table)
     mine = picks.for_games("a@x", [g(1, "BUF", "TOR", "final", 4, 2), g(2, "DET", "OTT", "final", 3, 1)], names, now=NOW)
     assert [m["pts"] for m in mine] == [2, 4] and all(m["bonus"] for m in mine)
 

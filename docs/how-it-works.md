@@ -99,10 +99,16 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   only. Hidden = no score on cards/hero, game page cover, Standings/team page covered when a hidden game is final, Wire items about it after puck drop
   blurred; alerts.py skips goal/final pushes (puck drop still sent).
 - Pick'em (#/picks, sog/picks.py, pick table): one pick per person per game before its start (server checks the
-  slate's state/start), one lock per date (2 pts if right, 0 if wrong). Results are filled from final games in the
+  slate's state/start), one lock per date (doubles that pick's points if right, 0 if wrong, like any miss). Results are filled from final games in the
   slates GET /api/pickem loads. Up to 10 older pending (league, date)s are caught up by _catch_up(): one background task per pair (Feed.refresh_later, key pickem:catchup:<lg>:<date>), all side by side; the page waits at most CATCHUP_WAIT (2 s) for them, so a slow league never holds it up (on 2026-11-04 one-after-another catch-ups took a load to 10 s) and what's not done shows on the next load; underdog bonus: see Odds. Friends' picks only after puck drop; names =
   settings.nickname or the email's local part (friend_names(); emails never sent). Season = Jul-Jun, week = Mon-Sun.
   The table is covered while a spoiler-free game is hidden.
+  The lock's symbol is a padlock (LOCK_ICON in web/app.js, LOCK in web/flick.js), and "lock" means only that: picks
+  *close* at puck drop. Table columns add up: Pts = right picks + ⚡ upsets (1 more each) + lock bonus (`lock_pts`, what
+  the lock added on top of the pick; `lock_w`/`lock_l` = locks right/wrong). The lock column only shows once someone in
+  that table has played a lock, and a line under each table spells out the sum (World Juniors: medal-game doubles
+  instead of upsets). A finished locked pick says what the lock did on its row ("2 for the upset × 2 = 4 points", or
+  "missed: 0 points").
   Pools (picks.POOLS): the pros (NHL + PWHL) and college (ncaam + ncaaw) each have their own lock per date and their
   own table (/api/pickem returns `boards` {pro, college} for the pools shown; with both, a NHL & PWHL | College switch
   swaps the tables in place). Pick'em follows the league pill like Tonight: college games fold under their league
