@@ -54,9 +54,21 @@ def parse_iso(s: str) -> datetime:
 
 
 class Store:
+    """One SQLite file shared by request threads and the poller (WAL).
+
+    Writes: `with store.tx() as conn:` on the one write connection, one at a time (an RLock; a tx() inside another joins
+    it, and the outermost commits or rolls back the lot). Reads: store.read(), this thread's own read-only connection,
+    which sees every committed write. Before 2026-12, everything shared one connection with a lock per module and
+    unlocked reads: a read overlapping a write could get an error or a half-read row, and one module's rollback could
+    undo another's pending saves. bugs, picks, odds and social take the Store in init() and do the same."""
+
     def __init__(self, path: Path):
         self.on_run = None   # (source, ok, error) -> None: sog/health.py hears every fetch
         path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        self.lock = threading.RLock()
+        self._depth = 0  # tx() nesting; only touched while holding the lock
+        self._local = threading.local()
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
@@ -74,14 +86,40 @@ class Store:
                 self.conn.execute("ALTER TABLE invite ADD COLUMN max_uses INTEGER NOT NULL DEFAULT 1")
                 self.conn.execute("INSERT OR IGNORE INTO invite_use (code, email, used_at) "
                                   "SELECT code, used_by, used_at FROM invite WHERE used_by IS NOT NULL")
-        self.lock = threading.Lock()
-        self._held = 0  # open batch() blocks: saves wait for one commit at the end
-        self.path = path
         self._ckpt: sqlite3.Connection | None = None
+
+    # ---- connections -----------------------------------------------------------
+    @contextmanager
+    def tx(self):
+        """The one way to write: holds the write lock and commits at the end (rolls back if the block raises)."""
+        with self.lock:
+            if self._depth:
+                self._depth += 1
+                try:
+                    yield self.conn
+                finally:
+                    self._depth -= 1
+                return
+            self._depth = 1
+            try:
+                with self.conn:
+                    yield self.conn
+            finally:
+                self._depth = 0
+
+    def read(self) -> sqlite3.Connection:
+        """This thread's read connection (query_only, so a write can't slip onto it), opened on first use."""
+        conn = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = sqlite3.connect(self.path, timeout=10)
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA query_only=1")
+            self._local.conn = conn
+        return conn
 
     # ---- saved copy ---------------------------------------------------------
     def get(self, key: str) -> dict | None:
-        row = self.conn.execute("SELECT data, fetched, expires FROM cache WHERE key=?", (key,)).fetchone()
+        row = self.read().execute("SELECT data, fetched, expires FROM cache WHERE key=?", (key,)).fetchone()
         if not row:
             return None
         fresh = row["expires"] is None or parse_iso(row["expires"]) > datetime.now(timezone.utc)
@@ -89,7 +127,7 @@ class Store:
 
     def meta(self, key: str) -> tuple[str, str | None, bool] | None:
         """(fetched, expires, fresh) for a saved copy, without reading or parsing the data itself."""
-        row = self.conn.execute("SELECT fetched, expires FROM cache WHERE key=?", (key,)).fetchone()
+        row = self.read().execute("SELECT fetched, expires FROM cache WHERE key=?", (key,)).fetchone()
         if not row:
             return None
         return row["fetched"], row["expires"], row["expires"] is None or parse_iso(row["expires"]) > datetime.now(timezone.utc)
@@ -97,7 +135,8 @@ class Store:
     def put(self, key: str, data, ttl: timedelta | None) -> None:
         expires = (datetime.now(timezone.utc) + ttl).strftime("%Y-%m-%dT%H:%M:%SZ") if ttl else None
         text = json.dumps(data, separators=(",", ":"))
-        self._write(lambda: self.conn.execute("INSERT OR REPLACE INTO cache VALUES (?,?,?,?)", (key, text, now_iso(), expires)))
+        with self.tx() as conn:
+            conn.execute("INSERT OR REPLACE INTO cache VALUES (?,?,?,?)", (key, text, now_iso(), expires))
 
     # ---- checkpoints off the request path ------------------------------------------------------
     def manual_checkpoints(self) -> None:
@@ -111,59 +150,35 @@ class Store:
             self._ckpt = sqlite3.connect(self.path, check_same_thread=False)
         return tuple(self._ckpt.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchone())
 
-    # ---- group commit ------------------------------------------------------------------------
-    @contextmanager
-    def batch(self):
-        """Hold the commits of a burst of background saves and make them one (a single disk sync for the lot).
-        Anyone else's commit in the meantime simply takes the held saves with it."""
-        self._held += 1
-        try:
-            yield
-        finally:
-            self._held -= 1
-            if not self._held:
-                with self.lock:
-                    self.conn.commit()
-
-    def _write(self, do) -> None:
-        with self.lock:
-            if self._held:
-                do()
-            else:
-                with self.conn:
-                    do()
-
     def record_run(self, source: str, ok: bool, error: str | None = None) -> None:
         if self.on_run:
             self.on_run(source, ok, error)
         now = now_iso()
 
-        def do():
-            self.conn.execute("INSERT OR IGNORE INTO source_run (source) VALUES (?)", (source,))
+        with self.tx() as conn:
+            conn.execute("INSERT OR IGNORE INTO source_run (source) VALUES (?)", (source,))
             if ok:
-                self.conn.execute("UPDATE source_run SET last_try=?, last_ok=?, error=NULL WHERE source=?",
-                                  (now, now, source))
+                conn.execute("UPDATE source_run SET last_try=?, last_ok=?, error=NULL WHERE source=?", (now, now, source))
             else:
-                self.conn.execute("UPDATE source_run SET last_try=?, error=? WHERE source=?", (now, error, source))
-        self._write(do)
+                conn.execute("UPDATE source_run SET last_try=?, error=? WHERE source=?", (now, error, source))
 
     def runs(self) -> dict[str, dict]:
-        return {r["source"]: dict(r) for r in self.conn.execute("SELECT * FROM source_run ORDER BY source")}
+        return {r["source"]: dict(r) for r in self.read().execute("SELECT * FROM source_run ORDER BY source")}
 
     # ---- people ---------------------------------------------------------------
     def user(self, email: str) -> dict | None:
-        row = self.conn.execute("SELECT * FROM user WHERE email=?", (email,)).fetchone()
+        row = self.read().execute("SELECT * FROM user WHERE email=?", (email,)).fetchone()
         if not row:
             return None
         return {**dict(row), "settings": json.loads(row["settings"])}
 
     def users(self) -> list[dict]:
         return [{**dict(r), "settings": json.loads(r["settings"])}
-                for r in self.conn.execute("SELECT * FROM user ORDER BY status, requested DESC")]
+                for r in self.read().execute("SELECT * FROM user ORDER BY status, requested DESC")]
 
     def set_status(self, email: str, status: str, nonce: str | None = None) -> None:
         now = now_iso()
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("INSERT OR IGNORE INTO user (email, status) VALUES (?, ?)", (email, status))
             if status == "pending":
                 self.conn.execute("UPDATE user SET status=?, requested=?, decided=NULL, nonce=? WHERE email=?",
@@ -173,49 +188,49 @@ class Store:
                                   (status, now, email))
 
     def save_settings(self, email: str, settings: dict) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("UPDATE user SET settings=? WHERE email=?", (json.dumps(settings), email))
 
     def cal_token(self, email: str, make) -> str:
-        row = self.conn.execute("SELECT cal_token FROM user WHERE email=?", (email,)).fetchone()
-        if row and row["cal_token"]:
-            return row["cal_token"]
-        token = make()
-        with self.lock, self.conn:
-            self.conn.execute("UPDATE user SET cal_token=? WHERE email=?", (token, email))
+        with self.tx() as conn:  # read and write together, so two first visits can't make two tokens
+            row = conn.execute("SELECT cal_token FROM user WHERE email=?", (email,)).fetchone()
+            if row and row["cal_token"]:
+                return row["cal_token"]
+            token = make()
+            conn.execute("UPDATE user SET cal_token=? WHERE email=?", (token, email))
         return token
 
     def user_by_cal_token(self, token: str) -> dict | None:
-        row = self.conn.execute("SELECT email FROM user WHERE cal_token=?", (token,)).fetchone()
+        row = self.read().execute("SELECT email FROM user WHERE cal_token=?", (token,)).fetchone()
         return self.user(row["email"]) if row else None
 
     # ---- insiders (the Bluesky list) ---------------------------------------------------
     def insiders(self, defaults: dict[str, list[tuple[str, str]]] | None = None) -> list[dict]:
         """The Bluesky list. Each league's starter list is added the first time that league has no accounts."""
         for league, rows in (defaults or {}).items():
-            if not self.conn.execute("SELECT 1 FROM insider WHERE league=? LIMIT 1", (league,)).fetchone():
-                with self.lock, self.conn:
+            if not self.read().execute("SELECT 1 FROM insider WHERE league=? LIMIT 1", (league,)).fetchone():
+                with self.tx():
                     self.conn.executemany("INSERT OR IGNORE INTO insider (handle, label, added, league) VALUES (?,?,?,?)",
                                           [(h, label, now_iso(), league) for h, label in rows])
-        return [dict(r) for r in self.conn.execute("SELECT * FROM insider ORDER BY league, label COLLATE NOCASE")]
+        return [dict(r) for r in self.read().execute("SELECT * FROM insider ORDER BY league, label COLLATE NOCASE")]
 
     def add_insider(self, handle: str, label: str, league: str = "nhl") -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("INSERT OR REPLACE INTO insider (handle, label, added, league) VALUES (?,?,?,?)",
                               (handle, label, now_iso(), league))
 
     def remove_insider(self, handle: str) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("DELETE FROM insider WHERE handle=?", (handle,))
 
     # ---- push subscriptions and sent alerts -----------------------------------------------
     def add_push(self, email: str, sub: dict, agent: str | None) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("INSERT OR REPLACE INTO push_sub VALUES (?,?,?,?,?)",
                               (sub["endpoint"], email, json.dumps(sub), now_iso(), (agent or "")[:200]))
 
     def remove_push(self, endpoint: str, email: str | None = None) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             if email:
                 self.conn.execute("DELETE FROM push_sub WHERE endpoint=? AND email=?", (endpoint, email))
             else:
@@ -224,15 +239,15 @@ class Store:
     def pushes(self, email: str | None = None) -> list[dict]:
         """Subscriptions of approved people (one person, or everyone)."""
         q = "SELECT p.* FROM push_sub p JOIN user u ON u.email=p.email WHERE u.status='approved'"
-        rows = self.conn.execute(q + (" AND p.email=?" if email else ""), (email,) if email else ())
+        rows = self.read().execute(q + (" AND p.email=?" if email else ""), (email,) if email else ())
         return [{**dict(r), "sub": json.loads(r["sub"])} for r in rows]
 
     def was_sent(self, key: str) -> bool:
-        return self.conn.execute("SELECT 1 FROM sent WHERE key=?", (key,)).fetchone() is not None
+        return self.read().execute("SELECT 1 FROM sent WHERE key=?", (key,)).fetchone() is not None
 
     def mark_sent(self, keys: list[str]) -> None:
         now = now_iso()
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.executemany("INSERT OR IGNORE INTO sent VALUES (?,?)", [(k, now) for k in keys])
             # Keep the table small: nothing older than two weeks can come round again.
             self.conn.execute("DELETE FROM sent WHERE at < ?",
@@ -240,33 +255,33 @@ class Store:
 
     # ---- channel reports --------------------------------------------------------------------
     def add_report(self, email: str, game_id: int, game: str, shown: str, note: str) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("INSERT INTO report (email, game_id, game, shown, note, created) VALUES (?,?,?,?,?,?)",
                               (email, game_id, game, shown, note, now_iso()))
 
     def reports(self) -> list[dict]:
-        return [dict(r) for r in self.conn.execute("SELECT * FROM report ORDER BY resolved IS NOT NULL, created DESC LIMIT 50")]
+        return [dict(r) for r in self.read().execute("SELECT * FROM report ORDER BY resolved IS NOT NULL, created DESC LIMIT 50")]
 
     def resolve_report(self, rid: int) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("UPDATE report SET resolved=? WHERE id=?", (now_iso(), rid))
 
     def add_invite(self, code: str, note: str | None, max_uses: int = 1) -> None:
-        with self.lock, self.conn:
+        with self.tx():
             self.conn.execute("INSERT INTO invite (code, created, note, max_uses) VALUES (?,?,?,?)",
                               (code, now_iso(), note, max_uses))
 
     def invite(self, code: str) -> dict | None:
-        row = self.conn.execute("SELECT * FROM invite WHERE code=?", (code,)).fetchone()
+        row = self.read().execute("SELECT * FROM invite WHERE code=?", (code,)).fetchone()
         if not row:
             return None
-        uses = [dict(r) for r in self.conn.execute(
+        uses = [dict(r) for r in self.read().execute(
             "SELECT email, used_at FROM invite_use WHERE code=? ORDER BY used_at", (code,))]
         return {k: row[k] for k in ("code", "created", "note", "max_uses")} | {"uses": uses}
 
     def use_invite(self, code: str, email: str) -> bool:
         """Records this email on an invite with room left. False if it doesn't exist, is full, or they already used it."""
-        with self.lock, self.conn:
+        with self.tx():
             row = self.conn.execute("SELECT max_uses FROM invite WHERE code=?", (code,)).fetchone()
             if not row:
                 return False
@@ -278,12 +293,12 @@ class Store:
             return cur.rowcount == 1
 
     def invites(self) -> list[dict]:
-        codes = [r[0] for r in self.conn.execute("SELECT code FROM invite ORDER BY created DESC")]
+        codes = [r[0] for r in self.read().execute("SELECT code FROM invite ORDER BY created DESC")]
         return [self.invite(c) for c in codes]
 
     def delete_invite(self, code: str) -> None:
         """Deletes an unused invite; one somebody joined with is closed instead, so it still shows who used it."""
-        with self.lock, self.conn:
+        with self.tx():
             used = self.conn.execute("SELECT COUNT(*) FROM invite_use WHERE code=?", (code,)).fetchone()[0]
             if used:
                 self.conn.execute("UPDATE invite SET max_uses=? WHERE code=?", (used, code))

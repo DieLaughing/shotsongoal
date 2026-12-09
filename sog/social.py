@@ -5,10 +5,9 @@ Kept small on purpose: "watching" rows go a day after the game, reactions at the
 from __future__ import annotations
 
 import re
-import sqlite3
-import threading
 
 from . import teams
+from .db import Store
 from datetime import date as Date, datetime, timedelta, timezone
 
 SCHEMA = """
@@ -27,21 +26,18 @@ CREATE INDEX IF NOT EXISTS reaction_game ON reaction (league, game_id);
 EMOJI = ("🔥", "😭", "🤬", "🍺", "🥅")
 EVENT = re.compile(r"^[gp]:[\w .'’\-:]{1,80}$")   # g:<period>-<time>-<scorer> / p:<period>-<time>-<player>
 
-_conn: sqlite3.Connection | None = None
-_lock = threading.Lock()
+_db: Store | None = None  # writes in _db.tx(), reads on _db.read(): see Store
 
 
-def init(conn: sqlite3.Connection) -> None:
-    global _conn
-    _conn = conn
-    with _lock, conn:
+def init(db: Store) -> None:
+    global _db
+    _db = db
+    with db.tx() as conn:
         conn.executescript(SCHEMA)
 
 
 def _rows(sql: str, args: tuple = ()) -> list[dict]:
-    cur = _conn.cursor()
-    cur.row_factory = sqlite3.Row
-    return [dict(r) for r in cur.execute(sql, args)]
+    return [dict(r) for r in _db.read().execute(sql, args)]
 
 
 def _now() -> str:
@@ -83,12 +79,12 @@ def rivals(email: str, g: dict, people: dict[str, dict]) -> list[dict]:
 
 # ---- watching and reactions ----------------------------------------------------------------
 def set_watching(email: str, g: dict, on: bool) -> None:
-    with _lock, _conn:
+    with _db.tx() as conn:
         if on:
-            _conn.execute("INSERT OR IGNORE INTO watching (email, league, game_id, date, since) VALUES (?,?,?,?,?)",
-                          (email, league(g), g["id"], g.get("date") or "", _now()))
+            conn.execute("INSERT OR IGNORE INTO watching (email, league, game_id, date, since) VALUES (?,?,?,?,?)",
+                         (email, league(g), g["id"], g.get("date") or "", _now()))
         else:
-            _conn.execute("DELETE FROM watching WHERE email=? AND league=? AND game_id=?", (email, league(g), g["id"]))
+            conn.execute("DELETE FROM watching WHERE email=? AND league=? AND game_id=?", (email, league(g), g["id"]))
 
 
 def react(email: str, g: dict, event: str, emoji: str | None) -> None:
@@ -98,14 +94,14 @@ def react(email: str, g: dict, event: str, emoji: str | None) -> None:
         raise ValueError("Unknown reaction.")
     if g.get("state") not in ("live", "final"):
         raise ValueError("Nothing to react to yet.")
-    with _lock, _conn:
+    with _db.tx() as conn:
         if emoji is None:
-            _conn.execute("DELETE FROM reaction WHERE email=? AND league=? AND game_id=? AND event=?",
-                          (email, league(g), g["id"], event))
+            conn.execute("DELETE FROM reaction WHERE email=? AND league=? AND game_id=? AND event=?",
+                         (email, league(g), g["id"], event))
         else:
-            _conn.execute("""INSERT INTO reaction (email, league, game_id, date, event, emoji, at) VALUES (?,?,?,?,?,?,?)
-                             ON CONFLICT (email, league, game_id, event) DO UPDATE SET emoji=excluded.emoji, at=excluded.at""",
-                          (email, league(g), g["id"], g.get("date") or "", event, emoji, _now()))
+            conn.execute("""INSERT INTO reaction (email, league, game_id, date, event, emoji, at) VALUES (?,?,?,?,?,?,?)
+                            ON CONFLICT (email, league, game_id, event) DO UPDATE SET emoji=excluded.emoji, at=excluded.at""",
+                         (email, league(g), g["id"], g.get("date") or "", event, emoji, _now()))
 
 
 def watchers(games: list[dict], email: str, people: dict[str, dict]) -> dict[str, list[dict]]:
@@ -143,6 +139,6 @@ def cleanup(today: str) -> None:
     """Watching rows a day after the game; reactions once a new season starts (July 1)."""
     d = Date.fromisoformat(today)
     season_start = f"{d.year if d.month >= 7 else d.year - 1}-07-01"
-    with _lock, _conn:
-        _conn.execute("DELETE FROM watching WHERE date < ?", ((d - timedelta(days=1)).isoformat(),))
-        _conn.execute("DELETE FROM reaction WHERE date < ?", (season_start,))
+    with _db.tx() as conn:
+        conn.execute("DELETE FROM watching WHERE date < ?", ((d - timedelta(days=1)).isoformat(),))
+        conn.execute("DELETE FROM reaction WHERE date < ?", (season_start,))

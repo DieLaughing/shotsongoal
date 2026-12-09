@@ -662,20 +662,33 @@ def test_fight_alerts_are_opt_in_and_not_replayed(tmp_path):
     assert p["title"].startswith("Fight!") and p["body"] == "D · 1st 19:02"
 
 
-def test_batch_holds_commits_until_the_end(tmp_path):
+def test_tx_commits_once_and_a_failed_one_undoes_only_itself(tmp_path):
     import sqlite3
     from datetime import timedelta
     from sog.db import Store
     store = Store(tmp_path / "b.db")
     other = sqlite3.connect(tmp_path / "b.db")   # another reader sees only committed data
-    with store.batch():
-        store.put("a", {"n": 1}, timedelta(minutes=5))
+    with store.tx():
+        store.put("a", {"n": 1}, timedelta(minutes=5))   # a put inside a tx joins it
         store.put("b", {"n": 2}, timedelta(minutes=5))
-        store.record_run("test", True)
-        assert store.get("a")["data"] == {"n": 1}                                   # the app sees its own saves
         assert other.execute("SELECT COUNT(*) FROM cache").fetchone()[0] == 0        # not committed yet
     assert other.execute("SELECT COUNT(*) FROM cache").fetchone()[0] == 2            # one commit for the lot
+    try:
+        with store.tx() as conn:
+            conn.execute("DELETE FROM cache")
+            raise ValueError("refused")
+    except ValueError:
+        pass
+    assert store.get("a")["data"] == {"n": 1} and store.get("b")["data"] == {"n": 2}   # only the failed tx undone
     assert store.meta("a")[2] is True and store.meta("missing") is None
+
+
+def test_read_connections_cannot_write(tmp_path):
+    import sqlite3
+    import pytest
+    from sog.db import Store
+    with pytest.raises(sqlite3.OperationalError):
+        Store(tmp_path / "r.db").read().execute("DELETE FROM cache")
 
 
 def test_finished_responses_are_gzipped_once(client, monkeypatch):

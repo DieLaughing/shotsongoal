@@ -10,11 +10,10 @@ from __future__ import annotations
 
 import os
 import random
-import sqlite3
-import threading
 from datetime import date as Date, datetime, timedelta, timezone
 
 from . import odds
+from .db import Store
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS pick (
@@ -30,23 +29,20 @@ CREATE INDEX IF NOT EXISTS pick_date ON pick (date);
 # The upset bonus counts for games on or after this date, so picks made under the old rules keep their points.
 UPSET_FROM = os.environ.get("SOG_UPSET_FROM", "2026-10-15")
 
-_conn: sqlite3.Connection | None = None
-_lock = threading.Lock()
+_db: Store | None = None  # writes in _db.tx(), reads on _db.read(): see Store
 
 
-def init(conn: sqlite3.Connection) -> None:
-    global _conn
-    _conn = conn
-    with _lock, conn:
+def init(db: Store) -> None:
+    global _db
+    _db = db
+    with db.tx() as conn:
         conn.executescript(SCHEMA)
         if "dog" not in {r[1] for r in conn.execute("PRAGMA table_info(pick)")}:
             conn.execute("ALTER TABLE pick ADD COLUMN dog INTEGER NOT NULL DEFAULT 0")
 
 
 def _rows(sql: str, args: tuple = ()) -> list[dict]:
-    cur = _conn.cursor()
-    cur.row_factory = sqlite3.Row
-    return [dict(r) for r in cur.execute(sql, args)]
+    return [dict(r) for r in _db.read().execute(sql, args)]
 
 
 def _now() -> datetime:
@@ -98,24 +94,24 @@ def set_pick(email: str, g: dict, team: str | None, lock: bool = False, now: dat
     if started(g, now):
         raise ValueError("Picks close at puck drop. This one has started.")
     lg, gid = league(g), g["id"]
-    with _lock, _conn:
+    with _db.tx() as conn:
         if team is None:
-            _conn.execute("DELETE FROM pick WHERE email=? AND league=? AND game_id=?", (email, lg, gid))
+            conn.execute("DELETE FROM pick WHERE email=? AND league=? AND game_id=?", (email, lg, gid))
             return
         if team not in (g["away"]["abbr"], g["home"]["abbr"]):
             raise ValueError("Pick one of the two teams.")
         if lock:  # one lock per night in each pool: moving it only moves it within that pool
             same = POOLS[pool(lg)]
             marks = ",".join("?" * len(same))
-            other = _conn.execute("SELECT league, game_id, start FROM pick WHERE email=? AND date=? AND lock=1 "
-                                  f"AND league IN ({marks}) AND NOT (league=? AND game_id=?)", (email, g["date"], *same, lg, gid)).fetchone()
+            other = conn.execute("SELECT league, game_id, start FROM pick WHERE email=? AND date=? AND lock=1 "
+                                 f"AND league IN ({marks}) AND NOT (league=? AND game_id=?)", (email, g["date"], *same, lg, gid)).fetchone()
             if other and other[2] and other[2] <= _iso(now or _now()):
                 raise ValueError("Your lock of the night is already on a game that has started.")
-            _conn.execute(f"UPDATE pick SET lock=0 WHERE email=? AND date=? AND league IN ({marks})", (email, g["date"], *same))
-        _conn.execute("""INSERT INTO pick (email, league, game_id, date, start, team, lock, created) VALUES (?,?,?,?,?,?,?,?)
-                         ON CONFLICT (email, league, game_id) DO UPDATE SET team=excluded.team, lock=excluded.lock,
-                         start=excluded.start""",
-                      (email, lg, gid, g["date"], g.get("start"), team, int(bool(lock)), _iso(now or _now())))
+            conn.execute(f"UPDATE pick SET lock=0 WHERE email=? AND date=? AND league IN ({marks})", (email, g["date"], *same))
+        conn.execute("""INSERT INTO pick (email, league, game_id, date, start, team, lock, created) VALUES (?,?,?,?,?,?,?,?)
+                        ON CONFLICT (email, league, game_id) DO UPDATE SET team=excluded.team, lock=excluded.lock,
+                        start=excluded.start""",
+                     (email, lg, gid, g["date"], g.get("start"), team, int(bool(lock)), _iso(now or _now())))
 
 
 def fill_random(email: str, games: list[dict], now: datetime | None = None, rng: random.Random | None = None) -> int:
@@ -141,27 +137,27 @@ def fill_random(email: str, games: list[dict], now: datetime | None = None, rng:
 def record_results(games: list[dict]) -> int:
     """Marks picks right or wrong for every final game in the list. Returns how many picks changed."""
     n = 0
-    with _lock, _conn:
+    with _db.tx() as conn:
         for g in games:
             a, h = g["away"].get("score"), g["home"].get("score")
             if g.get("state") != "final" or a is None or h is None:
                 continue
             if a == h:  # only college games can end tied: nobody picked a winner
-                n += _conn.execute("UPDATE pick SET won = 0, dog = 0 WHERE league=? AND game_id=? AND won IS NULL",
-                                   (league(g), g["id"])).rowcount
+                n += conn.execute("UPDATE pick SET won = 0, dog = 0 WHERE league=? AND game_id=? AND won IS NULL",
+                                  (league(g), g["id"])).rowcount
                 continue
             winner = g["away"]["abbr"] if a > h else g["home"]["abbr"]
             dog = odds.underdog(league(g), g["id"]) if (g.get("date") or "") >= UPSET_FROM else None
             # `dog` doubles a right pick: the underdog that won, or (World Juniors) any right pick in a medal game.
             double = winner if g.get("medal") else g[dog]["abbr"] if dog else ""
-            n += _conn.execute("UPDATE pick SET won = (team = ?), dog = (team = ?) WHERE league=? AND game_id=? AND won IS NULL",
-                               (winner, double, league(g), g["id"])).rowcount
+            n += conn.execute("UPDATE pick SET won = (team = ?), dog = (team = ?) WHERE league=? AND game_id=? AND won IS NULL",
+                              (winner, double, league(g), g["id"])).rowcount
     return n
 
 
 def pending(before: str) -> list[tuple[str, str]]:
     """(league, date) pairs with picks still waiting for a result, up to and including `before`."""
-    return [tuple(r) for r in _conn.execute(
+    return [tuple(r) for r in _db.read().execute(
         "SELECT DISTINCT league, date FROM pick WHERE won IS NULL AND date <= ? ORDER BY date DESC LIMIT 10", (before,))]
 
 

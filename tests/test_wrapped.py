@@ -1,24 +1,25 @@
 """Pick'em Wrapped: the year's numbers per person, the Dec 24 unlock, spoiler-free, and the one "it's here" push."""
 import asyncio
-import sqlite3
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from sog import odds, picks, wrapped
+from sog.db import Store
 
 ET = ZoneInfo("America/New_York")
 
 
 def add(email, gid, day, team, won, lock=0, dog=0, league="nhl"):
-    picks._conn.execute("INSERT INTO pick (email, league, game_id, date, start, team, lock, created, won, dog) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                        (email, league, gid, day, f"{day}T23:00:00Z", team, lock, f"{day}T12:00:00Z", won, dog))
+    with picks._db.tx() as conn:
+        conn.execute("INSERT INTO pick (email, league, game_id, date, start, team, lock, created, won, dog) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                     (email, league, gid, day, f"{day}T23:00:00Z", team, lock, f"{day}T12:00:00Z", won, dog))
 
 
 @pytest.fixture(autouse=True)
-def db():
-    picks.init(sqlite3.connect(":memory:", check_same_thread=False))
+def db(tmp_path):
+    picks.init(Store(tmp_path / "t.db"))
     # Ann: 6 picks, a run of 4, one perfect night of 3, a right lock, an upset on the Blackhawks at +240.
     for gid, day, team, won in [(1, "2026-11-01", "BOS", 1), (2, "2026-11-01", "BOS", 1), (3, "2026-11-01", "TOR", 1),
                                 (4, "2026-11-02", "BOS", 1), (5, "2026-11-03", "LAK", 0), (6, "2026-11-04", "LAK", 0)]:
@@ -28,7 +29,6 @@ def db():
     add("bo@x", 1, "2026-11-01", "MTL", 0)
     add("bo@x", 2, "2026-11-01", "BOS", 1)
     add("ann@x", 99, "2025-12-01", "BOS", 1)          # last year: not in 2026's Wrapped
-    picks._conn.commit()
     odds._saved[("nhl", 7)] = {"away_ml": 240, "home_ml": -290}
     yield
     odds._saved.pop(("nhl", 7), None)

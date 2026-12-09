@@ -40,8 +40,14 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   makes a request wait on the leagues. API requests over 0.5 s are logged ("slow request").
 - SQLite: WAL + synchronous=NORMAL. While the poller runs, automatic checkpoints are off (manual_checkpoints) and
   each poll pass runs a PASSIVE checkpoint on its own connection in a thread (Store.checkpoint), so no request waits
-  on a checkpoint. Background saves in a pass share one commit (Store.batch). The Wire merge is kept until a source's
-  copy changes (Feed._wire_memo); /api/wire and /api/standings send finished gzipped bytes (_finished).
+  on a checkpoint. Connections (sog/db.py Store): every write goes through `store.tx()` on one write connection, one
+  at a time (RLock; a tx() inside another joins it); reads use `store.read()`, each thread's own query_only connection.
+  bugs, picks, odds and social take the Store in init() and do the same (usage and slow keep their own connection).
+  Until 2026-12 everything shared one connection with a lock per module and unlocked reads: a read overlapping a write
+  could fail or get a half-read row, and one module's rollback could undo another's pending saves (tests/test_db_threads.py
+  hammers it). Each save commits on its own: in WAL + NORMAL a commit doesn't sync the disk, so batching saved
+  nothing. The Wire merge is kept until a source's copy changes (Feed._wire_memo); /api/wire and /api/standings send
+  finished gzipped bytes (_finished).
 - Poller = two loops (Feed.loop): _scoreboard_loop (NHL score/now + yesterday/our day + PWHL, alerts; every LIVE_POLL
   while busy, nothing else in it; passes over SLOW_PASS logged) and _background_loop (fights, live game pages, Wire,
   warm-up, careers, standings, checkpoint). The NHL caches score/now ~19 s; live pages re-ask every LIVE_REFRESH (10 s).

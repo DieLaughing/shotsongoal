@@ -1,14 +1,14 @@
 """Friends on every game: watching, reactions, rivalries, clean-up."""
-import sqlite3
 
 import pytest
 
 from sog import alerts, social
+from sog.db import Store
 
 
 @pytest.fixture(autouse=True)
-def db():
-    social.init(sqlite3.connect(":memory:", check_same_thread=False))
+def db(tmp_path):
+    social.init(Store(tmp_path / "t.db"))
 
 
 PEOPLE = social.friends([

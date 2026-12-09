@@ -7,10 +7,9 @@ memory, so pages never query for odds.
 """
 from __future__ import annotations
 
-import sqlite3
-import threading
 from datetime import datetime, timezone
 
+from .db import Store
 from .wire import ESPN_ABBR, _get as get_url
 
 SCHEMA = """
@@ -25,20 +24,17 @@ CREATE TABLE IF NOT EXISTS game_odds (
 HIGH_TOTAL = 7.0   # most NHL lines are 6.5 now; 7+ means the books expect a high-scoring game
 LOW_TOTAL = 5.5    # ... and 5.5 or less a low-scoring one
 
-_conn: sqlite3.Connection | None = None
-_lock = threading.Lock()
+_db: Store | None = None  # writes in _db.tx(), reads on _db.read(): see Store
 _saved: dict[tuple[str, int], dict] = {}
 
 
-def init(conn: sqlite3.Connection) -> None:
-    global _conn
-    _conn = conn
-    with _lock, conn:
+def init(db: Store) -> None:
+    global _db
+    _db = db
+    with db.tx() as conn:
         conn.executescript(SCHEMA)
-    cur = conn.cursor()
-    cur.row_factory = sqlite3.Row
     _saved.clear()
-    for r in cur.execute("SELECT league, game_id, away_ml, home_ml, total FROM game_odds"):
+    for r in db.read().execute("SELECT league, game_id, away_ml, home_ml, total FROM game_odds"):
         _saved[(r["league"], r["game_id"])] = {"away_ml": r["away_ml"], "home_ml": r["home_ml"], "total": r["total"]}
 
 
@@ -81,12 +77,12 @@ def _save(league: str, game_id: int, date: str, **changes) -> None:
     if new == old and key in _saved:
         return
     _saved[key] = new
-    with _lock, _conn:
-        _conn.execute("""INSERT INTO game_odds (league, game_id, date, away_ml, home_ml, total, updated) VALUES (?,?,?,?,?,?,?)
-                         ON CONFLICT (league, game_id) DO UPDATE SET away_ml=excluded.away_ml, home_ml=excluded.home_ml,
-                         total=excluded.total, updated=excluded.updated""",
-                      (league, game_id, date, new["away_ml"], new["home_ml"], new["total"],
-                       datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    with _db.tx() as conn:
+        conn.execute("""INSERT INTO game_odds (league, game_id, date, away_ml, home_ml, total, updated) VALUES (?,?,?,?,?,?,?)
+                        ON CONFLICT (league, game_id) DO UPDATE SET away_ml=excluded.away_ml, home_ml=excluded.home_ml,
+                        total=excluded.total, updated=excluded.updated""",
+                     (league, game_id, date, new["away_ml"], new["home_ml"], new["total"],
+                      datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
 
 
 def note(games: list[dict]) -> None:

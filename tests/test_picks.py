@@ -1,17 +1,17 @@
 """Pick'em: picks lock at puck drop, one lock of the night, results from finals, the table."""
-import sqlite3
 from datetime import datetime, timezone
 
 import pytest
 
 from sog import picks
+from sog.db import Store
 
 NOW = datetime(2026, 10, 13, 20, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
-def db():
-    picks.init(sqlite3.connect(":memory:", check_same_thread=False))
+def db(tmp_path):
+    picks.init(Store(tmp_path / "t.db"))
 
 
 def g(gid, away, home, start="2026-10-13T23:00:00Z", state="pre", a=None, h=None, league="nhl", day="2026-10-13"):

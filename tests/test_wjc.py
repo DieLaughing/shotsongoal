@@ -1,11 +1,11 @@
 """World Juniors from Wikipedia: reading the game boxes, local times, two reads before a score counts, the pool."""
-import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
 
 from sog import picks, teams, wjc
+from sog.db import Store
 
 FIX = Path(__file__).parent / "fixtures"
 W26 = (FIX / "wjc_2026.wiki").read_text()
@@ -72,8 +72,8 @@ def test_window_and_year():
 
 
 @pytest.fixture
-def db():
-    picks.init(sqlite3.connect(":memory:", check_same_thread=False))
+def db(tmp_path):
+    picks.init(Store(tmp_path / "t.db"))
 
 
 def test_pool_lock_and_medal_games(db):

@@ -1,19 +1,19 @@
 """Odds: parsing the scoreboard's line, win chances, the saved pre-game line, upsets and the Pick'em bonus."""
-import sqlite3
 from datetime import datetime, timezone
 
 import pytest
 
 from sog import nhl, odds, picks
+from sog.db import Store
 
 NOW = datetime(2026, 10, 20, 20, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
-def db():
-    conn = sqlite3.connect(":memory:", check_same_thread=False)
-    odds.init(conn)
-    picks.init(conn)
+def db(tmp_path):
+    store = Store(tmp_path / "t.db")
+    odds.init(store)
+    picks.init(store)
 
 
 def g(gid, away, home, state="pre", a=None, h=None, line=None, day="2026-10-20"):
@@ -49,11 +49,11 @@ def test_saved_line_survives_puck_drop_and_marks_upsets():
     assert odds.underdog("nhl", 1) == "away"
 
 
-def test_lines_are_kept_in_memory_and_reloaded():
-    conn = sqlite3.connect(":memory:", check_same_thread=False)
-    odds.init(conn)
+def test_lines_are_kept_in_memory_and_reloaded(tmp_path):
+    store = Store(tmp_path / "t.db")
+    odds.init(store)
     odds.note([g(5, "BOS", "LAK", line={"away": +105, "home": -125})])
-    odds.init(conn)  # a restart
+    odds.init(store)  # a restart
     assert odds.underdog("nhl", 5) == "away"
 
 

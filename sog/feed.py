@@ -791,7 +791,7 @@ class Feed:
         if not games:
             log.warning("World Juniors %s: no games in the article; keeping the saved copy", year)
             return
-        with self.store.batch():
+        with self.store.tx():  # games and what was read: both saved or neither
             self.store.put(f"wjc:{year}", games, WJC_KEEP)
             self.store.put(f"wjc:seen:{year}", read, WJC_KEEP)
 
@@ -831,8 +831,7 @@ class Feed:
                     items = await self.wire()
                     if self.alerts:
                         await self.alerts.on_wire(items)
-                with self.store.batch():  # the warm-up's saves share one commit
-                    await self.warm(self.busy)
+                await self.warm(self.busy)
                 if now - last_career >= CAREER_POLL:
                     last_career = now
                     favs = {t for u in self.store.users() if u["status"] == "approved"

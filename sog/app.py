@@ -40,10 +40,10 @@ RENOTIFY_AFTER = timedelta(hours=12)   # pressing Request twice doesn't ping the
 log = logging.getLogger("sog.app")
 
 store = Store(DATA_DIR / "sog.db")
-bugs.init(store.conn)
-picks.init(store.conn)
-odds.init(store.conn)
-social.init(store.conn)
+bugs.init(store)
+picks.init(store)
+odds.init(store)
+social.init(store)
 usage.init(sqlite3.connect(store.path, check_same_thread=False, timeout=10))   # its own: see usage.init
 slow.init(sqlite3.connect(store.path, check_same_thread=False, timeout=10))
 feed = Feed(store)
