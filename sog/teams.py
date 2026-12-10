@@ -41,8 +41,8 @@ TEAMS = {
 }
 
 # PWHL teams, keyed "PW-<code>" because several codes also exist in the NHL. Colours come from each team's
-# logo (the league publishes no list); the Fleet uses the sea green from its own logo. Expansion teams show
-# as their city until nicknames are announced.
+# logo (the league publishes no list); the Fleet uses the sea green from its own logo. The Clutch's logo is
+# mostly black, so they get its red trim (black vanishes on the dark theme).
 PWHL = {
     "PW-BOS": ("Boston", "Fleet", "#163F36"),
     "PW-MIN": ("Minnesota", "Frost", "#6C4E9B"),
@@ -52,10 +52,10 @@ PWHL = {
     "PW-TOR": ("Toronto", "Sceptres", "#E8B70B"),
     "PW-SEA": ("Seattle", "Torrent", "#085058"),
     "PW-VAN": ("Vancouver", "Goldeneyes", "#104078"),
-    "PW-DET": ("Detroit", "Detroit", "#C85050"),
-    "PW-HAM": ("Hamilton", "Hamilton", "#580810"),
-    "PW-VGS": ("Las Vegas", "Las Vegas", "#707030"),
-    "PW-SJ": ("San Jose", "San Jose", "#F09040"),
+    "PW-DET": ("Detroit", "Clutch", "#C02828"),
+    "PW-HAM": ("Hamilton", "Havoc", "#601018"),
+    "PW-VGS": ("Vegas", "Vanguards", "#687030"),
+    "PW-SJ": ("San Jose", "Sea Lions", "#F08820"),
 }
 
 # NHL divisions (for grouping team pickers; standings carry the live ones). The PWHL has none.

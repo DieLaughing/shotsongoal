@@ -478,6 +478,11 @@ def test_pwhl_wire_tagging():
     from sog import wire
     assert wire.teams_in("Fleet sign a forward", "pwhl") == ["PW-BOS"]
     assert wire.teams_in("PWHL Detroit names its coach", "pwhl") == ["PW-DET"]
+    # "Clutch" and "Havoc" are ordinary words: only after the city or "the"
+    assert wire.teams_in("Clutch goal lifts Frost past Sirens", "pwhl") == ["PW-MIN", "PW-NY"]
+    assert wire.teams_in("The Clutch win in OT", "pwhl") == ["PW-DET"]
+    assert wire.teams_in("Hamilton Havoc sign a defender", "pwhl") == ["PW-HAM"]
+    assert sorted(wire.teams_in("Sea Lions beat the Vanguards", "pwhl")) == ["PW-SJ", "PW-VGS"]
     assert wire.teams_in("Boston Fleet", "nhl") == ["BOS"]  # NHL tagging is untouched
     assert not wire._PWHL_STORY.search("The New York Liberty season ended")
 
@@ -518,7 +523,7 @@ def test_pwhl_name_changes():
         {"code": "XYZ", "name": "PWHL Somewhere", "nickname": "PWHL"}]}}      # a team the app doesn't know
     changes = {c["code"]: c for c in pwhl.name_changes(feed, PWHL)}
     assert set(changes) == {"DET", "XYZ"}
-    assert changes["DET"]["feed"] == "Example" and changes["DET"]["ours"] == "Detroit"
+    assert changes["DET"]["feed"] == "Example" and changes["DET"]["ours"] == "Clutch"
     assert changes["XYZ"]["ours"] is None
 
 

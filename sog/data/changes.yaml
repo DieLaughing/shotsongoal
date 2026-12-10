@@ -9,6 +9,12 @@
   text: "Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too."
   link: "#/wrapped"
 
+- date: 2026-12-10
+  kind: improved
+  title: "The new PWHL teams go by their real names"
+  text: "The four expansion teams have nicknames now, so the app calls them the Detroit Clutch, Hamilton Havoc, San Jose Sea Lions and Vegas Vanguards everywhere: scores, standings, Pick'em and your team picker. Their colours match the new logos, and the Wire follows the Hamilton and Vegas accounts too."
+  link: "#/"
+
 - date: 2026-12-04
   kind: improved
   title: "Pick'em: the lock is a padlock now, and the table shows what it earned"

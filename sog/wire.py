@@ -31,8 +31,10 @@ PWHL_INSIDERS = [
     ("pwhlcharge.bsky.social", "Ottawa Charge"),
     ("pwhlsceptres.bsky.social", "Toronto Sceptres"),
     ("pwhlgoldeneyes.bsky.social", "Vancouver Goldeneyes"),
-    ("pwhl--detroit.bsky.social", "PWHL Detroit"),
-    ("pwhl-sanjose.bsky.social", "PWHL San Jose"),
+    ("pwhl--detroit.bsky.social", "Detroit Clutch"),
+    ("pwhl-hamilton.bsky.social", "Hamilton Havoc"),   # added 2026-12-10 with the expansion nicknames
+    ("pwhl-sanjose.bsky.social", "San Jose Sea Lions"),
+    ("pwhl-lasvegas.bsky.social", "Vegas Vanguards"),
     ("thehockeynewsw.bsky.social", "The Hockey News – Women's"),
     ("theicegarden.bsky.social", "The Ice Garden"),
     ("avapwhl.bsky.social", "365HockeyGirl"),
@@ -76,12 +78,18 @@ for abbr, extra in {"MTL": ["Habs"], "TOR": ["Leafs"], "CAR": ["Canes"], "COL": 
 _TEAM_RE = [(abbr, re.compile(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")\b|\(" + abbr + r"\)"))
             for abbr, words in NICKNAMES.items()]
 
-# PWHL names: nickname, city, and "PWHL <city>" for the expansion teams that don't have nicknames yet.
-PWHL_WORDS = {k: sorted({place, f"PWHL {place}"} | ({name} if name != place else set())) for k, (place, name, _) in PWHL.items()}
+# PWHL names: nickname, city, and "PWHL <city>" (what the expansion teams were called before their nicknames).
+# Some nicknames are ordinary words ("Clutch goal lifts Frost"): those only count after the city or "the".
+_PWHL_COMMON = {"Clutch", "Havoc"}
+PWHL_WORDS = {k: sorted({place, f"PWHL {place}"} | ({f"{place} {name}", f"the {name}", f"The {name}"} if name in _PWHL_COMMON
+                                                    else {name} if name != place else set()))
+              for k, (place, name, _) in PWHL.items()}
+PWHL_WORDS["PW-VGS"].append("Las Vegas")
 _PWHL_RE = [(k, re.compile(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")\b")) for k, words in PWHL_WORDS.items()]
 
 # A mixed women's-sports feed: a city alone ("New York Liberty") isn't a PWHL story; a nickname or the league is.
-_PWHL_STORY = re.compile(r"\b(?:PWHL|" + "|".join(re.escape(n) for _, (p, n, _c) in PWHL.items() if n != p) + r")\b")
+_PWHL_STORY = re.compile(r"\b(?:PWHL|" + "|".join(re.escape(f"{p} {n}" if n in _PWHL_COMMON else n)
+                                                     for _, (p, n, _c) in PWHL.items() if n != p) + r")\b")
 
 _session: AsyncSession | None = None
 

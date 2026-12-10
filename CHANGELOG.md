@@ -7,6 +7,10 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 - **New: Your 2026 Pick'em Wrapped.** Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too.
 
+## December 10, 2026
+
+- **Improved: The new PWHL teams go by their real names.** The four expansion teams have nicknames now, so the app calls them the Detroit Clutch, Hamilton Havoc, San Jose Sea Lions and Vegas Vanguards everywhere: scores, standings, Pick'em and your team picker. Their colours match the new logos, and the Wire follows the Hamilton and Vegas accounts too.
+
 ## December 4, 2026
 
 - **Improved: Pick'em: the lock is a padlock now, and the table shows what it earned.** The lock of the night used to be a star, which didn't match its name. It's a padlock now. Once a game is over, a locked pick says what the lock did, like "2 for the upset × 2 = 4 points", or that it missed for 0. The table has a new padlock column with the extra points each person's locks have earned and how many of their locks were right, and a line under it shows how it adds up: 1 point per right pick, 1 more per upset, plus the lock bonus. A wrong lock is 0, same as any wrong pick, so it never costs you anything. (Picks still close at puck drop.)
