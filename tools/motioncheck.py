@@ -293,8 +293,10 @@ PILLS = """([sel, on, pill]) => [...document.querySelectorAll(sel)].filter(sw =>
   return [[name, Math.max(Math.abs(a.left - b.left), Math.abs(a.width - b.width))]]; })"""
 # Taps the first card on screen and lists the view-transition animations that run in the next 1.2 s.
 MORPHS = """async tap => {
-  const a = [...document.querySelectorAll(tap)].find(a => { const r = a.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  const a = [...document.querySelectorAll(tap)].find(a => a.getClientRects().length);
   if (!a) return null;
+  a.scrollIntoView({block: "center", behavior: "instant"});
+  await new Promise(requestAnimationFrame);
   const seen = new Set(), t0 = performance.now();
   a.click();
   while (performance.now() - t0 < 1200) {
