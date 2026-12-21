@@ -762,3 +762,22 @@ def test_calendar_month_must_be_a_real_month(client, monkeypatch):
     assert client.get("/api/month?month=2026-00").status_code == 400
     r = client.get("/api/month?month=2026-12")
     assert r.status_code == 200 and len(r.json()["days"]) == 31
+
+
+def test_parallel_slates_share_day_and_isolate_provider_failure(client, monkeypatch):
+    from fastapi import HTTPException
+
+    as_user(monkeypatch, "owner@x.com")
+    monkeypatch.setattr(client.mod.feed, "opening_day", lambda: "2026-12-20")
+
+    async def read_game_day(request, date, league):
+        if league == "nhl":
+            raise HTTPException(424)
+        return {"date": date, "games": [], "league": league}
+
+    monkeypatch.setattr(client.mod, "games", read_game_day)
+    for query, expected in [("", "2026-12-20"), ("&date=2026-12-18", "2026-12-18")]:
+        response = client.get("/api/games/slates?leagues=nhl,pwhl" + query)
+        assert response.json() == [{"games": [], "date": expected, "unavailable": True},
+                                   {"games": [], "date": expected, "league": "pwhl"}]
+    assert client.get("/api/games/slates?leagues=nhl,nhl").status_code == 400

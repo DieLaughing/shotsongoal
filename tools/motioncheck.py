@@ -255,7 +255,28 @@ def dock_check(page) -> tuple[str, bool]:
     return f"{shown}, then the lamp, then hidden", shown.startswith("1") and gone and hidden
 
 
-PLAY = [("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check)]
+def heat_check(page) -> tuple[str, bool]:
+    day = page.evaluate('new Date().toLocaleDateString("en-CA")')
+    games = [dict(id=id_, league="nhl", date=day, state="live", period=period, clock="03:00",
+                  home={"abbr": home, "score": 2}, away={"abbr": "TBL", "score": 2})
+             for id_, home, period in [(11, "BOS", "OT"), (22, "TOR", "3rd")]]
+    page.route("**/api/games/slates?*", lambda r: r.fulfill(json=[{"date": day, "games": games}]))
+    page.reload()
+    page.wait_for_selector('.heat a[href="#/game/11"]')
+
+    def hide_boston(route):
+        response = route.fetch()
+        me = response.json()
+        me["settings"]["spoilers"] = {"teams": ["BOS"]}
+        route.fulfill(response=response, json=me)
+
+    page.route("**/api/me", hide_boston)
+    page.reload()
+    page.wait_for_selector('.heat a[href="#/game/22"]')
+    return "overtime leads, hidden game excluded", page.locator(".heat").count() == 1
+
+
+PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check)]
 
 # ---- the checks (the same in both apps) ---------------------------------------------------------------------------
 OPEN_MS, SETTLE_MS, STILL_MS, STILL_PX, PILL_PX = 8000, 3200, 800, 1, 2

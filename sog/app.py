@@ -214,6 +214,7 @@ async def me(request: Request):
             "college_logos": college_logos_url() if user and (_settings(request).get("marks") == "logos") else None,
             # World Juniors: the phone adds it to Tonight and Pick'em while it shows (wjc.SHOW_FROM..SHOW_UNTIL).
             "wjc": _wjc_info(),
+            "changeSummary": change_summary(_settings(request).get("seen_changes")) if user else None,
             "freeze": holiday.freeze(datetime.now(timezone.utc)),   # the Wire's banner while the roster freeze is on
             # Pick'em Wrapped (sog/wrapped.py): the open year, and whether Tonight shows its banner (Dec 24 - Jan 10).
             "wrapped": {"year": y, "banner": wrapped.banner()} if (y := wrapped.wrap_year()) else None}
@@ -540,6 +541,25 @@ async def games(request: Request, date: str | None = None, league: str = "nhl"):
     if not out["games"] and (note := _break_note(target)):
         out["break"] = note
     return out
+
+
+@app.get("/api/games/slates")
+async def game_slates(request: Request, leagues: str, date: str | None = None):
+    selected = leagues.split(",")
+    if (not selected or len(selected) != len(set(selected))
+            or set(selected) - set(LEAGUES) or (date and not DATE.fullmatch(date))):
+        raise HTTPException(400)
+    target = date or feed.opening_day()
+
+    async def slate(league):
+        try:
+            return await games(request, target, league)
+        except HTTPException as error:
+            if error.status_code != UPSTREAM_DOWN:
+                raise
+            return {"date": target, "games": [], "unavailable": True}
+
+    return await asyncio.gather(*(slate(league) for league in selected))
 
 
 _breaks: dict[str, tuple[float, dict | None]] = {}   # day -> (worked out at, note): reading 32 schedules is ~70 ms
@@ -1105,6 +1125,16 @@ def whats_new():
     # An entry dated ahead (Wrapped, written before it unlocks on Dec 24) stays hidden until its day.
     today = eastern_today()
     return [c for c in changes.load() if c["date"] <= today]
+
+
+def change_summary(seen):
+    entries = whats_new()
+    cutoff = (datetime.fromisoformat(eastern_today()) - timedelta(days=7)).date().isoformat()
+    index = next((i for i, c in enumerate(entries) if c["id"] == seen), None)
+    fresh = entries[:index] if index is not None else [c for c in entries if c["date"] >= cutoff]
+    lead = next((c for c in fresh if c["link"] != "#/new"), fresh[0] if fresh else None)
+    return {"count": len(fresh), "latest": entries[0]["id"] if entries else None,
+            "lead": {k: lead[k] for k in ("id", "title", "link")} if lead else None}
 
 
 @app.get("/api/wrapped")

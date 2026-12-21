@@ -216,7 +216,7 @@ async function fast(path, rerender, quiet = false) {
 // After the app opens: load the other tabs and your teams' pages in the background, a few at a time, so every
 // tab after the first opens from the phone's copy.
 async function prefetch() {
-  if (ME?.status !== "approved") return;
+  if (ME?.status !== "approved" || document.hidden || navigator.connection?.saveData || location.hash.includes("game/")) return;
   const leagues = proLeagues();
   let wire = { kind: "", mine: false };
   try { wire = { ...wire, ...JSON.parse(localStorage.getItem("wire") || "{}") }; } catch { /* defaults */ }
@@ -231,7 +231,7 @@ async function prefetch() {
   }
 }
 // While the app is open and visible, keep those copies under ~90 s old, so a tab rarely has to catch up after opening.
-setInterval(() => { if (!document.hidden) prefetch(); }, 90000);
+setInterval(() => { prefetch(); }, 90000);
 
 const favs = () => new Set(ME?.settings?.favorites || []);
 
@@ -857,23 +857,32 @@ function unseenChanges() {
 }
 
 async function markChangesSeen() {
-  if (!CHANGES.length || ME.settings?.seen_changes === CHANGES[0].id) return;
-  ME.settings = await api("/api/settings", { method: "PUT", body: JSON.stringify({ ...ME.settings, seen_changes: CHANGES[0].id }) }).catch(() => ME.settings);
+  const latest = CHANGES[0]?.id || ME.changeSummary?.latest;
+  if (!latest || ME.settings?.seen_changes === latest) return;
+  ME.settings = await api("/api/settings", { method: "PUT", body: JSON.stringify({ ...ME.settings, seen_changes: latest }) }).catch(() => ME.settings);
   updateNewDot();
 }
 
+function changeSummary() {
+  if (CHANGES.length) {
+    const fresh = unseenChanges();
+    return { count: fresh.length, lead: fresh.find(c => c.link !== "#/new") || fresh[0] };
+  }
+  const summary = ME.changeSummary;
+  return summary && summary.latest !== ME.settings?.seen_changes ? summary : { count: 0 };
+}
+
 function updateNewDot() {
-  const fresh = unseenChanges(), info = document.getElementById("info-settings");
-  menuBtn.classList.toggle("has-new", fresh.length > 0);
-  info.textContent = fresh.length ? `New: ${(fresh.find(c => c.link !== "#/new") || fresh[0]).title}` : "Your teams, alerts, display";
-  info.classList.toggle("new", fresh.length > 0);
+  const { count, lead } = changeSummary(), info = document.getElementById("info-settings");
+  menuBtn.classList.toggle("has-new", count > 0);
+  info.textContent = count ? `New: ${lead.title}` : "Your teams, alerts, display";
+  info.classList.toggle("new", count > 0);
 }
 
 function newBanner() {
-  const fresh = unseenChanges();
-  if (!fresh.length) return "";
-  const lead = fresh.find(c => c.link !== "#/new") || fresh[0];  // headline a feature, not this page itself
-  const more = fresh.length > 1 ? ` and ${fresh.length - 1} more` : "";
+  const { count, lead } = changeSummary();
+  if (!count) return "";
+  const more = count > 1 ? ` and ${count - 1} more` : "";
   return `<div class="newbar"><span class="pill info">New</span><span><b>${esc(lead.title)}</b>${more}</span>
     <a class="btn small" href="#/new">See what's new</a><button class="x" id="newbar-x" aria-label="Dismiss">×</button></div>`;
 }
@@ -881,7 +890,11 @@ function newBanner() {
 
 const KIND_NAME = { new: "New", improved: "Improved", fixed: "Fixed" };
 
-function whatsNewView() {
+async function whatsNewView() {
+  const route = location.hash;
+  showLoading("Loading updates…");
+  try { CHANGES = await fast("/api/changes", whatsNewView); } catch (e) { if (route === location.hash) view.innerHTML = failed(e); return; }
+  if (route !== location.hash) return;
   setNav("settings");
   const fresh = new Set(unseenChanges().map(c => c.id));
   const days = CHANGES.reduce((m, c) => ((m[c.date] ||= []).push(c), m), {});
@@ -1253,20 +1266,51 @@ async function calendarView(month, mode, quiet = false) {
   }, listen());
 }
 
+function heatCheck(games, fav) {
+  let best = null;
+  for (const g of games) {
+    if (g.state !== "live" || g.intermission || spoilerHidden(g) || g.away.score == null || g.home.score == null) continue;
+    const margin = Math.abs(g.away.score - g.home.score);
+    if (margin > 1) continue;
+    const overtime = /OT$|^SO$/.test(g.period || "");
+    const late = g.period === "3rd";
+    const reasons = [overtime ? (g.period === "SO" ? "Shootout" : "Overtime") : margin ? "One-goal game" : "Tied game"];
+    let score = (overtime ? 12 : late ? 7 : 0) + (margin === 0 ? 3 : 0);
+    if (late && /^0?[0-4]:/.test(g.clock || "")) { score += 4; reasons.push("under five minutes left"); }
+    if (g.situation?.away_pulled || g.situation?.home_pulled) { score += 4; reasons.push("empty net"); }
+    else if (g.situation?.power_play) { score += 2; reasons.push(g.situation.power_play + " power play"); }
+    const goals = g.goals || [], last = goals.at(-1);
+    if (last?.team && last.period === g.period && goals.at(-2)?.team === last.team) {
+      score += 2;
+      reasons.push(last.team + " scored the last two");
+      const away = last.team === g.away.abbr;
+      if (goals.some(x => x.home != null && x.away != null && (away ? x.home - x.away : x.away - x.home) >= 2)
+          && (away ? g.away.score >= g.home.score : g.home.score >= g.away.score)) {
+        score += 3; reasons.push("back from two down");
+      }
+    }
+    if (fav.has(g.away.abbr) || fav.has(g.home.abbr)) score += 2;
+    score += Math.min(3, (g.watching || []).filter(w => !w.me).length);
+    if (g.watch?.have === true) score += 3;
+    if (!best || score > best.score) best = { g, score, reasons };
+  }
+  if (!best) return "";
+  return `<section class="heat"><h2>Heat Check</h2><p>${esc(best.reasons.join(" · "))}</p><div class="card slate">${gameCard(best.g, fav)}</div></section>`;
+}
+
 async function tonightView(date, quiet = false) {
   setNav("tonight");
   if (!quiet) { showLoading(`Loading games…`); heroAt = 0; }
   const leagues = withWjc(shownLeagues());
   let days, mineData = null, tiles = [];
   try {
-    // Several leagues: the first one's date leads, so the others' slates are for the same day.
     const mine = date ? null : loadMyTeams();
     const again = () => tonightView(date, true);
     const lately = date ? null : fast(`/api/happened?leagues=${shownLeagues().join(",")}`, again, quiet).catch(() => null);
-    const first = await fast(`/api/games?league=${leagues[0]}${date ? `&date=${encodeURIComponent(date)}` : ""}`, again, quiet);
-    // One league's source down (ESPN for college, say) leaves a note in its place, not a failed page.
-    days = [first, ...await Promise.all(leagues.slice(1).map(l => fast(`/api/games?league=${l}&date=${encodeURIComponent(date || first.date)}`, again, quiet)
-      .catch(() => ({ games: [], unavailable: true }))))];
+    // The server resolves one hockey day for every league, including late games.
+    const query = new URLSearchParams({ leagues: leagues.join(",") });
+    if (date) query.set("date", date);
+    days = await fast("/api/games/slates?" + query, again, quiet);
     mineData = await mine;
     tiles = (await lately)?.tiles?.filter(t => !spoilerHidden(t.game)) || [];
   } catch (e) {
@@ -1304,6 +1348,7 @@ async function tonightView(date, quiet = false) {
     ${dayHead(day, days.flatMap(d => d.games || []))}
     ${heroes(mineData, leagues, days.flatMap(d => d.games || []))}
     ${(n => n ? `<div class="spoil-note">🙈 Spoiler-free: ${n} game${n > 1 ? "s" : ""} hidden. Open one to reveal it when you've watched.</div>` : "")(days.flatMap(d => d.games || []).filter(spoilerHidden).length)}
+    ${date ? "" : heatCheck(days.flatMap(d => d.games || []), fav)}
     ${happenedRow(tiles)}
     ${days.map((d, i) => [d, leagues[i]]).sort(([, a], [, b]) => (b === WJC) - (a === WJC)).map(([d, lg]) => slate(d, lg)).join("")}`, quiet);
   const on = listen();
@@ -2942,7 +2987,7 @@ function settingsView() {
   view.innerHTML = `
     <h1>Settings</h1>
     ${ME?.wrapped ? `<a class="card pad whatsnew-link" href="#/wrapped"><b>Your ${ME.wrapped.year} Wrapped</b><span class="muted small">Your year in Pick'em, made to screenshot →</span></a>` : ""}
-    <a class="card pad whatsnew-link" href="#/new"><b>What's new</b>${unseenChanges().length ? ` <span class="pill info">${unseenChanges().length} new</span>` : ""}<span class="muted small">Every update to the app →</span></a>
+    <a class="card pad whatsnew-link" href="#/new"><b>What's new</b>${changeSummary().count ? ` <span class="pill info">${changeSummary().count} new</span>` : ""}<span class="muted small">Every update to the app →</span></a>
     <p class="help">Changes save as you make them.</p>
 
     <div class="group-title">You</div>
@@ -3586,8 +3631,6 @@ function renderRoute() {
 }
 
 async function start() {
-  // Asked side by side with /api/me: one after the other, every cold open waited a whole extra round trip.
-  const changes = api("/api/changes").catch(() => []);
   try {
     ME = await api("/api/me");
     applyHand(ME.settings?.hand);
@@ -3598,7 +3641,7 @@ async function start() {
   }
   TEAMS = Object.fromEntries(ME.teams.map(t => [t.abbr, t]));
   startBar();
-  if (ME.status === "approved") CHANGES = await changes;
+
   updateNewDot();
   const asked = new URLSearchParams(location.search).get("league");  // a shared link can pick the league
   if (["nhl", "pwhl", "ncaa", "both"].includes(asked)) { LEAGUE = asked; try { localStorage.setItem("league", asked); } catch { /* fine */ } }

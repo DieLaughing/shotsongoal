@@ -55,13 +55,13 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   pages, favourite PWHL teams, then every NHL team's schedule/roster/stats, favourites first. Live games: favourites'
   and viewed games every DETAIL_POLL (20 s), the rest every WARM_LIVE_POLL (90 s). /api/game takes score/clock/state
   from the 10-second scoreboard (_freshen), so a 2-minute-old game copy (GAME_STALE_OK) still shows the live score.
-- Cold start: index.html preloads /api/me and /api/changes, so they're there when app.js has downloaded, and start()
-  never waits for one before the other. Together that took a first visit from ~1450 to ~1090 ms in tools/perfcheck.py.
+- Cold start preloads /api/me, including a small unread release summary. Opening What's new fetches the full history.
+- Tonight requests /api/games/slates. The server resolves the hockey day once and loads the selected leagues concurrently. Heat Check ranks visible, close live games using the returned data.
 - Phone side: api() keeps GET_CACHE; fast(path, rerender, quiet) waits up to FRESH_WAIT (150 ms) for fresh data and
   draws once; only a slower answer draws the phone's copy (< 30 min) and re-renders once after any running animation
   if the data differs. A write drops only the copies it changes (WRITE_DROPS; settings per changed field,
   SETTING_DROPS); an unlisted write or field drops them all. tests/test_cache_drops.py checks every route/field is
-  listed. prefetch() 2.5 s after start and every 90 s while visible keeps Pick'em, Wire, standings and favourite team pages under ~90 s old. Tonight's banner slot keeps its last HTML
+  listed. prefetch() 2.5 s after start and every 90 s while visible outside game pages with Data Saver off keeps Pick'em, Wire, standings and favourite team pages under ~90 s old. Tonight's banner slot keeps its last HTML
   (BANNER) across re-renders so the page doesn't shift while it's re-checked. Check speed changes with tools/perfcheck.py (its slow relay adds 200 ms per request).
 - Page speed rules: each page makes its requests in parallel (hiddenToday() is one /api/hidden call, skipped without
   spoiler settings); showLoading() only paints "Loading…" after 350 ms.

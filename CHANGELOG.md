@@ -7,6 +7,10 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 - **New: Your 2026 Pick'em Wrapped.** Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too.
 
+## December 21, 2026
+
+- **New: Heat Check on Tonight.** Find a close live game across your selected leagues. Tonight explains its pick and loads the leagues together.
+
 ## December 10, 2026
 
 - **Improved: The new PWHL teams go by their real names.** The four expansion teams have nicknames now, so the app calls them the Detroit Clutch, Hamilton Havoc, San Jose Sea Lions and Vegas Vanguards everywhere: scores, standings, Pick'em and your team picker. Their colours match the new logos, and the Wire follows the Hamilton and Vegas accounts too.

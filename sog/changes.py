@@ -5,6 +5,7 @@ The same file feeds the What's new page (/api/changes), the "new" dot and banner
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import re
 from datetime import date, datetime
 from pathlib import Path
@@ -19,6 +20,7 @@ def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+@lru_cache(maxsize=4)
 def load(path: Path = DATA) -> list[dict]:
     out = []
     for e in yaml.safe_load(path.read_text()) or []:

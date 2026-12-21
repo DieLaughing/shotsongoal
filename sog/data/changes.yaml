@@ -9,6 +9,12 @@
   text: "Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too."
   link: "#/wrapped"
 
+- date: 2026-12-21
+  kind: new
+  title: "Heat Check on Tonight"
+  text: "Find a close live game across your selected leagues. Tonight explains its pick and loads the leagues together."
+  link: "#/"
+
 - date: 2026-12-10
   kind: improved
   title: "The new PWHL teams go by their real names"
