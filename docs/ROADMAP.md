@@ -1,23 +1,16 @@
 # Shots on Goal roadmap and handoff
 
-Updated December 21, 2026. The owner approved testing Faster Ice and Heat Check together in DEV, then tackling Rivalries after seeing the results.
+Updated December 21, 2026. Faster Ice and Heat Check are live; Rivalries comes next, after feedback from live slates.
 
-## Current release candidate
+## Latest release
 
-- Branch: `faster-ice-heat-check`, based on main at `5f3f22a`. DEV runs `fe0e0e9`.
-- DEV: https://shotsongoaldev.gamesinpints.com/
-- `65b0b80` implements Faster Ice and Heat Check. `467d271` improves the motion test. `fe0e0e9` keeps Pick'em usable during a league feed outage.
-- All 167 pytest tests, 52 browser motion checks and the slow-mobile performance budget passed.
-- Cold open 1,247 ms, Tonight revisit about 166 ms with 200 ms simulated latency and 1.6 Mbps bandwidth. Previous two-league baseline was 1,502 ms and 314 ms respectively. These are synthetic fixture measurements.
-- DEV was missing the existing production ESPN routing setting (`SOG_ESPN_PROXY`). Restored the same setting in DEV only, restarted DEV, and verified successful men's and women's NCAA scoreboard requests. Never share the value in documentation or logs.
-- Production stays on the original release until the owner explicitly approves launch. DEV can be evaluated during a live slate, or with local fixture data if hockey is quiet.
-- The branch contains local commits, not yet pushed or merged to main.
+- Faster Ice and Heat Check went live on December 21, 2026, at `893d37f` (`65b0b80`, `467d271`, `fe0e0e9` and this roadmap).
+- Before launch: all 167 pytest tests, 52 browser motion checks and the slow-mobile performance budget passed again, and DEV served `/api/games/slates` for all five leagues during the evening slate without errors.
+- Synthetic fixture measurements: cold open 1,247 ms (was 1,502 ms), Tonight revisit about 166 ms (was 314 ms) with 200 ms simulated latency and 1.6 Mbps bandwidth.
+- Rollback: git tag `pre-heatcheck-merge` (`5f3f22a`) and production image `shotsongoal:pre-heatcheck`. No data change, so the previous image runs on today's data.
+- Next: Rivalries, after the owner's feedback on Heat Check from live slates.
 
-## Launch handoff
-
-When the owner approves launch, inspect the branch, current production revision and any commits that appeared since this handoff. Follow `docs/operating.md`, `docs/how-it-works.md` and the maintainer's local deployment notes. Run tests, performance and motion checks. Confirm DEV behavior, preserve a production rollback image, merge the approved changes to main, and deploy using the established production procedure. Check the deployed revision, health and the Tonight and Pick'em experience. Record the release and rollback details. The old DEV image was tagged `shotsongoal:dev-before-heat-check`.
-
-## 1. Faster Ice — implemented in DEV
+## 1. Faster Ice — live
 
 - Resolve one hockey day on the server and load selected leagues concurrently through `/api/games/slates`.
 - Keep the full What's New history off the startup path. Send the unread summary with `/api/me`, then fetch the history on demand.
@@ -25,7 +18,7 @@ When the owner approves launch, inspect the branch, current production revision 
 - Keep Pick'em and Tonight usable when a single provider fails.
 - Further opportunities: deduplicate overlapping live requests, refine adaptive prefetch, lazy-load less frequently used screens (settings, administration, Pick'em), examine incremental live updates and server-sent events if measurements justify it. Keep the existing cache, SQLite and speed budgets.
 
-## 2. Heat Check — implemented in DEV
+## 2. Heat Check — live
 
 Tonight recommends one exciting close live game within the selected leagues.
 
