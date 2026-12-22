@@ -781,3 +781,28 @@ def test_parallel_slates_share_day_and_isolate_provider_failure(client, monkeypa
         assert response.json() == [{"games": [], "date": expected, "unavailable": True},
                                    {"games": [], "date": expected, "league": "pwhl"}]
     assert client.get("/api/games/slates?leagues=nhl,nhl").status_code == 400
+
+
+def test_pickem_survives_college_score_outage(client, monkeypatch):
+    from urllib.error import HTTPError
+
+    as_user(monkeypatch, "owner@x.com")
+    monkeypatch.setattr(client.mod, "_catch_up", lambda *args: [])
+    monkeypatch.setattr(client.mod, "_break_note", lambda date: None)
+
+    async def slate(league, date):
+        if league.startswith("ncaa"):
+            raise HTTPError("https://example.com/scoreboard", 403, "Forbidden", {}, None)
+        game = {"id": 1, "date": date, "state": "final",
+                "away": {"abbr": "BOS", "score": 3}, "home": {"abbr": "NYR", "score": 2}}
+        return {"date": date, "next": "2026-12-22", "games": [game]}
+
+    monkeypatch.setattr(client.mod, "_slate", slate)
+    response = client.get("/api/pickem?date=2026-12-21&leagues=nhl,ncaam,ncaaw")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["unavailable"] == ["ncaam", "ncaaw"]
+    assert result["next"] == "2026-12-22"
+    assert [(g["id"], g["league"]) for g in result["games"]] == [(1, "nhl")]
+    assert set(result["boards"]) == {"pro", "college"}
+    assert client.get("/api/pickem?date=2026-12-21&leagues=ncaam").json()["unavailable"] == ["ncaam"]

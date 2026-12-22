@@ -10,6 +10,12 @@
   link: "#/wrapped"
 
 - date: 2026-12-21
+  kind: fixed
+  title: "Pick'em stays open when a league's scores are down"
+  text: "If a league's scores are unavailable, Pick'em tells you which games are missing. You can still make picks in the leagues that load."
+  link: "#/picks"
+
+- date: 2026-12-21
   kind: new
   title: "Heat Check on Tonight"
   text: "Find a close live game across your selected leagues. Tonight explains its pick and loads the leagues together."

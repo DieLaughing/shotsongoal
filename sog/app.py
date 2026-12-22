@@ -1006,7 +1006,15 @@ async def pickem(request: Request, date: str | None = None, leagues: str = "nhl"
     today = feed.opening_day()
     date = date or today
     catchup = _catch_up(today, date, lgs)
-    days = await asyncio.gather(*[_upstream(_slate(lg, date)) for lg in lgs])
+    async def load_day(league):
+        try:
+            return await _upstream(_slate(league, date))
+        except HTTPException as error:
+            if error.status_code != UPSTREAM_DOWN:
+                raise
+            return {"games": [], "unavailable": True}
+
+    days = await asyncio.gather(*(load_day(lg) for lg in lgs))
     games = odds.attach([dict(g, league=lg) for lg, d in zip(lgs, days) for g in d["games"]])
     picks.record_results(games)
     if catchup:
@@ -1015,6 +1023,7 @@ async def pickem(request: Request, date: str | None = None, leagues: str = "nhl"
     names = friend_names()
     me = request.state.email
     return {"date": date, "today": today,
+            "unavailable": [lg for lg, day in zip(lgs, days) if day.get("unavailable")],
             "prev": max((d["prev"] for d in days if d.get("prev")), default=None),
             "next": min((d["next"] for d in days if d.get("next")), default=None),
             "games": picks.for_games(me, games, names),

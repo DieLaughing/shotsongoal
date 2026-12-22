@@ -1582,7 +1582,8 @@ async function pickemView(date, quiet = false) {
     <p class="help">Tap who wins: <b>1 point</b> for every one you get right${pro.some(g => g.bonus) ? `, or <b>2 points</b> if they win as the underdog (marked <b>2×</b>)` : ""}. <b>${LOCK_ICON} Lock of the night:</b> once a night, tap the padlock on the pick you're surest of. If it's right it counts <b>double</b> (2 points, or 4 on an upset); if it's wrong it's 0, same as any miss, so it never costs you anything. Picks close at puck drop.${college.length ? ` College gets its own lock and table; no underdog bonus there, and a tie counts as wrong.` : ""}${wjcOn ? ` World Juniors has its own lock and table too, and a right pick in a medal game counts <b>double</b>.` : ""}</p>
     <div class="pick-clock" id="pickclock"></div>
     <div class="pick-dice"><button class="btn small primary" id="flick" hidden>🏒 Flick your picks</button><button class="btn small" id="dice" hidden></button></div>
-    ${rows || (d.break ? breakCard(d.break, "#/picks/") : `<div class="empty">No games this day.</div>`)}
+    ${d.unavailable?.length ? `<p class="notice">Games unavailable for ${esc(d.unavailable.map(lg => LEAGUE_NAME[lg]).join(", "))}.</p>` : ""}
+    ${rows || (d.break ? breakCard(d.break, "#/picks/") : d.unavailable?.length ? "" : `<div class="empty">No games this day.</div>`)}
     ${hid.length ? `<h2>The table</h2>${spoilCover(hid, "The Pick'em table")}` : `
       ${pools.length > 1 ? `<div class="seg seg-top" role="tablist" style="margin-top:22px">${pools.map(p => `<button data-board="${p}" class="${p === boardPick ? "on" : ""}">${esc(POOL_NAME[p])}</button>`).join("")}</div>` : ""}
       <div id="boards">${tables(boardPick)}</div>`}

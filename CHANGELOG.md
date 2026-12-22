@@ -9,6 +9,7 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 ## December 21, 2026
 
+- **Fixed: Pick'em stays open when a league's scores are down.** If a league's scores are unavailable, Pick'em tells you which games are missing. You can still make picks in the leagues that load.
 - **New: Heat Check on Tonight.** Find a close live game across your selected leagues. Tonight explains its pick and loads the leagues together.
 
 ## December 10, 2026
