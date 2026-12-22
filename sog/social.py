@@ -5,6 +5,7 @@ Kept small on purpose: "watching" rows go a day after the game, reactions at the
 from __future__ import annotations
 
 import re
+import json
 
 from . import teams
 from .db import Store
@@ -20,6 +21,12 @@ CREATE TABLE IF NOT EXISTS reaction (
     event TEXT NOT NULL, emoji TEXT NOT NULL, at TEXT NOT NULL,
     PRIMARY KEY (email, league, game_id, event)
 );
+CREATE TABLE IF NOT EXISTS passport (
+    email TEXT NOT NULL, league TEXT NOT NULL, game_id INTEGER NOT NULL, date TEXT NOT NULL,
+    mode TEXT NOT NULL, game TEXT NOT NULL,
+    PRIMARY KEY (email, league, game_id)
+);
+CREATE INDEX IF NOT EXISTS watching_game ON watching (game_id);
 CREATE INDEX IF NOT EXISTS reaction_game ON reaction (league, game_id);
 """
 
@@ -131,7 +138,7 @@ def for_game(email: str, g: dict, people: dict[str, dict]) -> dict:
         if r["email"] == email:
             mine[r["event"]] = r["emoji"]
     watching = watchers([g], email, people).get(f"{league(g)}:{g['id']}", [])
-    return {"watching": watching, "me_watching": any(w["me"] for w in watching), "reactions": counts, "mine": mine,
+    return {"passport": passport_mode(email, g), "watching": watching, "me_watching": any(w["me"] for w in watching), "reactions": counts, "mine": mine,
             "rivals": rivals(email, g, people), "emoji": list(EMOJI)}
 
 
@@ -142,3 +149,35 @@ def cleanup(today: str) -> None:
     with _db.tx() as conn:
         conn.execute("DELETE FROM watching WHERE date < ?", ((d - timedelta(days=1)).isoformat(),))
         conn.execute("DELETE FROM reaction WHERE date < ?", (season_start,))
+
+
+def passport_mode(email: str, g: dict) -> str:
+    row = _db.read().execute("SELECT mode FROM passport WHERE email=? AND league=? AND game_id=?",
+                             (email, league(g), g["id"])).fetchone()
+    return row["mode"] if row else ""
+
+
+def save_passport(email: str, g: dict, mode: str) -> None:
+    if mode not in ("", "tv", "arena"):
+        raise ValueError("Choose TV or in person.")
+    if mode and g.get("state") != "final":
+        raise ValueError("Log the game after the final horn.")
+    if not mode:
+        delete_passport(email, league(g), g["id"])
+        return
+    with _db.tx() as conn:
+        game = {k: g.get(k) for k in ("id", "date", "start", "state", "outcome", "venue", "away", "home")}
+        game["league"] = league(g)
+        conn.execute("""INSERT INTO passport (email, league, game_id, date, mode, game) VALUES (?,?,?,?,?,?)
+                        ON CONFLICT (email, league, game_id) DO UPDATE SET mode=excluded.mode, game=excluded.game""",
+                     (email, league(g), g["id"], g["date"], mode, json.dumps(game)))
+
+
+def delete_passport(email: str, lg: str, game_id: int) -> None:
+    with _db.tx() as conn:
+        conn.execute("DELETE FROM passport WHERE email=? AND league=? AND game_id=?", (email, lg, game_id))
+
+
+def passport(email: str) -> list[dict]:
+    return [{"mode": r["mode"], "game": json.loads(r["game"])} for r in _rows(
+        "SELECT mode, game FROM passport WHERE email=? ORDER BY date DESC, game_id DESC", (email,))]

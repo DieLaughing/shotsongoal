@@ -35,7 +35,7 @@ RUNS = 20
 FIRST_RUNS = 3            # one cold open swings ~150 ms run to run on CI; the median doesn't
 COPY_AGE_MS = 3500
 HOP = "#/app"             # the page stepped through between visits: static, saves nothing (What's new marks changes seen)        # fast() hands back a copy under 3 s old without asking (that's a redraw, not a revisit)
-TABS = ["#/picks", "#/wire", "#/league", "#/leaders", "#/search", "#/settings", "#/"]
+TABS = ["#/channel", "#/passport", "#/picks", "#/wire", "#/league", "#/leaders", "#/search", "#/settings", "#/"]
 DETAIL = ['a[href^="#/game/"]', 'a[href^="#/team/"]', 'a[href^="#/player/"]']   # found on the pages: the first of each
 
 # What #view shows: 0 = nothing new yet (or the "Loading…" placeholder), 1 = the page, 2 = an error message. A page

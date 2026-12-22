@@ -53,3 +53,19 @@ def test_final_alert_rivalry_line():
     assert alerts.rivalry_line("me@x", won, {"BOS"}, PEOPLE) == " · Tell dave."
     assert alerts.rivalry_line("me@x", game("final", 5, 1), {"BOS"}, PEOPLE) == " · dave will enjoy this one."
     assert alerts.rivalry_line("mike@x", won, {"LAK"}, PEOPLE) == ""
+
+
+def test_passport_private_persistent_and_editable():
+    final = game("final", 2, 4)
+    social.save_passport("me@x", final, "tv")
+    social.save_passport("me@x", final, "arena")
+    assert social.passport_mode("me@x", final) == "arena"
+    assert social.passport("dave@x") == []
+    assert social.passport_mode("dave@x", final) == ""
+    social.cleanup("2027-07-02")
+    entries = social.passport("me@x")
+    assert len(entries) == 1 and entries[0]["game"]["home"]["score"] == 4
+    with pytest.raises(ValueError):
+        social.save_passport("me@x", game("pre"), "tv")
+    social.save_passport("me@x", final, "")
+    assert social.passport("me@x") == []

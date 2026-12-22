@@ -1158,3 +1158,43 @@ body.row-wheel .hap { scroll-snap-type: none; }   /* set by the first wheel turn
   background: linear-gradient(90deg, #2e9e5b calc(100% * var(--w) / (var(--w) + var(--l) + var(--d))),
     var(--border) 0 calc(100% * (var(--w) + var(--d)) / (var(--w) + var(--l) + var(--d))), var(--muted) 0); }
 
+
+/* Pond: outdoor rink at dusk, with subtle ice markings. */
+:root[data-lights="pond"] {
+  --bg: #102638; --surface: #183449; --border: #36566b;
+  --text: #edf8ff; --muted: #abc8da;
+  --info-bg: #1b4160; --info-fg: #bbe5ff;
+}
+:root[data-lights="pond"] body {
+  background-image: radial-gradient(circle at 50% 43%, transparent 119px, #bce5ff14 120px 122px, transparent 123px),
+    linear-gradient(90deg, transparent calc(50% - 1px), #c1e9ff10 50%, transparent calc(50% + 1px)),
+    radial-gradient(ellipse at 50% 0%, #477f9c33, transparent 65%),
+    repeating-linear-gradient(115deg, transparent 0 90px, #c1e9ff08 91px 92px, transparent 93px 180px);
+  background-attachment: fixed;
+}
+.house-track.winter button { flex: 1 1 0; min-width: 0; }
+.house-track button[data-house="pond"] i { background: #224b67; }
+.channel-group { margin: 18px 0; }
+.channel-group h2 { margin-bottom: 8px; }
+.channel-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; }
+.passport-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.passport-stats div { padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.passport-stats b { display: block; font-size: 1.7rem; }
+.passport-entry { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--border); }
+.passport-entry a { flex: 1; min-width: 0; }
+
+.channel-coverage { margin-top: 10px; padding: 12px; }
+.channel-coverage summary { cursor: pointer; font-weight: 650; }
+.channel-coverage div { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; }
+
+.channel-controls label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.channel-controls :is(select, input), #passport-mode {
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px; min-height: 40px; font: inherit; max-width: 100%;
+}
+.channel-controls a { font-size: 13px; }
+.channel-slate .game:last-child, .passport-entry:last-child { border-bottom: 0; }
+.passport-entry a { display: flex; gap: 10px; align-items: center; text-decoration: none; }
+.passport-marks { display: flex; flex-direction: column; gap: 4px; }
+.passport-entry a .small { display: block; margin-top: 4px; }
+.passport-entry button { flex-shrink: 0; font-size: 12px; min-height: 44px; }

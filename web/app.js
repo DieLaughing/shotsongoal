@@ -74,7 +74,7 @@ function accentCss(hex) {
   const set = bg => { const rgb = readableOn(hex, bg); return `--accent:rgb(${rgb});--fav:rgb(${rgb});--on-accent:${contrastOf(rgb, [17, 17, 17]) > contrastOf(rgb, [255, 255, 255]) ? "#111" : "#fff"}`; };
   const at = (root, bg) => `${root} body,${root} body.league-pwhl{${set(bg)}}`;   // one rule per House lights shade
   return `body,body.league-pwhl{${set("#f5f6f8")}}${at(':root[data-lights="dusk"]', "#d5dae1")}${at(':root[data-scheme="dark"]', "#0e1116")}`
-    + `${at(':root[data-lights="out"]', "#000000")}.league>.seg-pill{background:var(--accent)}.league button.on{color:var(--on-accent)}`;
+    + `${at(':root[data-lights="out"]', "#000000")}${at(':root[data-lights="pond"]', "#102638")}.league>.seg-pill{background:var(--accent)}.league button.on{color:var(--on-accent)}`;
 }
 function applyAccent() {
   const color = TEAMS[accentTeam()]?.color, css = /^#[0-9a-f]{6}$/i.test(color || "") ? accentCss(color) : "";
@@ -146,7 +146,18 @@ function showDown(v) {
   }).join("")}</div><a href="#/report">Tell us</a></div>` : "";
 }
 
-async function api(path, opts = {}) {
+const GET_PENDING = new Map();
+function api(path, opts = {}) {
+  if (opts.method && opts.method !== "GET") return requestApi(path, opts);
+  if (GET_PENDING.has(path)) return GET_PENDING.get(path);
+  const pending = requestApi(path, opts, () => GET_PENDING.get(path) === pending);
+  GET_PENDING.set(path, pending);
+  const clear = () => { if (GET_PENDING.get(path) === pending) GET_PENDING.delete(path); };
+  pending.then(clear, clear);
+  return pending;
+}
+
+async function requestApi(path, opts, current = () => true) {
   const r = await fetch(path, { headers: { Accept: "application/json", "Content-Type": "application/json" }, ...opts });
   if (PI_DOWN(r.status)) goOffline();
   showDown(r.headers.get("X-Down"));
@@ -157,9 +168,13 @@ async function api(path, opts = {}) {
     throw err;
   }
   const data = await r.json();
-  if (!opts.method || opts.method === "GET") GET_CACHE.set(path, { at: Date.now(), data });
+  if (!opts.method || opts.method === "GET") {
+    // A completed write invalidated this read while it was in flight. Join the new read rather than returning old data.
+    if (!current()) return api(path, opts);
+    GET_CACHE.set(path, { at: Date.now(), data });
+  }
   else dropCopies(path, data);
-  if (path === "/api/me") settingsOnServer = data.settings;
+  if (path === "/api/me" && current()) settingsOnServer = data.settings;
   return data;
 }
 
@@ -167,7 +182,7 @@ async function api(path, opts = {}) {
 // that isn't listed (tests/test_cache_drops.py checks they all are) drops every copy: never stale, only slower.
 const GAME_KEYS = ["/api/game", "/api/pwhl/game", "/api/college"];   // the day lists (/api/games) and game pages
 const WRITE_DROPS = {
-  "/api/pickem": ["/api/pickem"], "/api/watching": GAME_KEYS, "/api/react": GAME_KEYS, "/api/report": [],
+  "/api/passport": [...GAME_KEYS, "/api/passport"], "/api/pickem": ["/api/pickem"], "/api/watching": GAME_KEYS, "/api/react": GAME_KEYS, "/api/report": [],
   "/api/request": ["/api/me"], "/api/bug": ["/api/bugs"], "/api/push": ["/api/push"], "/api/admin": ["/api/admin"],
 };
 // Settings the server builds page data from. The rest (alerts, display, seen changes) only change what the phone
@@ -189,7 +204,7 @@ function dropCopies(path, data) {
     settingsOnServer = data;
   }
   if (!drops) { GET_CACHE.clear(); drops = ["/"]; }
-  for (const k of GET_CACHE.keys()) if (drops.some(p => k.startsWith(p))) GET_CACHE.delete(k);
+  for (const cache of [GET_CACHE, GET_PENDING]) for (const k of cache.keys()) if (drops.some(p => k.startsWith(p))) cache.delete(k);
   if (drops.some(p => "/api/myteams".startsWith(p))) myTeams = { at: 0, data: null };   // their own short-lived copies
   if (drops.some(p => "/api/hidden".startsWith(p))) hiddenCache = { at: 0, list: [] };
 }
@@ -225,7 +240,7 @@ async function prefetch() {
     ...(ME.settings.favorites || []).map(a => `/api/team/${encodeURIComponent(a)}`), "/api/search"];
   standings(pageLeague()).catch(() => {});
   for (const path of paths) {
-    if (document.hidden) return;
+    if (document.hidden || navigator.connection?.saveData || location.hash.includes("game/")) return;
     const hit = GET_CACHE.get(path);
     if (!hit || Date.now() - hit.at > 60000) await api(path).catch(() => {});
   }
@@ -543,14 +558,15 @@ function menuLines() {
 const onLive = list => { liveNow = list; brandLine(); dimForLive(list); };
 
 // House lights: Auto follows the phone (and keeps following it); the others pick light or dark and a shade of it.
-const LIGHTS = [["auto", "Auto"], ["day", "Day game"], ["dusk", "Dusk"], ["night", "Night"], ["out", "Lights out"]];
-const LIGHT_BG = { day: "#f5f6f8", dusk: "#d5dae1", night: "#0e1116", out: "#000000" };   // also in index.html
+const LIGHTS = [["auto", "Auto"], ["day", "Day game"], ["dusk", "Dusk"], ["night", "Night"], ["out", "Lights out"], ["pond", "Pond"]];
+const LIGHT_BG = { day: "#f5f6f8", dusk: "#d5dae1", night: "#0e1116", out: "#000000", pond: "#102638" };   // also in index.html
 const darkPhone = matchMedia("(prefers-color-scheme: dark)");
-const lights = () => { try { return localStorage.getItem("lights") || "auto"; } catch { return "auto"; } };
+const pondSeason = () => [11, 0, 1].includes(new Date().getMonth());
+const lights = () => { try { const l = localStorage.getItem("lights") || "auto"; return l === "pond" && !pondSeason() ? "auto" : l; } catch { return "auto"; } };
 function applyLights() {
   const L = LIGHT_BG[lights()] ? lights() : "auto", d = document.documentElement;
   const E = dimmed ? "out" : L;   // what's showing: Lights out while dimmed for a game, whatever was picked
-  const scheme = E === "night" || E === "out" || (E === "auto" && darkPhone.matches) ? "dark" : "light";
+  const scheme = E === "night" || E === "out" || E === "pond" || (E === "auto" && darkPhone.matches) ? "dark" : "light";
   if (d.dataset.scheme !== scheme) d.dataset.scheme = scheme;
   if (d.dataset.lights !== E) d.dataset.lights = E;
   // The iPhone's status bar strip: the page's colour (the light meta comes first in index.html).
@@ -603,7 +619,7 @@ darkPhone.addEventListener("change", () => { if (lights() === "auto") applyLight
 function housePicker() {
   const L = lights();
   return `<div class="house"><div class="house-head"><span>House lights</span><span class="house-now">${LIGHTS.find(([k]) => k === L)?.[1] || "Auto"}</span></div>
-    <div class="house-track" role="radiogroup" aria-label="House lights">${LIGHTS.map(([k, l]) =>
+    <div class="house-track${pondSeason() ? " winter" : ""}" role="radiogroup" aria-label="House lights">${LIGHTS.filter(([k]) => k !== "pond" || pondSeason()).map(([k, l]) =>
       `<button type="button" role="radio" aria-checked="${k === L}" data-house="${k}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>
     <label class="house-dim"><input type="checkbox" data-dim ${dimOn() ? "checked" : ""}>Dim at puck drop</label></div>`;
 }
@@ -1296,6 +1312,111 @@ function heatCheck(games, fav) {
   }
   if (!best) return "";
   return `<section class="heat"><h2>Heat Check</h2><p>${esc(best.reasons.join(" · "))}</p><div class="card slate">${gameCard(best.g, fav)}</div></section>`;
+}
+
+
+let channelFilter = "all", channelRender = 0;
+async function channelView(date, quiet = false) {
+  setNav("channel");
+  if (!quiet) showLoading("Loading your guide…");
+  const routeAtStart = location.hash, selection = LEAGUE, render = ++channelRender;
+  const active = () => location.hash === routeAtStart && LEAGUE === selection && channelRender === render;
+  const leagues = withWjc(shownLeagues());
+  const query = new URLSearchParams({ leagues: leagues.join(",") });
+  if (date) query.set("date", date);
+  let days;
+  try { days = await fast("/api/games/slates?" + query, () => { if (active()) channelView(date, true); }, quiet); }
+  catch (e) { if (active()) paint(failed(e), quiet); return; }
+  if (!active()) return;
+  const games = days.flatMap(d => d.games || []).filter(g => g.league !== WJC && g.state !== "final" && g.state !== "postponed")
+    .sort((a, b) => (a.start || "Z").localeCompare(b.start || "Z"));
+  const available = games.filter(g => g.watch?.have === true);
+  const uncertain = games.filter(g => g.watch?.have == null);
+  const visible = channelFilter === "all" ? games : channelFilter === "have" ? available : uncertain;
+  const groups = new Map();
+  for (const g of visible) {
+    const key = g.start ? time(g.start) : "Time TBD";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(g);
+  }
+  const day = { date: days[0]?.date, prev: days.map(d => d.prev).filter(Boolean).sort().pop(),
+    next: days.map(d => d.next).filter(Boolean).sort()[0] };
+  const missing = new Map();
+  for (const g of games.filter(g => g.watch?.have === false)) {
+    const service = g.watch.app || g.watch.network;
+    if (service) missing.set(service, (missing.get(service) || 0) + 1);
+  }
+  const fav = favs();
+  const favoriteGame = g => fav.has(g.away.abbr) || fav.has(g.home.abbr);
+  for (const list of groups.values()) list.sort((a, b) => Number(favoriteGame(b)) - Number(favoriteGame(a)) || Number(b.watch?.have === true) - Number(a.watch?.have === true));
+  paint(`<h1>My Hockey Channel</h1>
+    <div class="dayhead"><div class="dh-top"><div class="dh-k">${day.date ? esc(fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" })) : "TV guide"}</div>
+    <div class="dh-arrows">${day.prev ? `<a href="#/channel/${day.prev}" aria-label="Previous day">←</a>` : ""}${day.next ? `<a href="#/channel/${day.next}" aria-label="Next day">→</a>` : ""}</div></div>
+    <div class="dh-sum">${available.length} available · ${uncertain.length} unconfirmed</div></div>
+    <div class="card channel-controls"><label>Show <select id="channel-filter">
+      <option value="all"${channelFilter === "all" ? " selected" : ""}>All games</option>
+      <option value="have"${channelFilter === "have" ? " selected" : ""}>My services</option>
+      <option value="unknown"${channelFilter === "unknown" ? " selected" : ""}>Unconfirmed listings</option>
+    </select></label><a href="#/settings">Manage services</a><a href="#/channel">Today</a>
+    <label>Pick a date <input id="channel-date" type="date" value="${esc(day.date || isoDay())}"></label></div>
+    ${missing.size ? `<details class="card channel-coverage"><summary>More games with other services</summary>${[...missing].sort((a, b) => b[1] - a[1]).map(([name, count]) => `<div><b>${esc(name)}</b><span>${count} additional game${count === 1 ? "" : "s"}</span></div>`).join("")}<p class="muted small">Listed broadcasts for this day. Coverage can change.</p></details>` : ""}
+    ${days.some(d => d.unavailable) ? '<p class="muted">Some league listings are unavailable right now.</p>' : ""}
+    ${date ? "" : heatCheck(available, favs())}
+    ${[...groups].map(([start, list]) => `<section class="channel-group"><h2>${esc(start)}</h2><div class="card channel-slate">${list.map(g => gameCard(g, fav)).join("")}</div></section>`).join("") || '<div class="empty">No upcoming games match this view.</div>'}`, quiet);
+  const on = listen();
+  view.querySelector("#channel-filter").addEventListener("change", e => { channelFilter = e.target.value; channelView(date); }, on);
+  view.querySelector("#channel-date").addEventListener("change", e => { if (e.target.value) location.hash = "#/channel/" + e.target.value; }, on);
+  if (!date || date === isoDay()) {
+    if (games.some(g => g.state === "live" || (g.state === "pre" && Date.parse(g.start) >= Date.now() && Date.parse(g.start) - Date.now() < 30 * 60000)))
+      autoRefresh(q => channelView(date, q), LIVE_REFRESH);
+  }
+}
+
+let passportSeason = "all";
+const seasonOf = date => Number(date.slice(0, 4)) - (Number(date.slice(5, 7)) < 7 ? 1 : 0);
+async function passportView(quiet = false) {
+  setNav("passport");
+  if (!quiet) showLoading("Loading your passport…");
+  const routeAtStart = location.hash;
+  let entries;
+  try { entries = await fast("/api/passport", () => passportView(true), quiet); }
+  catch (e) { if (location.hash === routeAtStart) paint(failed(e), quiet); return; }
+  if (location.hash !== routeAtStart) return;
+  const seasons = [...new Set(entries.map(e => seasonOf(e.game.date)))].sort((a, b) => b - a);
+  if (passportSeason !== "all" && !seasons.includes(Number(passportSeason))) passportSeason = "all";
+  if (passportSeason !== "all") entries = entries.filter(e => seasonOf(e.game.date) === Number(passportSeason));
+  const games = entries.map(e => e.game);
+  const visible = games.filter(g => !spoilerHidden(g));
+  const teamsSeen = new Set(games.flatMap(g => [g.away.abbr, g.home.abbr]));
+  const favorite = (ME.settings.favorites || [])[0];
+  const favoriteGames = visible.filter(g => [g.away.abbr, g.home.abbr].includes(favorite) && g.away.score != null && g.home.score != null);
+  const wins = favoriteGames.filter(g => (g.away.abbr === favorite ? g.away.score - g.home.score : g.home.score - g.away.score) > 0).length;
+  const arenas = new Set(entries.filter(e => e.mode === "arena").map(e => e.game.venue).filter(Boolean));
+  const goals = visible.reduce((sum, g) => sum + (g.away.score ?? 0) + (g.home.score ?? 0), 0);
+  const stats = [[games.length, "Games logged"], [teamsSeen.size, "Teams seen"], [goals, "Total scoreboard goals"], [entries.filter(e => e.mode === "arena").length, "Attended in person"], [arenas.size, "Known arenas visited"], [visible.filter(g => ["OT", "SO"].includes(g.outcome)).length, "Overtime / shootout"]];
+  const ties = favoriteGames.filter(g => g.away.score === g.home.score).length;
+  if (favorite) stats.push([`${wins}–${favoriteGames.length - wins - ties}${ties ? `–${ties}` : ""}`, `${teamName(favorite)} record when logged`]);
+  paint(`<h1>Hockey Passport</h1><p class="muted">Your private viewing journal. Open a completed game to log it as watched or attended.</p>
+    <div class="card channel-controls"><label>Season <select id="passport-season"><option value="all">All seasons</option>${seasons.map(y => `<option value="${y}"${passportSeason === String(y) ? " selected" : ""}>${y}–${String(y + 1).slice(-2)}</option>`).join("")}</select></label><a href="#/">Find games</a></div>
+    <div class="card passport-stats">${stats.map(([n, label]) => `<div><b>${esc(n)}</b><span class="muted">${esc(label)}</span></div>`).join("")}</div>
+    <h2>My games</h2><div class="card">${entries.map(({game: g, mode}) => `<div class="passport-entry"><a href="${gameHref(g)}"><span class="passport-marks">${mark(g.away.abbr)} ${mark(g.home.abbr)}</span><span><b>${esc(teamName(g.away.abbr))} @ ${esc(teamName(g.home.abbr))}</b><span class="muted small">${esc(shortDate(g.date))} · ${mode === "arena" ? "In person" : "TV"}${spoilerHidden(g) ? "" : ` · ${g.away.score ?? "–"}–${g.home.score ?? "–"}`}</span></span></a><button class="linkish" data-remove-passport="${g.id}" data-league-id="${esc(g.league)}" aria-label="Remove game from passport">Remove</button></div>`).join("") || '<div class="empty">Your first game awaits. <a href="#/">Find a game</a></div>'}</div>`, quiet);
+  const on = listen();
+  view.querySelector("#passport-season").addEventListener("change", e => {
+    passportSeason = e.target.value;
+    passportView();
+  }, on);
+  view.addEventListener("click", async e => {
+    const button = e.target.closest("[data-remove-passport]");
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await api("/api/passport", { method: "POST", body: JSON.stringify({ mode: "", league: button.dataset.leagueId, id: Number(button.dataset.removePassport) }) });
+      if (location.hash === routeAtStart) passportView(true);
+    } catch (error) {
+      button.disabled = false;
+      toast(error.detail || "Couldn't remove that game. Try again.", true);
+    }
+  }, on);
 }
 
 async function tonightView(date, quiet = false) {
@@ -2018,6 +2139,7 @@ async function gameView(id, quiet = false, league = "nhl") {
     ${watchBlock(g, report)}
     ${league === "nhl" ? oddsBlock(g, ac, hc) : ""}
     ${social}
+    ${g.state === "final" ? `<div class="gsec gsec-row"><label>Hockey Passport <select id="passport-mode"><option value="">Add to journal</option><option value="tv"${S.passport === "tv" ? " selected" : ""}>Watched on TV</option><option value="arena"${S.passport === "arena" ? " selected" : ""}>Attended in person</option></select></label><a href="#/passport">View passport</a></div>` : ""}
   </div>
   ${d.recap ? `<p class="recap">${esc(d.recap)}</p>` : ""}`;
 
@@ -2118,6 +2240,18 @@ async function gameView(id, quiet = false, league = "nhl") {
     catch (e) { toast(e.detail || "Couldn't save that. Try again.", true); }
     gameView(id, true, league);
   };
+  view.querySelector("#passport-mode")?.addEventListener("change", async e => {
+    const select = e.target, hash = location.hash;
+    select.disabled = true;
+    try {
+      await api("/api/passport", { method: "POST", body: JSON.stringify({ league, id: g.id, date: g.date, mode: select.value }) });
+      if (location.hash === hash) { toast(select.value ? "Saved to your Hockey Passport." : "Removed from your Hockey Passport."); gameView(id, true, league); }
+    } catch (error) {
+      select.value = S.passport || "";
+      select.disabled = false;
+      toast(error.detail || "Couldn't save that. Try again.", true);
+    }
+  }, on);
   view.addEventListener("click", e => {
     const t = e.target, open = t.closest("[data-rxopen]"), react = t.closest("[data-rx]"), shots = t.closest("[data-shots]"), clip = t.closest("[data-clip]");
     if (t.closest("#story")) openStory(d, g, false);
@@ -3529,8 +3663,8 @@ const VIEW_PAGE = { standings: "league", teams: "league" };
 const TEAM_KEY = /^((PW-)?[A-Z]{2,3}|C[MW]-\d{1,7})$/;
 const VIEW_ARG = { day: ["date", /^\d{4}-\d{2}-\d{2}$/], calendar: ["month", /^20\d{2}-(0[1-9]|1[0-2])$/], picks: ["date", /^\d{4}-\d{2}-\d{2}$/], game: ["id", /^\d+$/],
   pgame: ["id", /^\d+$/], cgame: ["league", /^ncaa[mw]$/], team: ["team", TEAM_KEY], player: ["id", /^\d+$/], pplayer: ["id", /^\d+$/] };
-const VIEW_PLAIN = new Set(["calendar", "picks", "wire", "league", "settings", "app", "new", "report", "leaders", "search", "compare"]);   // fine without an argument
-const VIEW_NAME = { tonight: "Tonight", "day/:date": "Another day", calendar: "Calendar", "calendar/:month": "Calendar, another month", "game/:id": "NHL game", "pgame/:id": "PWHL game", "cgame/:league": "College game",
+const VIEW_PLAIN = new Set(["channel", "passport", "calendar", "picks", "wire", "league", "settings", "app", "new", "report", "leaders", "search", "compare"]);   // fine without an argument
+const VIEW_NAME = { channel: "My Hockey Channel", passport: "Hockey Passport", tonight: "Tonight", "day/:date": "Another day", calendar: "Calendar", "calendar/:month": "Calendar, another month", "game/:id": "NHL game", "pgame/:id": "PWHL game", "cgame/:league": "College game",
   picks: "Pick'em", "picks/:date": "Pick'em, another day", wire: "Wire", league: "League", "team/:team": "Team page",
   settings: "Settings", app: "Get the app", new: "What's new", report: "Report a problem",
   "player/:id": "NHL player", "pplayer/:id": "PWHL player", leaders: "Leaders", search: "Search", compare: "Compare" };
@@ -3678,6 +3812,8 @@ function renderRoute() {
   if (!keepScroll) window.scrollTo(0, 0);
   keepScroll = false;
   if (page === "day" && /^\d{4}-\d{2}-\d{2}$/.test(arg || "")) return tonightView(arg);
+  if (page === "channel") return channelView(/^\d{4}-\d{2}-\d{2}$/.test(arg || "") ? arg : undefined);
+  if (page === "passport") return passportView();
   if (page === "calendar") return calendarView(CAL_MONTH.test(arg || "") ? arg : undefined, arg2 === "picks" ? "picks" : "");
   if (page === "game" && /^\d+$/.test(arg || "")) return gameView(arg);
   if (page === "pgame" && /^\d+$/.test(arg || "")) return gameView(arg, false, "pwhl");

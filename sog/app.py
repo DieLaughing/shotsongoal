@@ -145,7 +145,9 @@ async def gate(request: Request, call_next):
         route = getattr(request.scope.get("route"), "path", None) or "(no route)"   # /api/game/{gid}, not each game
         asyncio.get_running_loop().run_in_executor(None, slow.add, route, round(took * 1000), feed.busy)
     if path.startswith("/api/"):
-        response.headers["X-Down"] = ",".join(sources.down())   # the phone's "ESPN isn't answering" bar (web/app.js)
+        response.headers["X-Down"] = ",".join(sources.down())
+        if path == "/api/passport":
+            response.headers["Cache-Control"] = "private, no-store"   # the phone's "ESPN isn't answering" bar (web/app.js)
     else:
         # Without this, Cloudflare caches .js/.css for hours and new versions don't show up. Icons barely change (and the
         # page asks for them with ?v=), so a day's cache saves a round trip per navigation on the favicon.
@@ -597,6 +599,13 @@ def _freshen(g: dict) -> dict:
     return g
 
 
+def _with_social(detail: dict, request: Request):
+    data = {**detail, "social": social.for_game(request.state.email, detail["game"], people())}
+    if data["social"]["passport"]:
+        return JSONResponse(data, headers={"Cache-Control": "private, no-store"})
+    return data
+
+
 @app.get("/api/game/{game_id}")
 async def game(game_id: int, request: Request):
     detail = await _upstream(feed.game(game_id))
@@ -607,7 +616,7 @@ async def game(game_id: int, request: Request):
     odds.attach([detail["game"]])
     if detail.get("preview"):
         detail = {**detail, "preview": _with_places(detail["preview"], detail["game"])}
-    return {**detail, "social": social.for_game(request.state.email, detail["game"], people())}
+    return _with_social(detail, request)
 
 
 def _with_places(preview: dict, g: dict) -> dict:
@@ -624,7 +633,7 @@ async def pwhl_game(game_id: int, request: Request):
     detail = await _upstream(feed.pwhl_game(game_id))
     detail = {**detail, "game": dict(detail["game"], league="pwhl")}
     _with_watch([detail["game"]], _settings(request))
-    return {**detail, "social": social.for_game(request.state.email, detail["game"], people())}
+    return _with_social(detail, request)
 
 
 @app.get("/api/college/{league}/game/{game_id}")
@@ -643,7 +652,7 @@ async def college_game(league: str, game_id: int, request: Request):
               "scoring": [], "penalties": [], "stars": [], "team_stats": [], "players": {}, "shotmap": [],
               "situation": None, "recap": None}
     _with_watch([detail["game"]], _settings(request))
-    return {**detail, "social": social.for_game(request.state.email, detail["game"], people())}
+    return _with_social(detail, request)
 
 
 # ---- finished responses ------------------------------------------------------------------------
@@ -942,6 +951,29 @@ async def watching_save(request: Request):
     body = await request.json()
     g = await _game_from(body)
     social.set_watching(request.state.email, g, bool(body.get("on")))
+    return {"ok": True}
+
+
+@app.get("/api/passport")
+async def passport(request: Request):
+    return social.passport(request.state.email)
+
+
+@app.post("/api/passport")
+async def passport_save(request: Request):
+    body = await request.json()
+    if body.get("league") not in ("nhl", "pwhl", *ncaa.LEAGUES):
+        raise HTTPException(400, "Unknown league.")
+    if body.get("mode") == "":
+        if not isinstance(body.get("id"), int) or isinstance(body["id"], bool):
+            raise HTTPException(400)
+        social.delete_passport(request.state.email, body["league"], body["id"])
+        return {"ok": True}
+    g = await _game_from(body)
+    try:
+        social.save_passport(request.state.email, g, body.get("mode"))
+    except ValueError as exc:
+        raise HTTPException(409, str(exc))
     return {"ok": True}
 
 

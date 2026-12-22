@@ -1,6 +1,6 @@
 # Shots on Goal roadmap and handoff
 
-Updated December 21, 2026. Faster Ice, Heat Check and Rivalries are live.
+Updated December 22, 2026. Faster Ice, Heat Check and Rivalries are live. A second Faster Ice pass, My Hockey Channel, Hockey Passport and Pond are being prepared for DEV review.
 
 ## Latest release
 
@@ -29,7 +29,7 @@ Tonight recommends one exciting close live game within the selected leagues.
 
 Example: Boston 3 – Montreal 3, third period with 2:14 remaining, Boston came back from two down, available on NESN 360, three friends watching.
 
-## 3. My Hockey Channel — future
+## 3. My Hockey Channel — DEV prototype
 
 A personalized hockey TV guide built around the existing where-to-watch and subscription logic.
 
@@ -53,14 +53,22 @@ Expand Pick'em's friendly competition features.
 - Friendly rivalry alerts and a postseason bracket challenge.
 - Keep the existing separate league pools, lock rules, spoiler protection and puck-drop deadlines intact.
 
-## 5. Hockey Passport — future
+## 5. Hockey Passport — DEV prototype
 
 An opt-in personal viewing history using watched games and friends' watching activity. Track games, teams, arenas, goals, overtime, comebacks, the favorite team's record when watching, and friends watched alongside. Use the existing Wrapped feature as inspiration for a shareable end-of-season card.
+
+## DEV review (December 22)
+
+- Faster Ice: coalesce identical concurrent GET requests, invalidate pending copies on writes, stop prefetch when a game opens, and index the watching lookup.
+- My Hockey Channel: start-time groups, daily watchability and service coverage, date navigation and Heat Check among available games. Weekly schedule and monthly subscription coverage remain future refinements.
+- Hockey Passport: a private opt-in journal of completed games watched on TV or in person, with seasons, teams, venues, scoreboard totals, overtime and favorite-team record. Live watching integration, comeback tracking and shareable season recap remain future refinements.
+- Pond: winter House Lights option with a dark blue rink-inspired look.
+- Hold playoff features until nearer the playoffs. Speed and reliability remain the first priority.
 
 ## Additional ideas
 
 - **While You Were Away** — a personalized catch-up since the last visit, including goals, results, highlights, playoff impact, Pick'em changes and relevant trades. Use deterministic templates and existing data.
-- **Stream Delay Mode** — selectable 15, 30, 60 or 90-second delay or custom offset, consistently applied to scores, horns, notifications, live dock and game events. Explore backend scheduling before implementing pushes.
+- **Stream Delay Mode** — dropped from the active roadmap after owner feedback.
 - Playoff rooting guide showing which other results help a favorite team's position.
 - Game countdown home-screen widgets and intermission reminders.
 - Shareable scorecards, compact busy-night scoreboard and large-screen living room mode.

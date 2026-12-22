@@ -1,6 +1,6 @@
 // Caches the app shell so it opens instantly; data always comes from the network first. Photos and logos (/img/) are
 // the other way round: the phone's copy first, kept in their own cache, so a face seen once never downloads again.
-const CACHE = "sog-v8";
+const CACHE = "sog-v9";
 const IMAGES = "sog-img-v1";
 const IMAGES_MAX = 600;   // about 2 MB of small photos; the oldest go first
 const SHELL = ["/", "/offline.html", "/style.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg"];
@@ -22,6 +22,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   if (url.pathname.startsWith("/invite/") || url.pathname.startsWith("/cdn-cgi/")) return;
+  // The journal and game details containing its private log status must never outlive the signed-in session.
+  if (url.pathname === "/api/passport") return;
   if (url.pathname.startsWith("/img/")) {
     e.respondWith(caches.open(IMAGES).then(async c => {
       const hit = await c.match(e.request);
@@ -46,7 +48,9 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        if (res.ok && !res.redirected) {
+        if (res.headers.get("Cache-Control")?.includes("no-store")) {
+          caches.open(CACHE).then(c => c.delete(e.request));
+        } else if (res.ok && !res.redirected) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }

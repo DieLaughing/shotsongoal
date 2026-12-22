@@ -7,6 +7,13 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 - **New: Your 2026 Pick'em Wrapped.** Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too.
 
+## December 22, 2026
+
+- **New: My Hockey Channel.** Find upcoming games by start time and the TV services you already have. See unconfirmed listings separately and how many extra games other services carry.
+- **New: Hockey Passport.** Log completed games you watched on TV or attended in person, and see your private viewing journal and stats.
+- **New: Pond lights.** A winter House lights option, with a deep blue rink-inspired palette. Available December through February.
+- **Improved: Faster Ice.** Overlapping requests for the same page now share one download, and background loading stays out of the way when you open a game.
+
 ## December 21, 2026
 
 - **New: Rivalries in Pick'em.** Under the Pick'em tables: your record against each friend on the games you picked differently, this week's awards (upset king, hottest streak, perfect night, lock star, biggest collapse), and how the group split on every game after puck drop. During live games, see where everyone would land if tonight ended now. Just bragging rights, no stakes.
