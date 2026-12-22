@@ -23,7 +23,7 @@ import sys
 from perfcheck import start_server
 
 # ---- this app ----------------------------------------------------------------------------------------------------
-PAGES = ["#/", "#/picks", "#/wire", "#/league", "#/leaders", "#/search", "#/settings", "#/new", "#/report", "#/app",
+PAGES = ["#/", "#/picks", "#/rivals", "#/wire", "#/league", "#/leaders", "#/search", "#/settings", "#/new", "#/report", "#/app",
          "#/admin", "#/team/TBL", "#/player/8478402", "#/game/2026020084", "#/compare/BOS/TOR", "#/compare/BOS",
          "#/compare/p8478402/p8477956", "#/calendar", "#/calendar/2026-10/picks"]
 # (page, what to tap, anchors that must not move). Taps are plain JS clicks: a real finger can only tap what's on

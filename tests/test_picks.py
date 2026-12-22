@@ -48,7 +48,7 @@ def test_one_lock_per_night_and_scoring():
     nhl = picks.board("a@x", names, ["nhl"], "2026-10-14")["table"]
     assert [(r["name"], r["pts"], r["w"], r["l"]) for r in nhl] == [("Al", 1, 1, 1), ("Bo", 0, 0, 2)]
     both = picks.board("a@x", names, ["nhl", "pwhl"], "2026-10-14")
-    assert both["table"][0] == {"name": "Al", "me": True, "pts": 2, "w": 2, "l": 1, "upsets": 0,
+    assert both["table"][0] == {"name": "Al", "k": 0, "me": True, "pts": 2, "w": 2, "l": 1, "upsets": 0,
                                   "lock_pts": 0, "lock_w": 0, "lock_l": 1, "streak": 1}  # the lost lock scores nothing
     assert both["last"]["date"] == "2026-10-13" and both["season"] == "2026-27"
 
@@ -87,7 +87,7 @@ def test_a_tie_is_a_wrong_pick():
     assert picks.record_results([g(401, "CM-103", "CM-2172", state="final", a=2, h=2, league="ncaam")]) == 1
     assert picks.pending("2026-10-14") == []   # settled, not waiting forever
     assert picks.board("a@x", {"a@x": "Al"}, ["ncaam"], "2026-10-14")["table"][0] == {
-        "name": "Al", "me": True, "pts": 0, "w": 0, "l": 1, "upsets": 0, "lock_pts": 0, "lock_w": 0, "lock_l": 1, "streak": 0}
+        "name": "Al", "k": 0, "me": True, "pts": 0, "w": 0, "l": 1, "upsets": 0, "lock_pts": 0, "lock_w": 0, "lock_l": 1, "streak": 0}
 
 
 def test_pick_for_me_fills_only_open_unpicked_games():
@@ -142,3 +142,38 @@ def test_a_game_with_no_start_time_stays_on_its_night_in_a_run():
     picks.set_pick("a@x", g(2, "DET", "OTT", None, day="2026-10-14"), "DET", now=NOW)     # time to be decided, and it was lost
     picks.record_results([g(1, "TOR", "BOS", state="final", a=1, h=4), g(2, "DET", "OTT", None, "final", 1, 3, day="2026-10-14")])
     assert picks.board("a@x", {"a@x": "Al"}, ["nhl"], "2026-10-14")["me"]["streak"] == 0
+
+
+def test_rivalries_head_to_head_and_weekly_awards():
+    names = {"a@x": "Al", "b@x": "Bo", "c@x": "Cy"}
+    games = [g(1, "TOR", "BOS"), g(2, "DET", "OTT"), g(3, "MTL", "FLA"), g(4, "NYR", "NJD")]
+    for gm, (a, b, c) in zip(games, [("BOS", "TOR", "BOS"), ("OTT", "DET", "DET"), ("FLA", "MTL", "FLA"), ("NJD", "NJD", "NJD")]):
+        picks.set_pick("a@x", gm, a, lock=gm["id"] == 1, now=NOW)
+        picks.set_pick("b@x", gm, b, now=NOW)
+        picks.set_pick("c@x", gm, c, now=NOW)
+    picks.record_results([g(1, "TOR", "BOS", state="final", a=1, h=3), g(2, "DET", "OTT", state="final", a=4, h=2),
+                          g(3, "MTL", "FLA", state="final", a=0, h=5), g(4, "NYR", "NJD", state="final", a=2, h=3)])
+    r = picks.rivals("a@x", names, ["nhl"], "2026-10-14")
+    bo = next(f for f in r["friends"] if f["name"] == "Bo")
+    assert (bo["w"], bo["l"], bo["d"], bo["same"], bo["agree"]) == (2, 1, 0, 1, 25)
+    assert bo["run"] == 1 and bo["last"]["mine"] == "FLA" and bo["last"]["result"] == "w"   # won the last split
+    assert r["rival"] == bo["k"] == 1   # Bo split 3 games with Al; Cy only game 2
+    awards = {a["key"]: a for a in r["week"]["awards"]}
+    assert awards["locks"]["who"] == [] and awards["locks"]["me"]   # you, so the phone says "You"
+    assert awards["perfect"]["who"] == ["Cy"]   # Cy went 4 for 4
+    assert "collapse" not in awards   # nobody missed 3 in a night
+    assert picks.rivals("b@x", names, ["pwhl"], "2026-10-14")["friends"] == []
+    assert r["before"] == {"from": None, "awards": []}
+    quiet = picks.rivals("a@x", names, ["nhl"], "2026-10-21")   # a week later, nothing settled yet: last week's awards
+    assert quiet["week"]["awards"] == [] and quiet["before"]["from"] == "2026-10-12" and quiet["before"]["awards"]
+
+
+def test_rivalries_tell_same_names_apart_and_medal_games_arent_upsets():
+    names = {"a@x": "Mike", "b@x": "Mike"}
+    gold = dict(g(7, "WJ-CAN", "WJ-USA", league="wjc"), medal=True)
+    picks.set_pick("a@x", gold, "WJ-CAN", now=NOW)
+    picks.set_pick("b@x", gold, "WJ-USA", now=NOW)
+    picks.record_results([dict(g(7, "WJ-CAN", "WJ-USA", league="wjc", state="final", a=3, h=2), medal=True)])
+    r = picks.rivals("a@x", names, ["wjc"], "2026-10-14")
+    assert [(f["name"], f["k"], f["w"]) for f in r["friends"]] == [("Mike", 1, 1)] and r["rival"] == 1
+    assert "upsets" not in {a["key"] for a in r["week"]["awards"]}   # a right gold-medal pick doubles, but isn't an upset

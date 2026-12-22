@@ -1034,6 +1034,16 @@ async def pickem(request: Request, date: str | None = None, leagues: str = "nhl"
             "break": _break_note(date) if "nhl" in lgs and not any(g.get("league", "nhl") == "nhl" for g in games) else None}
 
 
+@app.get("/api/pickem/rivals")
+def pickem_rivals(request: Request, leagues: str = "nhl"):
+    """Rivalries per pool: head-to-head with each friend and the week's awards (picks.rivals). No stakes, just bragging rights."""
+    lgs = [lg for lg in LEAGUES if lg in leagues.split(",")] or ["nhl"]
+    names, today = friend_names(), feed.opening_day()
+    # One per pool, like the Pick'em tables: the pools score differently, so they never mix.
+    return {p: picks.rivals(request.state.email, names, [lg for lg in lgs if lg in pl], today)
+            for p, pl in picks.POOLS.items() if any(lg in pl for lg in lgs)}
+
+
 @app.post("/api/pickem/random")
 async def pickem_random(request: Request):
     """"🎲 Pick for me": the page sends the games it shows (folded sections left out); the server checks each one is on

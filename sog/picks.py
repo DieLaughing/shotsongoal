@@ -170,9 +170,15 @@ def bonus_on(g: dict) -> bool:
     return (g.get("date") or "") >= UPSET_FROM
 
 
+def keys(names: dict[str, str]) -> dict[str, int]:
+    """A number per person, the same in every list built from one `names` dict, so the phone can tell two friends
+    with the same nickname apart without ever seeing an email."""
+    return {e: i for i, e in enumerate(names)}
+
+
 def for_games(email: str, games: list[dict], names: dict[str, str], now: datetime | None = None) -> list[dict]:
     """The games with this person's pick, and everyone's once the game has started."""
-    out = []
+    out, key = [], keys(names)
     # One query for the whole slate, not one per game.
     by_game: dict[tuple, list[dict]] = {}
     if games:
@@ -183,7 +189,7 @@ def for_games(email: str, games: list[dict], names: dict[str, str], now: datetim
     for g in games:
         rows = by_game.get((league(g), g["id"]), [])
         mine = next((r for r in rows if r["email"] == email), None)
-        everyone = [{"name": names.get(r["email"], "Someone"), "team": r["team"], "lock": bool(r["lock"]),
+        everyone = [{"name": names.get(r["email"], "Someone"), "k": key.get(r["email"]), "team": r["team"], "lock": bool(r["lock"]),
                      "me": r["email"] == email} for r in rows if r["email"] in names] if started(g, now) else None
         out.append({**g, "mine": mine["team"] if mine else None, "lock": bool(mine and mine["lock"]),
                     "won": None if not mine or mine["won"] is None else bool(mine["won"]),
@@ -212,7 +218,7 @@ def runs(results: list[dict]) -> dict:
 def board(email: str, names: dict[str, str], leagues: list[str], today: str) -> dict:
     """Season table, this week and the last night with results, for the given leagues, plus each person's run."""
     lo, hi = season_bounds(season_of(today))
-    marks = ",".join("?" * len(leagues))
+    marks, key = ",".join("?" * len(leagues)), keys(names)
     rows = _rows(f"SELECT email, date, lock, won, dog FROM pick WHERE won IS NOT NULL AND date BETWEEN ? AND ? "
                  f"AND league IN ({marks}) ORDER BY date, start, game_id", (lo, hi, *leagues))
     rows = [r for r in rows if r["email"] in names]
@@ -225,7 +231,7 @@ def board(email: str, names: dict[str, str], leagues: list[str], today: str) -> 
     def table(picked: list[dict]) -> list[dict]:
         people: dict[str, dict] = {}
         for r in picked:
-            p = people.setdefault(r["email"], {"name": names[r["email"]], "me": r["email"] == email, "pts": 0, "w": 0, "l": 0, "upsets": 0,
+            p = people.setdefault(r["email"], {"name": names[r["email"]], "k": key[r["email"]], "me": r["email"] == email, "pts": 0, "w": 0, "l": 0, "upsets": 0,
                                                "lock_pts": 0, "lock_w": 0, "lock_l": 0, "streak": run[r["email"]]["streak"]})
             won, lock, dog = bool(r["won"]), bool(r["lock"]), bool(r["dog"])
             p["w" if won else "l"] += 1
@@ -239,3 +245,89 @@ def board(email: str, names: dict[str, str], leagues: list[str], today: str) -> 
     last_day = max((r["date"] for r in rows), default=None)
     return {"season": season_of(today), "me": run.get(email), "table": table(rows), "week": table([r for r in rows if r["date"] >= week_from]),
             "last": {"date": last_day, "table": table([r for r in rows if r["date"] == last_day])} if last_day else None}
+
+
+def _names(people: list[str], names: dict[str, str]) -> list[str]:
+    return sorted((names[e] for e in people), key=str.lower)
+
+
+def awards(rows: list[dict], names: dict[str, str], email: str) -> list[dict]:
+    """A week's friendly awards from its settled picks (rows in play order). Ties share an award. Each says in words
+    what it was for, so it reads cold: no award for zero."""
+    by_person: dict[str, list[dict]] = {}
+    for r in rows:
+        by_person.setdefault(r["email"], []).append(r)
+    out = []
+
+    def give(key, emoji, title, scores: dict[str, int], line, least=1):
+        top = max(scores.values(), default=0)
+        if top < least:
+            return
+        who = [e for e, n in scores.items() if n == top]   # "who" leaves you out: the phone says "You" first
+        out.append({"key": key, "emoji": emoji, "title": title, "who": _names([e for e in who if e != email], names),
+                    "me": email in who, "line": line(top)})
+
+    # World Juniors stores a right medal-game pick as `dog` (it scores the same), but it isn't an upset.
+    give("upsets", "⚡", "Upset king", {e: sum(bool(r["won"] and r["dog"] and r["league"] != "wjc") for r in rs) for e, rs in by_person.items()},
+         lambda n: f"{n} right pick{'s' if n > 1 else ''} on an underdog that won")
+    give("streak", "🔥", "Hottest streak", {e: runs(rs)["best"] for e, rs in by_person.items()},
+         lambda n: f"{n} right in a row", least=3)
+    give("perfect", "⭐", "Perfect night", {e: runs(rs)["perfect"] for e, rs in by_person.items()},
+         lambda n: f"every pick right on {n} night{'s' if n > 1 else ''} ({PERFECT_MIN} or more games)")
+    give("locks", "🔒", "Lock star", {e: sum(bool(r["won"] and r["lock"]) for r in rs) for e, rs in by_person.items()},
+         lambda n: f"{n} lock{'s' if n > 1 else ''} of the night right")
+    worst: dict[str, tuple[int, int, str]] = {}   # most wrong picks in one night: (wrong, of, date)
+    for e, rs in by_person.items():
+        nights: dict[str, list[bool]] = {}
+        for r in rs:
+            nights.setdefault(r["date"], []).append(bool(r["won"]))
+        worst[e] = max(((n.count(False), len(n), d) for d, n in nights.items()), default=(0, 0, ""))
+    give("collapse", "🧊", "Biggest collapse", {e: w[0] for e, w in worst.items()},
+         lambda n: f"{n} wrong in one night", least=3)
+    return out
+
+
+def rivals(email: str, names: dict[str, str], leagues: list[str], today: str) -> dict:
+    """Rivalries: your head-to-head with each friend, and the week's awards. Head-to-head counts every settled game you
+    both picked with different teams (a "split"), across every season: you win it when your team won. A college tie
+    leaves you both wrong, which counts as a draw. No points or stakes, just who read it right."""
+    marks, key = ",".join("?" * len(leagues)), keys(names)
+    pairs = _rows(f"""SELECT b.email, a.league, a.game_id, a.date, a.team AS mine, b.team AS theirs, a.won AS my_won, b.won AS their_won
+                      FROM pick a JOIN pick b ON b.league = a.league AND b.game_id = a.game_id AND b.email != a.email
+                      WHERE a.email = ? AND a.won IS NOT NULL AND b.won IS NOT NULL AND a.league IN ({marks})
+                      ORDER BY a.date, a.start, a.game_id""", (email, *leagues))
+    friends: dict[str, dict] = {}
+    for p in pairs:
+        if p["email"] not in names:
+            continue
+        f = friends.setdefault(p["email"], {"name": names[p["email"]], "k": key[p["email"]], "w": 0, "l": 0, "d": 0, "same": 0, "run": 0, "last": None})
+        if p["mine"] == p["theirs"]:
+            f["same"] += 1
+            continue
+        result = "w" if p["my_won"] else "l" if p["their_won"] else "d"
+        f[result] += 1
+        # The current run of splits: +3 = you've won the last three, -2 = they've won the last two.
+        step = 1 if result == "w" else -1 if result == "l" else 0
+        f["run"] = f["run"] + step if step and (f["run"] * step) > 0 else step
+        f["last"] = {"date": p["date"], "league": p["league"], "game": p["game_id"], "mine": p["mine"], "theirs": p["theirs"], "result": result}
+    table = sorted(friends.values(), key=lambda f: (-(f["w"] + f["l"] + f["d"]), f["name"].lower()))
+    for f in table:
+        n = f["w"] + f["l"] + f["d"] + f["same"]
+        f["agree"] = round(100 * f["same"] / n) if n else 0
+
+    this_week = week_start(today)
+    settled = (f"SELECT email, league, date, lock, won, dog FROM pick WHERE won IS NOT NULL AND date >= ? AND date < ? "
+               f"AND league IN ({marks}) ORDER BY date, start, game_id")
+    week = [r for r in _rows(settled, (this_week, "9999", *leagues)) if r["email"] in names]
+    # A quiet week (Monday morning, a holiday break): the last week this season with friends' results, so the awards
+    # don't sit empty. Never last season's: a new season starts clean.
+    who = ",".join("?" * len(names))
+    before = _db.read().execute(f"SELECT MAX(date) FROM pick WHERE won IS NOT NULL AND date >= ? AND date < ? "
+                                f"AND league IN ({marks}) AND email IN ({who})",
+                                (season_bounds(season_of(today))[0], this_week, *leagues, *names)).fetchone()[0] if names else None
+    prev_from = week_start(before) if before else None
+    prev = [r for r in _rows(settled, (prev_from, this_week, *leagues)) if r["email"] in names] if prev_from else []
+    return {"friends": [f for f in table if f["w"] + f["l"] + f["d"]],
+            "rival": table[0]["k"] if table and table[0]["w"] + table[0]["l"] + table[0]["d"] else None,
+            "week": {"from": this_week, "awards": awards(week, names, email)},
+            "before": {"from": prev_from, "awards": awards(prev, names, email)}}
