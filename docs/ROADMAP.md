@@ -1,14 +1,13 @@
 # Shots on Goal roadmap and handoff
 
-Updated December 21, 2026. Faster Ice and Heat Check are live; Rivalries comes next, after feedback from live slates.
+Updated December 21, 2026. Faster Ice, Heat Check and Rivalries are live.
 
 ## Latest release
 
-- Faster Ice and Heat Check went live on December 21, 2026, at `893d37f` (`65b0b80`, `467d271`, `fe0e0e9` and this roadmap).
-- Before launch: all 167 pytest tests, 52 browser motion checks and the slow-mobile performance budget passed again, and DEV served `/api/games/slates` for all five leagues during the evening slate without errors.
-- Synthetic fixture measurements: cold open 1,247 ms (was 1,502 ms), Tonight revisit about 166 ms (was 314 ms) with 200 ms simulated latency and 1.6 Mbps bandwidth.
-- Rollback: git tag `pre-heatcheck-merge` (`5f3f22a`) and production image `shotsongoal:pre-heatcheck`. No data change, so the previous image runs on today's data.
-- Next: Rivalries, after the owner's feedback on Heat Check from live slates.
+- Rivalries went live on December 21, 2026 (branch `rivalries`), the same evening as Faster Ice and Heat Check. It also includes the Pick'em table fix for narrow phones.
+- Before launch: all 169 pytest tests, 52 browser motion checks and the slow-mobile performance budget passed. Pick'em revisit about 163 ms with Rivalries loading beside it; the head-to-head query takes about 1 ms on real data.
+- Rollback: git tag `pre-rivalries-merge` and production image `shotsongoal:pre-rivalries`. No data change (Rivalries only reads existing picks), so the previous image runs on today's data. Faster Ice and Heat Check's own rollback is still `pre-heatcheck-merge` / `shotsongoal:pre-heatcheck`.
+- Next: feedback from live slates. Candidates: rivalry alerts, the postseason bracket challenge, My Hockey Channel.
 
 ## 1. Faster Ice — live
 
@@ -39,9 +38,9 @@ A personalized hockey TV guide built around the existing where-to-watch and subs
 - Show monthly subscription coverage and the additional games a service would unlock.
 - Preserve honest unknowns when broadcast listings are incomplete.
 
-## 4. Rivalries — prototype in DEV (branch `rivalries`)
+## 4. Rivalries — live
 
-On DEV since December 21, 2026, waiting for the owner's feedback: a Rivalries section under the Pick'em tables, following the same pool switch (head-to-head on split picks per friend and per pool, biggest rivalry, current run, last split), weekly awards (Upset king, Hottest streak, Perfect night, Lock star, Biggest collapse, falling back to the last week this season with results), the group split under each started pick, and an "if tonight ended now" table during live games. No stakes of any kind. The same branch lets Pick'em table names wrap on narrow phones so the lock column stays on screen. Not built yet: rivalry alerts and the postseason bracket.
+Live since December 21, 2026: a Rivalries section under the Pick'em tables, following the same pool switch (head-to-head on split picks per friend and per pool, biggest rivalry, current run, last split), weekly awards (Upset king, Hottest streak, Perfect night, Lock star, Biggest collapse, falling back to the last week this season with results), the group split under each started pick, and an "if tonight ended now" table during live games. No stakes of any kind. The same branch lets Pick'em table names wrap on narrow phones so the lock column stays on screen. Not built yet: rivalry alerts and the postseason bracket.
 
 Original goals:
 

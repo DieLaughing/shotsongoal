@@ -120,6 +120,15 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   swaps the tables in place). Pick'em follows the league pill like Tonight: college games fold under their league
   heading (fold:picks:<pill>:<lg>), your teams first. No underdog bonus for college (no odds); a college tie settles
   every pick on it as wrong. Long school names on pick buttons show the ESPN code (pickName).
+  Rivalries (GET /api/pickem/rivals, picks.rivals; rivalsBlock() in web/app.js), under the tables of the pool shown:
+  head-to-head per friend on "splits" (settled games you both picked with different teams; every season; a college tie
+  = a draw), biggest rivalry (most splits), the current run of splits, and the week's awards (picks.awards: upsets,
+  best run, perfect nights, locks right, most wrong in a night; ties share; World Juniors medal doubles aren't upsets;
+  a quiet week falls back to the last week this season with friends' results). One per pool, like the tables. People
+  are told apart by picks.keys(): a number per person per response (nicknames can repeat, emails never leave). After
+  puck drop each pick row shows the group split; during live games "If tonight ended now" (ifNow) adds picks on the
+  team ahead (scored like finals) to this week's table, ties keeping the week table's order. No stakes, ever.
+  Pick'em table names wrap below 480 px (th, td are nowrap app-wide for standings), so the lock column stays on screen.
   "🎲 Pick N for me" (POST /api/pickem/random, picks.fill_random): the page sends the unpicked, unstarted games in its
   open sections (a folded college league is left out); the server keeps those on that date's slate and picks each one
   this person hasn't, weighted by odds.attach's win % (coin flip without odds). Never touches a pick or a lock.
