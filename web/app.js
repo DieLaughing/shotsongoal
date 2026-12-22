@@ -1480,11 +1480,12 @@ async function pickemView(date, quiet = false) {
   setNav("picks");
   if (!quiet) showLoading(`Loading Pick'em…`);
   const leagues = withWjc(shownLeagues());
-  let d, hidden;
+  let d, hidden, rivals;
   try {
-    [d, hidden] = await Promise.all([
+    [d, hidden, rivals] = await Promise.all([
       fast(`/api/pickem?leagues=${leagues.join(",")}${date ? `&date=${encodeURIComponent(date)}` : ""}`, () => pickemView(date, true), quiet),
-      hiddenToday().catch(() => [])]);
+      hiddenToday().catch(() => []),
+      fast(`/api/pickem/rivals?leagues=${leagues.join(",")}`, () => pickemView(date, true), quiet).catch(() => null)]);   // the page works without it
   } catch (e) { view.innerHTML = failed(e); return; }
   const code = abbr => TEAMS[abbr]?.code || abbr;
   const now = new Date().toISOString();
@@ -1610,10 +1611,10 @@ async function pickemView(date, quiet = false) {
       run.best >= 3 ? `<span class="rec"><b>${run.best}</b> your best run</span>` : "",
       run.perfect ? `<span class="rec"><b>⭐ ${run.perfect}</b> perfect night${run.perfect > 1 ? "s" : ""}</span>` : ""].filter(Boolean).join("");
     return `${record ? `<div class="card pad recs">${record}</div>` : ""}
-      <a class="card pad whatsnew-link rivals-link" href="#/rivals"><b>🆚 Rivalries</b><span class="muted small">You against each friend, and this week's awards →</span></a>
       ${ifNow(p)}${lastLine ? `<h2>Last results</h2>${lastLine}` : ""}
       <h2>This week</h2>${table(b.week, p === "pro", p)}
-      <h2>Season ${esc(b.season)}${pools.length > 1 || leagues.length > 1 ? "" : ` · ${LEAGUE_NAME[leagues[0]]}`}</h2>${table(b.table, p === "pro", p)}`;
+      <h2>Season ${esc(b.season)}${pools.length > 1 || leagues.length > 1 ? "" : ` · ${LEAGUE_NAME[leagues[0]]}`}</h2>${table(b.table, p === "pro", p)}
+      ${rivalsBlock(rivals?.[p])}`;
   };
   const hid = hidden.filter(g => g.state === "final" && leagues.includes(g.league || "nhl"));
   view.innerHTML = `
@@ -1722,62 +1723,42 @@ async function pickemView(date, quiet = false) {
     try { localStorage.setItem(foldKey(el.dataset.fold, "picks:"), el.open ? "1" : "0"); } catch { /* fine */ }
     diceLabel();
   }));
+  // Rivalries rows live inside #boards, which a table switch redraws: one listener for all of them.
+  view.addEventListener("toggle", e => {
+    const k = e.target.dataset?.rival;
+    if (k != null) e.target.open ? RIVAL_OPEN.add(+k) : RIVAL_OPEN.delete(+k);
+  }, { capture: true, ...listen() });
   if (d.games.some(g => g.state === "live" || (g.state === "pre" && Date.parse(g.start) - Date.now() < 30 * 60000))) {
     autoRefresh(q => pickemView(date, q), 30);
   }
 }
 
-// Rivalries (sog/picks.py rivals): you against each friend on the games you split, and the week's awards. No stakes,
-// only who read it right. Results are in it, so spoiler-free covers it like the Pick'em table.
-async function rivalsView(quiet = false) {
-  setNav("picks");
-  if (!quiet) showLoading("Loading rivalries…");
-  const leagues = withWjc(shownLeagues());
-  let all, hidden;
-  try {
-    [all, hidden] = await Promise.all([fast(`/api/pickem/rivals?leagues=${leagues.join(",")}`, () => rivalsView(true), quiet), hiddenToday().catch(() => [])]);
-  } catch (e) { view.innerHTML = failed(e); return; }
-  const hid = hidden.filter(g => g.state === "final" && leagues.includes(g.league || "nhl"));
+// Rivalries (sog/picks.py rivals), under the Pick'em tables for the same pool: the week's awards, then you against
+// each friend on the games you split, one line each (tap for the details). No stakes, only who read it right.
+const RIVAL_OPEN = new Set();   // friends opened, by the server's per-person number: survives the live refresh
+function rivalsBlock(r) {
+  if (!r) return "";
   const code = abbr => TEAMS[abbr]?.code || abbr;
   const names = list => list.length > 2 ? `${list.slice(0, -1).join(", ")} and ${list.at(-1)}` : list.join(" and ");
-  // One per pool, like the Pick'em tables (they score differently). World Juniors once it has anything to show.
-  const pools = Object.keys(all).filter(p => p !== "wjc" || all.wjc.friends.length || all.wjc.week.awards.length);
-  const POOL_NAME = { pro: leagues.filter(l => !folded(l)).map(l => LEAGUE_NAME[l]).join(" & ") || "NHL & PWHL", college: "College", wjc: "World Juniors" };
-  let pick = pools[0];
-  try { const p = localStorage.getItem("pickBoard"); if (pools.includes(p)) pick = p; } catch { /* fine */ }
+  const week = r.week.awards.length || !r.before.awards.length ? r.week : r.before, thisWeek = week === r.week;
   const award = a => `<div class="award"><div class="aw-emoji">${a.emoji}</div><div><b>${esc(a.title)}:</b> ${esc(names([...(a.me ? ["You"] : []), ...a.who]))}
     <div class="muted small">${esc(a.line)}</div></div></div>`;
-  const pool = p => {
-    const r = all[p], week = r.week.awards.length || !r.before.awards.length ? r.week : r.before, thisWeek = week === r.week;
-    const friend = f => {
-      const n = f.w + f.l + f.d, last = f.last, rival = f.k === r.rival;
-      const run = f.run >= 2 ? `You've won the last ${f.run} splits` : f.run <= -2 ? `${f.name} has won the last ${-f.run}` : "";
-      const lastLine = last ? `Last split ${shortDate(last.date)}: your ${esc(code(last.mine))}, their ${esc(code(last.theirs))}. ${last.result === "w" ? "You were right." : last.result === "l" ? "They were right." : "A tie: both wrong."}` : "";
-      return `<div class="h2h">
-        <div class="h2h-top"><b>${esc(f.name)}</b>${rival ? ` <span class="pill info">Biggest rivalry</span>` : ""}
-          <span class="h2h-rec">You <b>${f.w}</b>–<b>${f.l}</b>${f.d ? ` <small>(${f.d} draw${f.d > 1 ? "s" : ""})</small>` : ""}</span></div>
-        <div class="h2h-bar" aria-hidden="true"><i style="--w:${f.w};--l:${f.l};--d:${f.d}"></i></div>
-        <div class="muted small">${esc([`${n} split${n > 1 ? "s" : ""}`, `same pick ${f.agree}% of the time`, run].filter(Boolean).join(" · "))}</div>
-        ${lastLine ? `<div class="muted small">${lastLine}</div>` : ""}</div>`;
-    };
-    return `<h2>${thisWeek ? "This week's awards" : `Awards, week of ${esc(shortDate(week.from))}`}</h2>
-      ${week.awards.length ? `<div class="card">${week.awards.map(award).join("")}</div>` : `<div class="card"><div class="empty">No awards yet this week. They show up once games are final.</div></div>`}
-      <h2>Head to head</h2>
-      ${r.friends.length ? `<div class="card">${r.friends.map(friend).join("")}</div><p class="help">The bar: green for the splits you won, grey for the ones they won.</p>`
-        : `<div class="card"><div class="empty">No splits yet. Once you and a friend pick different winners in a game, your record against them shows up here.</div></div>`}`;
+  const friend = f => {
+    const n = f.w + f.l + f.d, last = f.last;
+    const run = f.run >= 2 ? `You've won the last ${f.run} splits` : f.run <= -2 ? `${f.name} has won the last ${-f.run}` : "";
+    const lastLine = last ? `Last split ${shortDate(last.date)}: your ${esc(code(last.mine))}, their ${esc(code(last.theirs))}. ${last.result === "w" ? "You were right." : last.result === "l" ? "They were right." : "A tie: both wrong."}` : "";
+    return `<details class="h2h" data-rival="${f.k}"${RIVAL_OPEN.has(f.k) ? " open" : ""}><summary>
+        <span class="h2h-top"><b>${esc(f.name)}</b>${f.k === r.rival ? ` <span class="pill info">Biggest rivalry</span>` : ""}
+          <span class="h2h-rec">You <b>${f.w}</b>–<b>${f.l}</b>${f.d ? ` <small>(${f.d} draw${f.d > 1 ? "s" : ""})</small>` : ""}</span></span>
+        <span class="h2h-bar" aria-hidden="true"><i style="--w:${f.w};--l:${f.l};--d:${f.d}"></i></span></summary>
+      <div class="muted small">${esc([`${n} split${n > 1 ? "s" : ""}`, `same pick ${f.agree}% of the time`, run].filter(Boolean).join(" · "))}</div>
+      ${lastLine ? `<div class="muted small">${lastLine}</div>` : ""}</details>`;
   };
-  paint(`<p><a href="#/picks" class="muted small">← Pick'em</a></p>
-    <h1>Rivalries</h1>
-    <p class="help">Just bragging rights, no stakes. A <b>split</b> is a game you and a friend picked different winners: you win it if your team won. Every season counts.</p>
-    ${hid.length ? spoilCover(hid, "Rivalries") : `
-      ${pools.length > 1 ? `<div class="seg seg-top" role="tablist">${pools.map(p => `<button data-rpool="${p}" class="${p === pick ? "on" : ""}">${esc(POOL_NAME[p])}</button>`).join("")}</div>` : ""}
-      <div id="rpool">${pool(pick)}</div>`}`, quiet);
-  // Switching pools swaps the content in place: the page doesn't move (docs/motion.md). Shares Pick'em's choice.
-  view.querySelectorAll("[data-rpool]").forEach(btn => btn.addEventListener("click", () => {
-    try { localStorage.setItem("pickBoard", btn.dataset.rpool); } catch { /* fine */ }
-    view.querySelectorAll("[data-rpool]").forEach(x => x.classList.toggle("on", x === btn));
-    document.getElementById("rpool").innerHTML = pool(btn.dataset.rpool);
-  }));
+  return `<h2>Rivalries</h2>
+    <p class="help">Just bragging rights. A <b>split</b> is a game you and a friend picked different winners: you win it if your team won. Tap a name for more.</p>
+    ${week.awards.length ? `<div class="card"><div class="aw-head">${thisWeek ? "This week's awards" : `Awards, week of ${esc(shortDate(week.from))}`}</div>${week.awards.map(award).join("")}</div>` : ""}
+    ${r.friends.length ? `<div class="card h2h-list">${r.friends.map(friend).join("")}</div><p class="help">The bar: green for the splits you won, grey for the ones they won.</p>`
+      : `<div class="card"><div class="empty">No splits yet. Once you and a friend pick different winners in a game, your record against them shows up here.</div></div>`}`;
 }
 
 // ---- getting the app + alerts --------------------------------------------------------------
@@ -3548,8 +3529,8 @@ const VIEW_PAGE = { standings: "league", teams: "league" };
 const TEAM_KEY = /^((PW-)?[A-Z]{2,3}|C[MW]-\d{1,7})$/;
 const VIEW_ARG = { day: ["date", /^\d{4}-\d{2}-\d{2}$/], calendar: ["month", /^20\d{2}-(0[1-9]|1[0-2])$/], picks: ["date", /^\d{4}-\d{2}-\d{2}$/], game: ["id", /^\d+$/],
   pgame: ["id", /^\d+$/], cgame: ["league", /^ncaa[mw]$/], team: ["team", TEAM_KEY], player: ["id", /^\d+$/], pplayer: ["id", /^\d+$/] };
-const VIEW_PLAIN = new Set(["calendar", "picks", "rivals", "wire", "league", "settings", "app", "new", "report", "leaders", "search", "compare"]);   // fine without an argument
-const VIEW_NAME = { tonight: "Tonight", rivals: "Rivalries", "day/:date": "Another day", calendar: "Calendar", "calendar/:month": "Calendar, another month", "game/:id": "NHL game", "pgame/:id": "PWHL game", "cgame/:league": "College game",
+const VIEW_PLAIN = new Set(["calendar", "picks", "wire", "league", "settings", "app", "new", "report", "leaders", "search", "compare"]);   // fine without an argument
+const VIEW_NAME = { tonight: "Tonight", "day/:date": "Another day", calendar: "Calendar", "calendar/:month": "Calendar, another month", "game/:id": "NHL game", "pgame/:id": "PWHL game", "cgame/:league": "College game",
   picks: "Pick'em", "picks/:date": "Pick'em, another day", wire: "Wire", league: "League", "team/:team": "Team page",
   settings: "Settings", app: "Get the app", new: "What's new", report: "Report a problem",
   "player/:id": "NHL player", "pplayer/:id": "PWHL player", leaders: "Leaders", search: "Search", compare: "Compare" };
@@ -3701,7 +3682,6 @@ function renderRoute() {
   if (page === "game" && /^\d+$/.test(arg || "")) return gameView(arg);
   if (page === "pgame" && /^\d+$/.test(arg || "")) return gameView(arg, false, "pwhl");
   if (page === "cgame" && isCollege(arg) && /^\d+$/.test(arg2 || "")) return gameView(arg2, false, arg);
-  if (page === "rivals") return rivalsView();
   if (page === "picks") return pickemView(/^\d{4}-\d{2}-\d{2}$/.test(arg || "") ? arg : undefined);
   if (page === "wire") return wireView();
   if (page === "standings" || page === "league" || page === "teams") {  // Standings and Teams became one League tab
