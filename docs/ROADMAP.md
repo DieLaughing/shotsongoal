@@ -39,7 +39,11 @@ A personalized hockey TV guide built around the existing where-to-watch and subs
 - Show monthly subscription coverage and the additional games a service would unlock.
 - Preserve honest unknowns when broadcast listings are incomplete.
 
-## 4. Rivalries — next after DEV feedback
+## 4. Rivalries — prototype in DEV (branch `rivalries`)
+
+On DEV since December 21, 2026, waiting for the owner's feedback: a Rivalries page (head-to-head on split picks per friend and per pool, biggest rivalry, current run, last split), weekly awards (Upset king, Hottest streak, Perfect night, Lock star, Biggest collapse, falling back to the last week this season with results), the group split under each started pick, and an "if tonight ended now" table during live games. No stakes of any kind. The same branch lets Pick'em table names wrap on narrow phones so the lock column stays on screen. Not built yet: rivalry alerts and the postseason bracket.
+
+Original goals:
 
 Expand Pick'em's friendly competition features.
 
