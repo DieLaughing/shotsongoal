@@ -1,13 +1,20 @@
 # Shots on Goal roadmap and handoff
 
-Updated December 22, 2026. Faster Ice, Heat Check and Rivalries are live. A second Faster Ice pass, My Hockey Channel, Hockey Passport and Pond are being prepared for DEV review.
+Updated December 22, 2026. Faster Ice, Heat Check, Rivalries, My Hockey Channel, Hockey Passport and Pond are live.
 
 ## Latest release
+
+- My Hockey Channel, Hockey Passport, Pond, a second Faster Ice pass and PWHL where-to-watch went live on December 22, 2026 (branch `channel-passport-pond`).
+- Before launch: all 176 pytest tests, 62 browser checks and the slow-mobile performance budget passed (first visit 1311 ms, Channel revisit 161 ms).
+- Rollback: git tag `pre-channel-merge` and production image `shotsongoal:pre-channel`. The only data change is an added `passport` table (and an index), which the previous image ignores.
+- Next: feedback from live slates, then broadcasters for the World Juniors, a weekly guide and a Passport season recap.
+
+## Previous release
 
 - Rivalries went live on December 21, 2026 (branch `rivalries`), the same evening as Faster Ice and Heat Check. It also includes the Pick'em table fix for narrow phones.
 - Before launch: all 169 pytest tests, 52 browser motion checks and the slow-mobile performance budget passed. Pick'em revisit about 163 ms with Rivalries loading beside it; the head-to-head query takes about 1 ms on real data.
 - Rollback: git tag `pre-rivalries-merge` and production image `shotsongoal:pre-rivalries`. No data change (Rivalries only reads existing picks), so the previous image runs on today's data. Faster Ice and Heat Check's own rollback is still `pre-heatcheck-merge` / `shotsongoal:pre-heatcheck`.
-- Next: feedback from live slates. Candidates: rivalry alerts, the postseason bracket challenge, My Hockey Channel.
+- Candidates after it: rivalry alerts and the postseason bracket challenge.
 
 ## 1. Faster Ice — live
 
@@ -29,7 +36,7 @@ Tonight recommends one action-worthy live game within the selected leagues.
 
 Example: Boston 3 – Montreal 3, third period with 2:14 remaining, Boston came back from two down, available on NESN 360, three friends watching.
 
-## 3. My Hockey Channel — DEV prototype
+## 3. My Hockey Channel — live
 
 A personalized hockey TV guide built around the existing where-to-watch and subscription logic.
 
@@ -53,11 +60,11 @@ Expand Pick'em's friendly competition features.
 - Friendly rivalry alerts and a postseason bracket challenge.
 - Keep the existing separate league pools, lock rules, spoiler protection and puck-drop deadlines intact.
 
-## 5. Hockey Passport — DEV prototype
+## 5. Hockey Passport — live
 
 An opt-in personal viewing history using watched games and friends' watching activity. Track games, teams, arenas, goals, overtime, comebacks, the favorite team's record when watching, and friends watched alongside. Use the existing Wrapped feature as inspiration for a shareable end-of-season card.
 
-## DEV review (December 22)
+## What shipped on December 22
 
 - Faster Ice: coalesce identical concurrent GET requests, invalidate pending copies on writes, stop prefetch when a game opens, and index the watching lookup.
 - My Hockey Channel: a horizontal broadcast guide with service rows and overlapping program lanes, suggested viewing, daily watchability and service coverage, date navigation and Heat Check among available games. Weekly schedule and monthly subscription coverage remain future refinements.
