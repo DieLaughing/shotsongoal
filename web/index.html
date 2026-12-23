@@ -26,7 +26,7 @@
     var c = { pond: "#102638", day: "#f5f6f8", dusk: "#d5dae1", night: "#0e1116", out: "#000000" }[L];
     if (!c) L = "auto";
     // Dim at puck drop, during a game (web/app.js setDimmed): straight to Lights out on a reload, for up to 4 hours.
-    if (localStorage.getItem("dimLive") === "1" && Date.now() - +localStorage.getItem("dimNow") < 144e5) { L = "out"; c = "#000000"; }
+    if (localStorage.getItem("dimLive") === "1" && Date.now() - +localStorage.getItem("dimPause") >= 144e5 && Date.now() - +localStorage.getItem("dimNow") < 144e5) { L = "out"; c = "#000000"; }
     var dark = L === "night" || L === "out" || L === "pond" || (L === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
     d.dataset.scheme = dark ? "dark" : "light"; d.dataset.lights = L;
     d.dataset.nav = localStorage.getItem("navAt") === "bottom" ? "bottom" : "top";

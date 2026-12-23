@@ -276,6 +276,50 @@ def heat_check(page) -> tuple[str, bool]:
     return "overtime leads, hidden game excluded", page.locator(".heat").count() == 1
 
 
+def manual_lights_check(page) -> tuple[str, bool]:
+    """A manual house light selection wins during a game and across reload, then dimming resumes next game."""
+    settings = "s => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) }).then(r => r.json())"
+    me = page.evaluate("fetch('/api/me').then(r => r.json()).then(m => m.settings)")
+    game = {"id": 51, "league": "nhl", "date": page.evaluate('new Date().toLocaleDateString("en-CA")'),
+            "state": "live", "period": "1st", "clock": "7:00", "away": {"abbr": "BOS", "score": 0},
+            "home": {"abbr": "TOR", "score": 0}}
+    page.route("**/api/live", lambda route: route.fulfill(json={"games": [game]}))
+    page.evaluate(settings, {**me, "favorites": ["BOS"]})
+    page.evaluate("localStorage.setItem('dimLive', '1')")
+    refresh = "import(performance.getEntriesByType('resource').find(e => e.name.includes('dock.js')).name).then(m => m.refresh())"
+    try:
+        page.reload()
+        page.wait_for_function("document.documentElement.dataset.lights === 'out'")
+        for theme in ["day", "dusk", "night", "out", "pond", "auto", "day"]:
+            picker = page.locator(f'#view [data-house="{theme}"]')
+            if not picker.count():   # Pond only appears in winter
+                continue
+            picker.click()
+            page.wait_for_function("theme => document.documentElement.dataset.lights === theme", arg=theme, timeout=2000)
+            assert picker.get_attribute("aria-checked") == "true"
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(245, 246, 248)"
+        assert page.evaluate("localStorage.getItem('dimLive')") == "1"
+        page.reload()
+        page.wait_for_selector(".dock-item")
+        page.wait_for_function("document.documentElement.dataset.lights === 'day'", timeout=2000)
+        # A new game can start while this tab is closed, so the old game may never be observed ending.
+        game.update(state="live", id=52)
+        page.reload()
+        page.wait_for_function("document.documentElement.dataset.lights === 'out'", timeout=5000)
+        page.locator('#view [data-house="day"]').click()
+        page.wait_for_function("document.documentElement.dataset.lights === 'day'")
+        game["state"] = "final"
+        page.evaluate(refresh)
+        page.wait_for_function("!localStorage.getItem('dimPause')")
+        game.update(state="live", id=53)
+        page.evaluate(refresh)
+        page.wait_for_function("document.documentElement.dataset.lights === 'out'", timeout=3000)
+        return "manual lights persisted; automatic dimming resumed next game", True
+    finally:
+        page.evaluate("['dimLive', 'dimNow', 'dimPause', 'dimPauseGames', 'lights'].forEach(k => localStorage.removeItem(k))")
+        page.evaluate(settings, me)
+
+
 def channel_guide_check(page) -> tuple[str, bool]:
     """Simultaneous games on one service stay in distinct lanes, and mobile scrolling keeps the labels in view."""
     day = page.evaluate('new Date().toLocaleDateString("en-CA")')
@@ -299,7 +343,7 @@ def channel_guide_check(page) -> tuple[str, bool]:
     return "overlapping lanes, sticky service labels, mobile fit and filter", len(set(lanes)) == 2 and sticky and fits and filtered
 
 
-PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check)]
+PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check), ("#/settings", "manual house lights", manual_lights_check)]
 
 # ---- the checks (the same in both apps) ---------------------------------------------------------------------------
 OPEN_MS, SETTLE_MS, STILL_MS, STILL_PX, PILL_PX = 8000, 3200, 800, 1, 2

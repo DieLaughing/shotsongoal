@@ -293,7 +293,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   teams is live (the dock's /api/live via onLive, spoiler-free games left out) applyLights shows Lights out whatever
   was picked, with a 1.4 s view-transition fade (setDimmed) and a toast, and lifts at the final. The dock polls when
   this is on even with the dock and horn off. `dimNow` (timestamp, honoured 4 h) lets index.html paint a reload during
-  a game dark. Turning it on with nothing live previews it for 3 s.
+  a game dark. Choosing a House Lights setting manually pauses dimming for the current live slate, including reloads (`dimPause` timestamp and `dimPauseGames` game keys); automatic dimming resumes after those games end, even if the app was closed in between. Turning it on with nothing live previews it for 3 s.
 - Menu lines (menuLines(), on opening the menu): Pick'em (left to pick + when the first locks), League (your first
   team's place, from /api/myteams) and Wire (items newer than `wireSeen`, set whenever the Wire is shown) are read from
   GET_CACHE copies that prefetch() keeps fresh, so the menu never makes a request; with no copy the plain text stays. Sub-pages start with backLink(fallback): history.back() when the

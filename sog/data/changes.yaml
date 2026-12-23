@@ -10,6 +10,12 @@
   link: "#/wrapped"
 
 - date: 2026-12-22
+  kind: fixed
+  title: "House Lights respond during live games"
+  text: "Choosing a theme manually now pauses Dim at puck drop for games already on, and automatically resumes dimming for the next game."
+  link: "#/settings"
+
+- date: 2026-12-22
   kind: new
   title: "My Hockey Channel"
   text: "Browse a TV guide with services down the side and games on a horizontal time ruler. Find a suggested viewing lineup, see overlapping broadcasts and filter to services you have."

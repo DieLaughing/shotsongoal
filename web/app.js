@@ -562,7 +562,16 @@ const LIGHTS = [["auto", "Auto"], ["day", "Day game"], ["dusk", "Dusk"], ["night
 const LIGHT_BG = { day: "#f5f6f8", dusk: "#d5dae1", night: "#0e1116", out: "#000000", pond: "#102638" };   // also in index.html
 const darkPhone = matchMedia("(prefers-color-scheme: dark)");
 const pondSeason = () => [11, 0, 1].includes(new Date().getMonth());
-const lights = () => { try { const l = localStorage.getItem("lights") || "auto"; return l === "pond" && !pondSeason() ? "auto" : l; } catch { return "auto"; } };
+let unsavedLights = null;
+const lights = () => {
+  let l = unsavedLights || "auto";
+  try { l = unsavedLights || localStorage.getItem("lights") || "auto"; } catch { /* this visit only */ }
+  return l === "pond" && !pondSeason() ? "auto" : l;
+};
+function houseLabel(l) {
+  const name = LIGHTS.find(([k]) => k === l)?.[1] || "Auto";
+  return dimmed ? `${name} · dimmed for the game` : dimPaused ? `${name} · auto-dim paused` : name;
+}
 function applyLights() {
   const L = LIGHT_BG[lights()] ? lights() : "auto", d = document.documentElement;
   const E = dimmed ? "out" : L;   // what's showing: Lights out while dimmed for a game, whatever was picked
@@ -572,8 +581,7 @@ function applyLights() {
   // The iPhone's status bar strip: the page's colour (the light meta comes first in index.html).
   document.querySelectorAll('meta[name="theme-color"]').forEach((m, i) => { m.content = LIGHT_BG[E] || (i ? LIGHT_BG.night : LIGHT_BG.day); });
   document.querySelectorAll("[data-house]").forEach(b => b.setAttribute("aria-checked", b.dataset.house === L));
-  const name = LIGHTS.find(([k]) => k === L)[1];
-  document.querySelectorAll(".house-now").forEach(e => { e.textContent = dimmed ? `${name} · dimmed for the game` : name; });
+  document.querySelectorAll(".house-now").forEach(e => { e.textContent = houseLabel(L); });
   document.querySelectorAll("[data-dim]").forEach(c => { c.checked = dimOn(); });
 }
 
@@ -582,34 +590,78 @@ function applyLights() {
 // /api/live (ctx.onLive), which also polls for this. `dimNow` (a timestamp) lets index.html paint a reload during the
 // game dark straight away; it only counts for 4 hours, so a game the app never saw end can't leave it dark.
 const dimOn = () => { try { return localStorage.getItem("dimLive") === "1"; } catch { return false; } };
-let dimmed = (() => { try { return dimOn() && Date.now() - +localStorage.getItem("dimNow") < 4 * 3600000; } catch { return false; } })();
-let dimDemo = 0;
-function setDimmed(on, why = "") {
+let dimPaused = (() => { try { return dimOn() && Date.now() - +localStorage.getItem("dimPause") < 4 * 3600000; } catch { return false; } })();
+let pausedGames = (() => { try { return dimPaused ? new Set(JSON.parse(localStorage.getItem("dimPauseGames") || "[]")) : new Set(); } catch { return new Set(); } })();
+let dimmed = (() => { try { return dimOn() && !dimPaused && Date.now() - +localStorage.getItem("dimNow") < 4 * 3600000; } catch { return false; } })();
+let dimDemo = 0, dimTransition = null;
+
+function setDimPaused(on, games) {
+  dimPaused = on;
+  if (!on) pausedGames.clear();
+  else if (games) pausedGames = new Set(games.map(spKey));
+  try {
+    if (on) {
+      localStorage.setItem("dimPause", String(Date.now()));
+      if (games) localStorage.setItem("dimPauseGames", JSON.stringify([...pausedGames]));
+    } else {
+      localStorage.removeItem("dimPause");
+      localStorage.removeItem("dimPauseGames");
+    }
+  } catch { /* this visit only */ }
+}
+
+function setDimmed(on, why = "", animate = true) {
   if (on === dimmed) return;
-  const swap = () => {
-    dimmed = on;
-    try { on ? localStorage.setItem("dimNow", String(Date.now())) : localStorage.removeItem("dimNow"); } catch { /* fine */ }
-    applyLights();
-  };
-  // A slow cross-fade of the whole screen, like the arena's lights, where the browser can; otherwise at once.
-  if (document.startViewTransition && motionOn() && !document.hidden) {
+  dimmed = on;
+  try { on ? localStorage.setItem("dimNow", String(Date.now())) : localStorage.removeItem("dimNow"); } catch { /* fine */ }
+  dimTransition?.skipTransition();
+  // A slow cross-fade of the whole screen, like the arena's lights. A manual override skips any in-progress fade.
+  if (animate && document.startViewTransition && motionOn() && !document.hidden) {
     document.documentElement.classList.add("dim-fade");
-    document.startViewTransition(swap).finished.finally(() => document.documentElement.classList.remove("dim-fade"));
-  } else swap();
+    const transition = dimTransition = document.startViewTransition(applyLights);
+    const done = () => {
+      if (dimTransition === transition) {
+        dimTransition = null;
+        document.documentElement.classList.remove("dim-fade");
+      }
+    };
+    transition.finished.then(done, done);
+  } else applyLights();
   if (why) toast(why);
 }
+
 function dimForLive(list) {
   if (dimDemo) return;
+  if (dimPaused) {
+    // Keep the chosen theme during the games that were live when the person made the choice, including reloads.
+    if (dimOn() && list.length && (!pausedGames.size || list.some(g => pausedGames.has(spKey(g))))) {
+      setDimPaused(true, pausedGames.size ? undefined : list);
+      return;
+    }
+    setDimPaused(false);
+    applyLights();
+  }
   const g = list[0], on = dimOn() && !!g;
   if (on === dimmed) { if (on) try { localStorage.setItem("dimNow", String(Date.now())); } catch { /* fine */ } return; }
   const mine = g && (favs().has(g.away.abbr) ? g.away.abbr : g.home.abbr);
   setDimmed(on, on ? `Lights down: the ${teamName(mine)} are on` : dimOn() ? "Lights up: that's the final horn" : "");
 }
+
+function chooseLights(choice) {
+  try { localStorage.setItem("lights", choice); unsavedLights = null; } catch { unsavedLights = choice; }
+  if (dimOn() && (liveNow.length || (dimmed && !dimDemo))) setDimPaused(true, liveNow);
+  clearTimeout(dimDemo); dimDemo = 0;
+  dimTransition?.skipTransition();
+  setDimmed(false, "", false);
+  applyLights();
+}
+
 function setDim(on) {
   try { localStorage.setItem("dimLive", on ? "1" : "0"); } catch { /* fine */ }
+  setDimPaused(false);
   syncDock();   // the dock's poll is what tells the app a game is on
   clearTimeout(dimDemo); dimDemo = 0;
-  if (!on) return setDimmed(false), applyLights();
+  if (!on) { dimTransition?.skipTransition(); setDimmed(false, "", false); applyLights(); return; }
   if (liveNow.length) return dimForLive(liveNow);
   // Nothing on right now: a short preview, so you see what you just turned on.
   setDimmed(true, "This is puck drop: the lights stay down until the final horn");
@@ -618,7 +670,7 @@ function setDim(on) {
 darkPhone.addEventListener("change", () => { if (lights() === "auto") applyLights(); });
 function housePicker() {
   const L = lights();
-  return `<div class="house"><div class="house-head"><span>House lights</span><span class="house-now">${LIGHTS.find(([k]) => k === L)?.[1] || "Auto"}</span></div>
+  return `<div class="house"><div class="house-head"><span>House lights</span><span class="house-now">${houseLabel(L)}</span></div>
     <div class="house-track${pondSeason() ? " winter" : ""}" role="radiogroup" aria-label="House lights">${LIGHTS.filter(([k]) => k !== "pond" || pondSeason()).map(([k, l]) =>
       `<button type="button" role="radio" aria-checked="${k === L}" data-house="${k}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>
     <label class="house-dim"><input type="checkbox" data-dim ${dimOn() ? "checked" : ""}>Dim at puck drop</label></div>`;
@@ -697,8 +749,7 @@ function startBar() {
   document.addEventListener("click", e => {   // House lights, in the menu and in Settings
     const b = e.target.closest("[data-house]");
     if (!b) return;
-    try { localStorage.setItem("lights", b.dataset.house); } catch { /* this visit only */ }
-    applyLights();
+    chooseLights(b.dataset.house);
   });
   document.addEventListener("change", e => { if (e.target.matches?.("[data-dim]")) setDim(e.target.checked); });
 }
