@@ -1215,12 +1215,16 @@ main:has(.channel-page) { max-width: calc(1160px + var(--sl) + var(--sr)); }
 .guide-controls { margin-bottom: 18px; }
 .guide-lineup { margin-top: 20px; }
 .guide-lineup h2, .guide-title h2 { margin: 0; }
-.guide-lineup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
-.guide-pick { display: grid; gap: 8px; padding: 12px 14px; text-decoration: none; color: var(--text); border-left: 3px solid var(--accent); }
+.guide-lineup-cards { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.guide-pick { flex: 0 1 360px; max-width: 100%; display: grid; align-content: start; gap: 6px; padding: 12px 14px; text-decoration: none; color: var(--text); border-left: 3px solid var(--accent); }
 .guide-pick.card + .guide-pick.card { margin-top: 0; }
 .guide-pick-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .guide-pick-top > b { font: 800 20px/1.1 Score, system-ui, sans-serif; }
-.guide-pick-top > span, .guide-pick-service { color: var(--muted); font-size: 12px; font-weight: 650; }
+.guide-pick-top > span, .guide-pick-service, .guide-pick-status { color: var(--muted); font-size: 12px; font-weight: 650; }
+.guide-pick .guide-matchup b { font-size: 15px; }
+.guide-pick-reason { font-size: 13px; font-weight: 600; line-height: 1.4; }
+.guide-pick-service { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 7px; margin-top: 2px; }
+.guide-pick-service > span { color: var(--text); }
 .guide-matchup { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .guide-matchup > span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .guide-matchup b { font-size: 13px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
@@ -1258,8 +1262,10 @@ main:has(.channel-page) { max-width: calc(1160px + var(--sl) + var(--sr)); }
   .guide-station { padding: 9px 7px; font-size: 12px; }
   .guide-matchup { gap: 5px; }
   .guide-matchup b { font-size: 12px; }
-  .guide-lineup-cards { display: flex; overflow-x: auto; padding-bottom: 5px; scroll-snap-type: x proximity; }
-  .guide-pick { flex: 1 0 min(82%, 280px); scroll-snap-align: start; }
+  .guide-lineup-cards { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; scroll-snap-type: x proximity; }
+  .guide-pick { flex: 0 0 min(90%, 340px); scroll-snap-align: start; }
+  .guide-pick:only-child { flex: 1 1 100%; }
+  .guide-pick .guide-matchup b { font-size: 13px; }
   .guide-date { justify-content: space-between; width: 100%; }
   .guide-row { grid-auto-rows: minmax(76px, auto); }
   .guide-program { padding: 6px; }

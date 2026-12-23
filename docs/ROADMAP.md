@@ -19,12 +19,12 @@ Updated December 22, 2026. Faster Ice, Heat Check and Rivalries are live. A seco
 
 ## 2. Heat Check — live
 
-Tonight recommends one exciting close live game within the selected leagues.
+Tonight recommends one action-worthy live game within the selected leagues.
 
-- Rank tied or one-goal games using period, time remaining, overtime or shootout, power plays, pulled goalies, recent scoring runs, comebacks, favorites, friends watching, and known broadcast access.
+- Require a concrete action signal: late close game or overtime, high shot or goal pace, recent fights from warmed summaries, power plays, pulled goalies, or scoring runs and comebacks. A quiet early tie alone does not qualify. Favorites, friends and broadcast access help rank qualifying games.
 - Display a concise reason and an existing game card with scores, status, broadcaster/availability, watching friends and game link.
 - Exclude spoiler-hidden games, intermissions, pregame and final games.
-- Uses existing scoreboard payloads with no additional upstream fetches. Appears only when a qualifying game is live. The motion check exercises overtime ranking and spoiler exclusion.
+- Uses existing scoreboard payloads and small in-memory fight summaries from already-fetched game pages, with no additional upstream fetches. Appears only when a qualifying game is live. The motion check exercises overtime ranking and spoiler exclusion.
 - Future enhancements: more nuanced scoring momentum, playoff implications, optional tune-in alerts, a watchable-only preference and preview/testing during quiet slates.
 
 Example: Boston 3 – Montreal 3, third period with 2:14 remaining, Boston came back from two down, available on NESN 360, three friends watching.

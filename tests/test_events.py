@@ -62,3 +62,20 @@ def test_a_city_the_landing_doesnt_name_is_not_asked_for_again(tmp_path):
     feed.store.put("evcity:9", "", timedelta(days=30))                      # looked up once: no city
     assert feed.with_events([{"id": 9}])[0]["event"]["city"] is None
     assert not any(k.startswith("evcity:") for k in feed.refreshing)          # and no new lookup
+
+
+def test_live_fights_reuse_warmed_summary_and_count_once(tmp_path, monkeypatch):
+    feed = Feed(Store(tmp_path / "t.db"))
+    now = [1000.0]
+    monkeypatch.setattr("sog.feed.time.monotonic", lambda: now[0])
+    penalties = [{"period": "1st", "items": [
+        {"time": "5:00", "desc": "Fighting", "player": "A"},
+        {"time": "5:00", "desc": "Fighting", "player": "B"},
+        {"time": "8:00", "desc": "Tripping", "player": "C"},
+    ]}]
+    feed.remember_fights(1, penalties)
+    games = feed.with_live_fights([{"id": 1, "state": "live"}, {"id": 2, "state": "live"}, {"id": 1, "state": "final"}])
+    assert games[0]["fight_times"] == [{"period": "1st", "time": "5:00"}]
+    assert "fight_times" not in games[1] and "fight_times" not in games[2]
+    now[0] += 301
+    assert "fight_times" not in feed.with_live_fights([{"id": 1, "state": "live"}])[0]

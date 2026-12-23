@@ -540,6 +540,7 @@ async def games(request: Request, date: str | None = None, league: str = "nhl"):
     target = date or feed.opening_day()
     day = await _upstream(feed.today_page() if target == feed.today else feed.day(target))
     out = {**day, "games": odds.attach(_with_watchers(_with_watch(feed.with_events([dict(g) for g in day["games"]]), _settings(request)), request))}
+    feed.with_live_fights(out["games"])
     if not out["games"] and (note := _break_note(target)):
         out["break"] = note
     return out

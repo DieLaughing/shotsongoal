@@ -1333,31 +1333,92 @@ async function calendarView(month, mode, quiet = false) {
   }, listen());
 }
 
+// Regulation periods are 20 minutes in all supported leagues. Upstream goal and penalty times count up within the period.
+function heatClock(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value || "");
+  if (!match || Number(match[2]) >= 60) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
 function heatChoice(games, fav) {
   let best = null;
   for (const g of games) {
     if (g.state !== "live" || g.intermission || spoilerHidden(g) || g.away.score == null || g.home.score == null) continue;
-    const margin = Math.abs(g.away.score - g.home.score);
-    if (margin > 1) continue;
-    const overtime = /OT$|^SO$/.test(g.period || "");
-    const late = g.period === "3rd";
-    const reasons = [overtime ? (g.period === "SO" ? "Shootout" : "Overtime") : margin ? "One-goal game" : "Tied game"];
-    let score = (overtime ? 12 : late ? 7 : 0) + (margin === 0 ? 3 : 0);
-    if (late && /^0?[0-4]:/.test(g.clock || "")) { score += 4; reasons.push("under five minutes left"); }
-    if (g.situation?.away_pulled || g.situation?.home_pulled) { score += 4; reasons.push("empty net"); }
-    else if (g.situation?.power_play) { score += 2; reasons.push(g.situation.power_play + " power play"); }
-    const goals = g.goals || [], last = goals.at(-1);
-    if (last?.team && last.period === g.period && goals.at(-2)?.team === last.team) {
-      score += 2;
-      reasons.push(last.team + " scored the last two");
+    const margin = Math.abs(g.away.score - g.home.score), total = g.away.score + g.home.score;
+    const close = margin <= 1, overtime = /OT$|^SO$/.test(g.period || "");
+    const period = { "1st": 1, "2nd": 2, "3rd": 3 }[g.period];
+    const remaining = heatClock(g.clock);
+    const elapsed = period && remaining != null && remaining <= 1200 ? (period - 1) * 1200 + 1200 - remaining : null;
+    const reasons = [];
+    let score = 0;
+    if (overtime) {
+      score += 12;
+      reasons.push(g.period === "SO" ? "Shootout" : "Overtime");
+    } else if (close && period === 3 && total > 0) {
+      const late = remaining != null && remaining <= 300;
+      score += late ? 9 : 5;
+      reasons.push(late ? "Under five minutes left in a close game" : "Close game in the third period");
+    }
+    const shots = [g.away.sog, g.home.sog];
+    if (shots.every(n => Number.isFinite(n) && n >= 0)) {
+      const sum = shots[0] + shots[1];
+      if (elapsed != null && elapsed >= 300 && sum >= 12 && sum * 60 / elapsed >= 1.3) {
+        score += 6;
+        reasons.push(`${sum} shots on goal in ${Math.round(elapsed / 60)} minutes`);
+      } else if (sum >= 65) {
+        score += 4;
+        reasons.push(`${sum} shots on goal`);
+      }
+    }
+    if (total >= 6 || (total >= 4 && elapsed != null && elapsed <= 1800)) {
+      score += 4;
+      reasons.push(`${total} goals already`);
+    }
+    const fightAges = (g.fight_times || []).filter(fight => fight.period === g.period).map(fight => {
+      const at = heatClock(fight.time);
+      return elapsed == null || at == null ? null : 1200 - remaining - at;
+    }).filter(age => age != null && age >= 0 && age <= 480);
+    const recentFights = fightAges.length;
+    if (recentFights) {
+      score += 6 + Math.min(3, recentFights - 1);
+      const minutes = Math.floor(Math.min(...fightAges) / 60);
+      reasons.push(recentFights === 1 ? `Fight ${minutes ? `${minutes} min ago` : "less than a minute ago"}` : `${recentFights} fights in the last eight minutes`);
+    }
+    if (g.situation?.away_pulled || g.situation?.home_pulled) { score += 4; reasons.push("Empty net"); }
+    else if (g.situation?.power_play) { score += 3; reasons.push(g.situation.power_play + " power play"); }
+    const goals = g.goals || [], last = goals.at(-1), previous = goals.at(-2);
+    if (last?.team && previous?.team && last.period === g.period && previous.period === g.period) {
+      const at = heatClock(last.time), before = heatClock(previous.time);
+      const ago = elapsed != null && at != null ? 1200 - remaining - at : null;
+      const gap = at != null && before != null ? at - before : null;
+      const sameTeam = last.team === previous.team;
+      if (ago != null && ago >= 0 && ago <= 300 && gap != null && gap >= 0 && gap <= 180) {
+        score += 4;
+        const span = gap < 60 ? "less than a minute" : `${Math.ceil(gap / 60)} minutes`;
+        reasons.push(sameTeam ? `${last.team} scored twice in ${span}` : `Two goals in ${span}`);
+      } else if (sameTeam && (ago == null || (ago >= 0 && ago <= 300))) {
+        score += 3;
+        reasons.push(last.team + " scored the last two");
+      }
       const away = last.team === g.away.abbr;
-      if (goals.some(x => x.home != null && x.away != null && (away ? x.home - x.away : x.away - x.home) >= 2)
+      if (sameTeam && close && goals.some(x => x.home != null && x.away != null && (away ? x.home - x.away : x.away - x.home) >= 2)
           && (away ? g.away.score >= g.home.score : g.home.score >= g.away.score)) {
-        score += 3; reasons.push("back from two down");
+        score += 4; reasons.push("Back from two down");
+      }
+    }
+    // A mere tie, a favourite, or an available broadcast is insufficient to make Heat Check.
+    // Avoid recommending blowouts unless a fight is a concrete reason to tune in.
+    if (!score || (margin > 2 && !recentFights)) continue;
+    if (close) {
+      score += margin === 0 ? 3 : 2;
+      if (total === 0 && period === 3 && remaining != null && remaining <= 300) {
+        score += 3;
+        reasons.push("Final minutes of a scoreless game");
       }
     }
     if (fav.has(g.away.abbr) || fav.has(g.home.abbr)) score += 2;
-    score += Math.min(3, (g.watching || []).filter(w => !w.me).length);
+    const friends = (g.watching || []).filter(w => !w.me).length;
+    if (friends) { score += Math.min(3, friends); reasons.push(`${friends} friend${friends === 1 ? "" : "s"} watching`); }
     if (g.watch?.have === true) score += 3;
     if (!best || score > best.score) best = { g, score, reasons };
   }
@@ -1397,8 +1458,10 @@ function channelProgram(g, fav, start, lane) {
 function channelLineup(games, fav) {
   const available = games.filter(g => g.watch?.have === true && Number.isFinite(Date.parse(g.start)));
   const heat = heatChoice(available, fav);
-  const rank = g => (channelFavorite(g, fav) ? 4 : 0) + (g === heat?.g ? 8 : g.state === "live" && !spoilerHidden(g) ? 2 : 0);
-  const ranked = [...available].sort((a, b) => rank(b) - rank(a) || Date.parse(a.start) - Date.parse(b.start));
+  // An ordinary live game is not a recommendation merely because it is on. A favourite is its own reason to watch.
+  const candidates = available.filter(g => !spoilerHidden(g) && (g.state === "pre" || g === heat?.g || channelFavorite(g, fav)));
+  const rank = g => (channelFavorite(g, fav) ? 4 : 0) + (g === heat?.g ? 8 : g.state === "live" ? 2 : 0);
+  const ranked = [...candidates].sort((a, b) => rank(b) - rank(a) || Date.parse(a.start) - Date.parse(b.start));
   const picks = [];
   for (const g of ranked) {
     if (picks.length === 3) break;
@@ -1406,9 +1469,19 @@ function channelLineup(games, fav) {
   }
   picks.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
   if (!picks.length) return "";
-  return `<section class="guide-lineup"><h2>Suggested viewing</h2><div class="guide-lineup-cards">${picks.map(g => {
-    const reason = g === heat?.g ? "Heat Check · " + heat.reasons[0] : channelFavorite(g, fav) ? "Your team" : g.state === "live" && !spoilerHidden(g) ? "Live now" : "On your services";
-    return `<a class="guide-pick card" href="${gameHref(g)}"><span class="guide-pick-top"><b>${esc(time(g.start))}</b><span>${esc(reason)}</span></span>${channelMatchup(g)}<span class="guide-pick-service">${esc(channelService(g))}</span></a>`;
+  return `<section class="guide-lineup"><h2>Suggested viewing</h2><div class="guide-lineup-cards">${picks.map((g, i) => {
+    const hot = g === heat?.g, favorite = channelFavorite(g, fav), live = g.state === "live";
+    const label = hot ? "Heat Check" : favorite ? "Your team" : "Viewing schedule";
+    const teams = [g.away, g.home].filter(t => fav.has(t.abbr)).map(t => t.name || teamName(t.abbr));
+    const reason = hot ? [...heat.reasons, ...(favorite ? [`You follow ${teams.join(" and ")}`] : [])].join(" · ") : favorite ? `You follow ${teams.join(" and ")}.` : i ? "Fits after your earlier pick." : picks.length > 1 ? "Fits before your later pick." : "Next available start on your services.";
+    const status = live ? [g.period === "SO" ? "Shootout" : g.period, g.clock && g.period !== "SO" ? g.clock + " left" : "", g.away.score != null && g.home.score != null ? `${g.away.score}–${g.home.score}` : ""].filter(Boolean).join(" · ") : time(g.start);
+    return `<a class="guide-pick card" href="${gameHref(g)}">
+      <span class="guide-pick-top"><b class="${live ? "live" : ""}">${live ? "Live" : esc(time(g.start))}</b><span>${esc(label)}</span></span>
+      ${channelMatchup(g)}
+      ${live ? `<span class="guide-pick-status">${esc(status)}</span>` : ""}
+      <span class="guide-pick-reason">${esc(reason)}</span>
+      <span class="guide-pick-service">${esc(channelService(g))} · Available <span aria-hidden="true">→</span></span>
+    </a>`;
   }).join("")}</div></section>`;
 }
 

@@ -75,6 +75,7 @@ class Feed:
         self.busy = False                                # games on now (set by the scoreboard loop)
         self.refreshing: dict[str, asyncio.Task] = {}  # background refreshes in flight, one per key
         self._wire_memo: tuple | None = None            # (sources' versions, merged Wire)
+        self._live_fights: dict[int, tuple[float, list[dict]]] = {}  # warmed game summaries, not extra fetches
         self._events: tuple[float, dict] | None = None   # (built at, {game id: event}) from the saved team schedules
         self.alerts = None                   # set by the app: told about every scoreboard and Wire refresh
 
@@ -148,6 +149,22 @@ class Feed:
             return await self._fetch(key, "game", lambda: self._game_fetch(game_id), _game_ttl)
         return await self.cached(key, "game", lambda: self._game_fetch(game_id), _game_ttl, stale_ok=_game_stale_ok)
 
+    def remember_fights(self, game_id: int, penalties: list[dict]) -> None:
+        moments = [{"period": period, "time": when} for period, when in nhl.fight_moments(penalties)]
+        if moments:
+            self._live_fights[game_id] = (time.monotonic(), moments)
+        else:
+            self._live_fights.pop(game_id, None)
+
+    def with_live_fights(self, games: list[dict]) -> list[dict]:
+        """Only fights from recent, already-fetched NHL game summaries; no upstream or DB lookup."""
+        cutoff = time.monotonic() - 300
+        self._live_fights = {gid: hit for gid, hit in self._live_fights.items() if hit[0] >= cutoff}
+        for game in games:
+            if game["state"] == "live" and (hit := self._live_fights.get(game["id"])):
+                game["fight_times"] = hit[1]
+        return games
+
     async def _game_fetch(self, game_id: int) -> dict:
         landing, rail, box, pbp = await asyncio.gather(
             nhl.get(f"gamecenter/{game_id}/landing"),
@@ -158,6 +175,10 @@ class Feed:
             raise landing
         detail = nhl.parse_detail(landing, None if isinstance(rail, Exception) else rail,
                                   None if isinstance(box, Exception) else box)
+        if detail["game"]["state"] == "live":
+            self.remember_fights(game_id, detail["penalties"])
+        else:
+            self._live_fights.pop(game_id, None)
         plays = {"shots": [], "situation": None} if isinstance(pbp, Exception) else nhl.parse_pbp(pbp)
         return {**detail, "shotmap": plays["shots"], "situation": plays["situation"], "recap": nhl.recap(detail),
                 "shape": GAME_SHAPE}
@@ -813,7 +834,9 @@ class Feed:
                             if g["state"] == "live" and fans & {g["away"]["abbr"], g["home"]["abbr"]}:
                                 try:
                                     landing = await nhl.get(f"gamecenter/{g['id']}/landing")
-                                    await self.alerts.on_fights(g, nhl.parse_detail(landing, None, None)["penalties"])
+                                    penalties = nhl.parse_detail(landing, None, None)["penalties"]
+                                    self.remember_fights(g["id"], penalties)
+                                    await self.alerts.on_fights(g, penalties)
                                 except Exception as exc:
                                     log.warning("fight check %s failed: %r", g["id"], exc)
                     # Live game pages are kept warm whether or not anyone is looking: games someone is watching or

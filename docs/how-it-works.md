@@ -56,7 +56,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   and viewed games every DETAIL_POLL (20 s), the rest every WARM_LIVE_POLL (90 s). /api/game takes score/clock/state
   from the 10-second scoreboard (_freshen), so a 2-minute-old game copy (GAME_STALE_OK) still shows the live score.
 - Cold start preloads /api/me, including a small unread release summary. Opening What's new fetches the full history.
-- Tonight requests /api/games/slates. The server resolves the hockey day once and loads the selected leagues concurrently. Heat Check ranks visible, close live games using the returned data.
+- Tonight requests /api/games/slates. The server resolves the hockey day once and loads the selected leagues concurrently. Heat Check ranks visible live games with action signals (shot and goal pace, fights in recent warmed NHL game details, special teams, late close scores, and scoring runs); a quiet early tie alone does not qualify. No extra upstream requests.
 - Phone side: api() keeps GET_CACHE; fast(path, rerender, quiet) waits up to FRESH_WAIT (150 ms) for fresh data and
   draws once; only a slower answer draws the phone's copy (< 30 min) and re-renders once after any running animation
   if the data differs. A write drops only the copies it changes (WRITE_DROPS; settings per changed field,
@@ -456,7 +456,7 @@ Uses the default label names: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 One `GLOSSARY.md` and one `docs/adr/` at the repo root, created only when needed. See `docs/agents/domain.md`.
 
-- My Hockey Channel (`#/channel`) uses the same slate request as Tonight, with service rows, 15-minute start slots and approximate three-hour program blocks, parallel lanes for overlapping broadcasts, sticky service labels, availability filters, and suggested viewing from favorites and Heat Check. Unknown listings remain visible separately. It requests no extra providers.
+- My Hockey Channel (`#/channel`) uses the same slate request as Tonight, with service rows, 15-minute start slots and approximate three-hour program blocks, parallel lanes for overlapping broadcasts, sticky service labels, availability filters, and compact suggested viewing cards from favorites and action-qualified Heat Check, with the actual selection reasons; routine live games are not suggested solely for being live. Unknown listings remain visible separately. It requests no extra providers.
 - Hockey Passport (`#/passport`) is a private journal of explicitly logged final games. TV and in-person entries are stored per person in the additive `passport` table, independent of short-lived social watching rows. Scores come from the validated slate; spoiler-hidden results are omitted from display and result totals. No history is fetched on startup.
 - Pond is a per-device winter House Lights option (December–February); it uses the same first-paint and dim-at-puck-drop behavior with a dark blue palette and an optimized outdoor rink photograph loaded only for Pond.
 - Identical concurrent phone GET requests share an in-flight promise. Writes invalidate affected pending GETs and cached copies so an earlier answer cannot repopulate the cache.

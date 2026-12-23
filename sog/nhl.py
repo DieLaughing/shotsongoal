@@ -84,6 +84,16 @@ def parse_situation(code: str | None, away: str, home: str, period_type: str | N
     return {"code": code, "power_play": pp, "away_pulled": ag == 0, "home_pulled": hg == 0, "text": " · ".join(notes)}
 
 
+def fight_moments(penalties: list[dict]) -> dict[tuple, list[dict]]:
+    """Both players' fighting majors belong to the same incident."""
+    fights: dict[tuple, list[dict]] = {}
+    for period in penalties:
+        for penalty in period.get("items") or []:
+            if "fight" in (penalty.get("desc") or "").lower():
+                fights.setdefault((period.get("period"), penalty.get("time")), []).append(penalty)
+    return fights
+
+
 def _score_goals(g: dict) -> list[dict]:
     """Goals as the scoreboard lists them: enough for alerts and the Tonight cards."""
     out = []

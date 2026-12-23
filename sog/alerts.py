@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from . import holiday, home, social, spoilers, teams, watch, wrapped
+from . import holiday, home, nhl, social, spoilers, teams, watch, wrapped
 from .db import Store
 from .push import Pusher
 
@@ -90,11 +90,7 @@ class Alerts:
 
     def fight_events(self, g: dict, penalties: list[dict]) -> list[dict]:
         """One alert per fight (both players' majors share a period and time)."""
-        fights: dict[tuple, list] = {}
-        for per in penalties:
-            for x in per["items"]:
-                if "fight" in (x.get("desc") or "").lower():
-                    fights.setdefault((per["period"], x["time"]), []).append(x)
+        fights = nhl.fight_moments(penalties)
         a, h = g["away"], g["home"]
         code = lambda t: t.get("code") or t["abbr"]
         return [{"key": f"fight:{g['id']}:{period}-{t}", "kind": "fights", "teams": [a["abbr"], h["abbr"]], "game": g,

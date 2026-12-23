@@ -276,6 +276,63 @@ def heat_check(page) -> tuple[str, bool]:
     return "overtime leads, hidden game excluded", page.locator(".heat").count() == 1
 
 
+def heat_action_check(page) -> tuple[str, bool]:
+    """Scoreless early games need an action signal; only real, spoiler-safe reasons appear in the guide."""
+    day = page.evaluate('new Date().toLocaleDateString("en-CA")')
+    game = {"id": 61, "league": "nhl", "date": day, "state": "live", "period": "1st", "clock": "10:00",
+            "start": f"{day}T19:00:00Z", "away": {"abbr": "TBL", "score": 0, "sog": 2},
+            "home": {"abbr": "TOR", "score": 0, "sog": 3},
+            "watch": {"have": True, "app": "ESPN+", "links": []}}
+    page.route("**/api/games/slates?*", lambda r: r.fulfill(json=[{"date": day, "games": [game]}]))
+    # Keep the fixture's account favourites out of this action-only check.
+    favorites = []
+    spoilers = {}
+    def settings(route):
+        response = route.fetch()
+        me = response.json()
+        me["settings"]["favorites"] = favorites
+        me["settings"]["spoilers"] = spoilers
+        route.fulfill(response=response, json=me)
+    page.route("**/api/me", settings)
+    page.reload()
+    page.wait_for_selector(".guide-program")
+    assert page.locator(".guide-pick").count() == 0
+    game.update(period="3rd", clock="01:30")
+    page.reload()
+    page.wait_for_selector(".guide-program")
+    assert page.locator(".guide-pick").count() == 0
+    game.update(period="1st", clock="10:00")
+    game["away"]["sog"] = 12
+    game["home"]["sog"] = 10
+    page.reload()
+    page.wait_for_selector(".guide-pick-reason")
+    assert "22 shots on goal" in page.locator(".guide-pick-reason").inner_text()
+    game["home"]["score"] = 2
+    page.reload()
+    page.wait_for_selector(".guide-pick-reason")
+    assert "22 shots on goal" in page.locator(".guide-pick-reason").inner_text()
+    game["home"]["score"] = 0
+    game["away"]["sog"] = 2
+    game["home"]["sog"] = 3
+    game["fight_times"] = [{"period": "1st", "time": "08:00"}]
+    page.reload()
+    page.wait_for_selector(".guide-pick-reason")
+    assert "Fight 2 min ago" in page.locator(".guide-pick-reason").inner_text()
+    game["fight_times"] = [{"period": "1st", "time": "00:30"}]
+    page.reload()
+    page.wait_for_selector(".guide-program")
+    assert page.locator(".guide-pick").count() == 0
+    favorites.append("TBL")
+    page.reload()
+    page.wait_for_selector(".guide-pick-reason")
+    assert "You follow" in page.locator(".guide-pick-reason").inner_text()
+    spoilers["teams"] = ["TBL"]
+    page.reload()
+    page.wait_for_selector(".guide-program")
+    assert page.locator(".guide-pick").count() == 0
+    return "quiet ties suppressed; shot pace, recent fights, and favorites explained; hidden games excluded", True
+
+
 def manual_lights_check(page) -> tuple[str, bool]:
     """A manual house light selection wins during a game and across reload, then dimming resumes next game."""
     settings = "s => fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) }).then(r => r.json())"
@@ -343,7 +400,7 @@ def channel_guide_check(page) -> tuple[str, bool]:
     return "overlapping lanes, sticky service labels, mobile fit and filter", len(set(lanes)) == 2 and sticky and fits and filtered
 
 
-PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check), ("#/settings", "manual house lights", manual_lights_check)]
+PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check), ("#/settings", "manual house lights", manual_lights_check), ("#/channel", "Heat Check action", heat_action_check)]
 
 # ---- the checks (the same in both apps) ---------------------------------------------------------------------------
 OPEN_MS, SETTLE_MS, STILL_MS, STILL_PX, PILL_PX = 8000, 3200, 800, 1, 2
