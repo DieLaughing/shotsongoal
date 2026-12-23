@@ -60,9 +60,9 @@ An opt-in personal viewing history using watched games and friends' watching act
 ## DEV review (December 22)
 
 - Faster Ice: coalesce identical concurrent GET requests, invalidate pending copies on writes, stop prefetch when a game opens, and index the watching lookup.
-- My Hockey Channel: start-time groups, daily watchability and service coverage, date navigation and Heat Check among available games. Weekly schedule and monthly subscription coverage remain future refinements.
+- My Hockey Channel: a horizontal broadcast guide with service rows and overlapping program lanes, suggested viewing, daily watchability and service coverage, date navigation and Heat Check among available games. Weekly schedule and monthly subscription coverage remain future refinements.
 - Hockey Passport: a private opt-in journal of completed games watched on TV or in person, with seasons, teams, venues, scoreboard totals, overtime and favorite-team record. Live watching integration, comeback tracking and shareable season recap remain future refinements.
-- Pond: winter House Lights option with a dark blue rink-inspired look.
+- Pond: winter House Lights option with a snowy outdoor rink photo and a dark winter palette.
 - Hold playoff features until nearer the playoffs. Speed and reliability remain the first priority.
 
 ## Additional ideas

@@ -25,7 +25,7 @@ from perfcheck import start_server
 # ---- this app ----------------------------------------------------------------------------------------------------
 PAGES = ["#/", "#/picks", "#/wire", "#/league", "#/leaders", "#/search", "#/settings", "#/new", "#/report", "#/app",
          "#/admin", "#/team/TBL", "#/player/8478402", "#/game/2026020084", "#/compare/BOS/TOR", "#/compare/BOS",
-         "#/compare/p8478402/p8477956", "#/calendar", "#/calendar/2026-10/picks"]
+         "#/compare/p8478402/p8477956", "#/calendar", "#/calendar/2026-10/picks", "#/channel", "#/passport"]
 # (page, what to tap, anchors that must not move). Taps are plain JS clicks: a real finger can only tap what's on
 # screen, and Playwright's own click would scroll the target into view first (a jump the app didn't make).
 STILL = [
@@ -276,7 +276,30 @@ def heat_check(page) -> tuple[str, bool]:
     return "overtime leads, hidden game excluded", page.locator(".heat").count() == 1
 
 
-PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check)]
+def channel_guide_check(page) -> tuple[str, bool]:
+    """Simultaneous games on one service stay in distinct lanes, and mobile scrolling keeps the labels in view."""
+    day = page.evaluate('new Date().toLocaleDateString("en-CA")')
+    games = [dict(id=i, league="nhl", date=day, state="pre", start=f"{day}T19:00:00Z",
+                  away={"abbr": "BOS"}, home={"abbr": home},
+                  watch={"app": name, "have": have, "links": []})
+             for i, home, name, have in [(11, "TOR", "ESPN+", True), (22, "MTL", "ESPN+", True), (33, "NYR", "Listing pending", None)]]
+    page.route("**/api/games/slates?*", lambda r: r.fulfill(json=[{"date": day, "games": games}]))
+    page.reload()
+    page.wait_for_selector(".guide-row .guide-program")
+    lanes = page.locator(".guide-row").first.locator(".guide-program").evaluate_all("(els) => els.map(e => e.style.gridRowStart)")
+    before = page.locator(".guide-row .guide-station").first.bounding_box()["x"]
+    # Jump without animation to check the geometry, independently of system motion preferences.
+    page.locator(".guide-scroll").evaluate("(el) => el.scrollLeft = el.scrollWidth")
+    after = page.locator(".guide-row .guide-station").first.bounding_box()["x"]
+    sticky = abs(after - before) < 2 and page.locator(".guide-scroll").evaluate("(el) => el.scrollLeft") > 0
+    fits = page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.select_option("#channel-filter", "unknown")
+    page.wait_for_function("document.querySelectorAll('.guide-program').length === 1")
+    filtered = page.locator(".guide-station.unknown").count() == 1
+    return "overlapping lanes, sticky service labels, mobile fit and filter", len(set(lanes)) == 2 and sticky and fits and filtered
+
+
+PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check)]
 
 # ---- the checks (the same in both apps) ---------------------------------------------------------------------------
 OPEN_MS, SETTLE_MS, STILL_MS, STILL_PX, PILL_PX = 8000, 3200, 800, 1, 2

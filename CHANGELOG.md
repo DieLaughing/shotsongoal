@@ -9,9 +9,9 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 ## December 22, 2026
 
-- **New: My Hockey Channel.** Find upcoming games by start time and the TV services you already have. See unconfirmed listings separately and how many extra games other services carry.
+- **New: My Hockey Channel.** Browse a TV guide with services down the side and games on a horizontal time ruler. Find a suggested viewing lineup, see overlapping broadcasts and filter to services you have.
 - **New: Hockey Passport.** Log completed games you watched on TV or attended in person, and see your private viewing journal and stats.
-- **New: Pond lights.** A winter House lights option, with a deep blue rink-inspired palette. Available December through February.
+- **New: Pond lights.** An outdoor rink at blue hour, with snowy trees, glowing rink lights and frosty ice. Available December through February.
 - **Improved: Faster Ice.** Overlapping requests for the same page now share one download, and background loading stays out of the way when you open a game.
 
 ## December 21, 2026

@@ -12,7 +12,7 @@
 - date: 2026-12-22
   kind: new
   title: "My Hockey Channel"
-  text: "Find upcoming games by start time and the TV services you already have. See unconfirmed listings separately and how many extra games other services carry."
+  text: "Browse a TV guide with services down the side and games on a horizontal time ruler. Find a suggested viewing lineup, see overlapping broadcasts and filter to services you have."
   link: "#/channel"
 
 - date: 2026-12-22
@@ -24,7 +24,7 @@
 - date: 2026-12-22
   kind: new
   title: "Pond lights"
-  text: "A winter House lights option, with a deep blue rink-inspired palette. Available December through February."
+  text: "An outdoor rink at blue hour, with snowy trees, glowing rink lights and frosty ice. Available December through February."
   link: "#/settings"
 
 - date: 2026-12-22

@@ -1159,23 +1159,28 @@ body.row-wheel .hap { scroll-snap-type: none; }   /* set by the first wheel turn
     var(--border) 0 calc(100% * (var(--w) + var(--d)) / (var(--w) + var(--l) + var(--d))), var(--muted) 0); }
 
 
-/* Pond: outdoor rink at dusk, with subtle ice markings. */
+/* Pond: a still winter rink photograph, loaded only for the Pond house lights setting. */
 :root[data-lights="pond"] {
-  --bg: #102638; --surface: #183449; --border: #36566b;
-  --text: #edf8ff; --muted: #abc8da;
-  --info-bg: #1b4160; --info-fg: #bbe5ff;
+  --bg: #102638; --surface: #132a3b; --border: #3c5367;
+  --text: #f3f8ff; --muted: #c5d5e5;
+  --info-bg: #1d3c58; --info-fg: #c5e6ff;
 }
-:root[data-lights="pond"] body {
-  background-image: radial-gradient(circle at 50% 43%, transparent 119px, #bce5ff14 120px 122px, transparent 123px),
-    linear-gradient(90deg, transparent calc(50% - 1px), #c1e9ff10 50%, transparent calc(50% + 1px)),
-    radial-gradient(ellipse at 50% 0%, #477f9c33, transparent 65%),
-    repeating-linear-gradient(115deg, transparent 0 90px, #c1e9ff08 91px 92px, transparent 93px 180px);
-  background-attachment: fixed;
+:root[data-lights="pond"] body { isolation: isolate; }
+:root[data-lights="pond"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(5 15 28 / .24), rgb(7 20 33 / .48)), url("pond.webp") center / cover no-repeat;
+}
+:root[data-lights="pond"] :is(h1, h2, .dh-k, .dh-sum, .guide-date-label, .guide-header p, .guide-note, .foot > a) {
+  text-shadow: 0 1px 6px #07111d, 0 1px 2px #07111d;
+}
+@media (max-width: 600px) {
+  :root[data-lights="pond"] body::after { background-position: center, 60% center; }
+}
+@media (prefers-reduced-data: reduce) {
+  :root[data-lights="pond"] body::after { background: none; }
 }
 .house-track.winter button { flex: 1 1 0; min-width: 0; }
 .house-track button[data-house="pond"] i { background: #224b67; }
-.channel-group { margin: 18px 0; }
-.channel-group h2 { margin-bottom: 8px; }
 .channel-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; }
 .passport-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
 .passport-stats div { padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
@@ -1193,8 +1198,69 @@ body.row-wheel .hap { scroll-snap-type: none; }   /* set by the first wheel turn
   border-radius: 8px; padding: 8px; min-height: 40px; font: inherit; max-width: 100%;
 }
 .channel-controls a { font-size: 13px; }
-.channel-slate .game:last-child, .passport-entry:last-child { border-bottom: 0; }
+.passport-entry:last-child { border-bottom: 0; }
 .passport-entry a { display: flex; gap: 10px; align-items: center; text-decoration: none; }
 .passport-marks { display: flex; flex-direction: column; gap: 4px; }
 .passport-entry a .small { display: block; margin-top: 4px; }
 .passport-entry button { flex-shrink: 0; font-size: 12px; min-height: 44px; }
+
+
+/* Broadcast guide: shared time ruler, sticky service names, simultaneous games in separate lanes. */
+main:has(.channel-page) { max-width: calc(1160px + var(--sl) + var(--sr)); }
+.guide-header { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin: 16px 0; }
+.guide-header h1 { margin: 0 0 6px; }
+.guide-header p { margin: 0; font-size: 14px; }
+.guide-date { display: flex; align-items: center; gap: 12px; }
+.guide-date-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+.guide-controls { margin-bottom: 18px; }
+.guide-lineup { margin-top: 20px; }
+.guide-lineup h2, .guide-title h2 { margin: 0; }
+.guide-lineup-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
+.guide-pick { display: grid; gap: 8px; padding: 12px 14px; text-decoration: none; color: var(--text); border-left: 3px solid var(--accent); }
+.guide-pick.card + .guide-pick.card { margin-top: 0; }
+.guide-pick-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.guide-pick-top > b { font: 800 20px/1.1 Score, system-ui, sans-serif; }
+.guide-pick-top > span, .guide-pick-service { color: var(--muted); font-size: 12px; font-weight: 650; }
+.guide-matchup { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.guide-matchup > span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.guide-matchup b { font-size: 13px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.guide-matchup i { color: var(--muted); font-size: 11px; font-style: normal; }
+.guide-matchup .mark { flex: 0 0 auto; width: 25px; height: 20px; font-size: 9px; }
+.channel-guide { margin-top: 24px; }
+.guide-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.guide-scroll-buttons { display: flex; gap: 5px; }
+.guide-scroll-buttons .btn { min-width: 40px; min-height: 36px; font-size: 18px; }
+.guide-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: var(--muted) var(--surface); }
+.guide-grid { --station: 150px; --slot: 27px; width: max(100%, calc(var(--station) + var(--slots) * var(--slot))); }
+.guide-row, .guide-clock { display: grid; grid-template-columns: var(--station) repeat(var(--slots), minmax(0, 1fr)); position: relative; }
+.guide-clock { min-height: 38px; background: var(--surface); border-bottom: 1px solid var(--border); align-items: stretch; }
+.guide-hour { display: flex; align-items: center; padding: 0 8px; border-left: 1px solid var(--border); white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 750; }
+.guide-row { border-bottom: 1px solid var(--border); grid-auto-rows: minmax(70px, auto); }
+.guide-row:last-child { border-bottom: 0; }
+.guide-station { grid-column: 1; position: sticky; left: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 9px 10px 12px; background: var(--surface); border-right: 1px solid var(--border); box-shadow: 4px 0 9px rgb(0 0 0 / .06); font-size: 13px; overflow-wrap: anywhere; }
+.guide-clock .guide-station { justify-content: center; color: var(--muted); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+.guide-station small { color: var(--muted); font-size: 10px; }
+.guide-station.have small { color: var(--have-fg); }
+.guide-station.need small { color: var(--need-fg); }
+.guide-station a { font-size: 11px; color: var(--text); }
+.guide-hour-line { border-left: 1px solid var(--border); pointer-events: none; opacity: .65; }
+.guide-program { z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; margin: 4px 3px; padding: 7px 9px; border: 1px solid var(--border); border-left: 3px solid var(--team); border-radius: 6px; background: color-mix(in srgb, var(--surface) 94%, var(--team)); color: var(--text); text-decoration: none; }
+.guide-program.favorite { background: color-mix(in srgb, var(--surface) 84%, var(--team)); }
+.guide-program.need { border-left-color: var(--need-fg); }
+.guide-program.unknown { border-left-color: var(--muted); }
+.guide-program:hover, .guide-program:focus-visible, .guide-pick:hover, .guide-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.guide-program-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.guide-favorite { margin-left: auto; color: var(--accent); }
+.guide-note { margin: 8px 0 0; }
+.guide-undated { display: grid; gap: 5px; margin-top: 12px; }
+@media (max-width: 600px) {
+  .guide-grid { --station: 102px; --slot: 24px; }
+  .guide-station { padding: 9px 7px; font-size: 12px; }
+  .guide-matchup { gap: 5px; }
+  .guide-matchup b { font-size: 12px; }
+  .guide-lineup-cards { display: flex; overflow-x: auto; padding-bottom: 5px; scroll-snap-type: x proximity; }
+  .guide-pick { flex: 1 0 min(82%, 280px); scroll-snap-align: start; }
+  .guide-date { justify-content: space-between; width: 100%; }
+  .guide-row { grid-auto-rows: minmax(76px, auto); }
+  .guide-program { padding: 6px; }
+}

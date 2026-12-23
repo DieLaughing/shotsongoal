@@ -456,7 +456,7 @@ Uses the default label names: `needs-triage`, `needs-info`, `ready-for-agent`, `
 
 One `GLOSSARY.md` and one `docs/adr/` at the repo root, created only when needed. See `docs/agents/domain.md`.
 
-- My Hockey Channel (`#/channel`) uses the same slate request as Tonight, with time groups and known subscription availability filters. Unknown listings remain visible separately. It requests no extra providers.
+- My Hockey Channel (`#/channel`) uses the same slate request as Tonight, with service rows, 15-minute start slots and approximate three-hour program blocks, parallel lanes for overlapping broadcasts, sticky service labels, availability filters, and suggested viewing from favorites and Heat Check. Unknown listings remain visible separately. It requests no extra providers.
 - Hockey Passport (`#/passport`) is a private journal of explicitly logged final games. TV and in-person entries are stored per person in the additive `passport` table, independent of short-lived social watching rows. Scores come from the validated slate; spoiler-hidden results are omitted from display and result totals. No history is fetched on startup.
-- Pond is a per-device winter House Lights option (December–February); it uses the same first-paint and dim-at-puck-drop behavior with a dark blue palette.
+- Pond is a per-device winter House Lights option (December–February); it uses the same first-paint and dim-at-puck-drop behavior with a dark blue palette and an optimized outdoor rink photograph loaded only for Pond.
 - Identical concurrent phone GET requests share an in-flight promise. Writes invalidate affected pending GETs and cached copies so an earlier answer cannot repopulate the cache.
