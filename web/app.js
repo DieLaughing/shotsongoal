@@ -673,7 +673,7 @@ function housePicker() {
   return `<div class="house"><div class="house-head"><span>House lights</span><span class="house-now">${houseLabel(L)}</span></div>
     <div class="house-track${pondSeason() ? " winter" : ""}" role="radiogroup" aria-label="House lights">${LIGHTS.filter(([k]) => k !== "pond" || pondSeason()).map(([k, l]) =>
       `<button type="button" role="radio" aria-checked="${k === L}" data-house="${k}"><i aria-hidden="true"></i>${l}</button>`).join("")}</div>
-    <label class="house-dim"><input type="checkbox" data-dim ${dimOn() ? "checked" : ""}>Dim at puck drop</label></div>`;
+    <label class="house-dim"><input type="checkbox" data-dim ${dimOn() ? "checked" : ""}>Dim while my teams play</label></div>`;
 }
 
 // How Tonight draws its games, per device: "tiles" (team-colour cards, default) or "list" (the compact rows). Pure CSS

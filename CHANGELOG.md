@@ -9,7 +9,7 @@ This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit th
 
 ## December 22, 2026
 
-- **Fixed: House Lights respond during live games.** Choosing a theme manually now pauses Dim at puck drop for games already on, and automatically resumes dimming for the next game.
+- **Fixed: House Lights respond during live games.** Dim while my teams play darkens the app for a live game. Choosing a theme manually pauses automatic dimming for games already on, and it resumes for the next game.
 - **New: My Hockey Channel.** Browse a TV guide with services down the side and games on a horizontal time ruler. Find a suggested viewing lineup, see overlapping broadcasts and filter to services you have.
 - **New: Hockey Passport.** Log completed games you watched on TV or attended in person, and see your private viewing journal and stats.
 - **New: Pond lights.** An outdoor rink at blue hour, with snowy trees, glowing rink lights and frosty ice. Available December through February.

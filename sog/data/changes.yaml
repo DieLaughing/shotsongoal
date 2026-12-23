@@ -12,7 +12,7 @@
 - date: 2026-12-22
   kind: fixed
   title: "House Lights respond during live games"
-  text: "Choosing a theme manually now pauses Dim at puck drop for games already on, and automatically resumes dimming for the next game."
+  text: "Dim while my teams play darkens the app for a live game. Choosing a theme manually pauses automatic dimming for games already on, and it resumes for the next game."
   link: "#/settings"
 
 - date: 2026-12-22

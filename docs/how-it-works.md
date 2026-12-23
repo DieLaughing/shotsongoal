@@ -289,7 +289,7 @@ How the app moves (what animates, what must hold still, timings, rules for new U
   style.css, the saved team-colour CSS (accentCss, one rule per shade) and the logo sheets key off data-scheme, never
   prefers-color-scheme. It also sets both theme-color metas (the iPhone status bar strip = the page colour).
   On wide screens (900 px+) the same picker sits in the footer too (`.house-slot`, Halpin-style), except on Settings.
-  Dim at puck drop (checkbox under the ruler, per device, localStorage `dimLive`, off by default): while one of your
+  Dim while my teams play (checkbox under the ruler, per device, localStorage `dimLive`, off by default): while one of your
   teams is live (the dock's /api/live via onLive, spoiler-free games left out) applyLights shows Lights out whatever
   was picked, with a 1.4 s view-transition fade (setDimmed) and a toast, and lifts at the final. The dock polls when
   this is on even with the dock and horn off. `dimNow` (timestamp, honoured 4 h) lets index.html paint a reload during
