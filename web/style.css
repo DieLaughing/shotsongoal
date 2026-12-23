@@ -1197,6 +1197,8 @@ body.row-wheel .hap { scroll-snap-type: none; }   /* set by the first wheel turn
   color: var(--text); background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px; min-height: 40px; font: inherit; max-width: 100%;
 }
+.channel-controls .guide-check { min-height: 44px; cursor: pointer; }
+.channel-controls .guide-check input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
 .channel-controls a { font-size: 13px; }
 .passport-entry:last-child { border-bottom: 0; }
 .passport-entry a { display: flex; gap: 10px; align-items: center; text-decoration: none; }

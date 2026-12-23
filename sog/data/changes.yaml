@@ -24,7 +24,7 @@
 - date: 2026-12-22
   kind: new
   title: "My Hockey Channel"
-  text: "Browse a TV guide with services down the side and games on a horizontal time ruler. Find a suggested viewing lineup, see overlapping broadcasts and filter to services you have."
+  text: "Browse a TV guide with services down the side and games on a horizontal time ruler. Find a suggested viewing lineup, see overlapping broadcasts and filter to services you have. Tick My teams only for just the teams you follow, in every league, or World Juniors to add the tournament."
   link: "#/channel"
 
 - date: 2026-12-22

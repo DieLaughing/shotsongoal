@@ -20,6 +20,7 @@ import os
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlsplit
 
 from perfcheck import start_server
 
@@ -521,8 +522,56 @@ def guide_controls_check(page) -> tuple[str, bool]:
             and picked == f"#/channel/{day.year}-03-04")
 
 
+
+def guide_teams_check(page) -> tuple[str, bool]:
+    """Both boxes start off. World Juniors adds the tournament (with its credit); My teams only narrows the guide to every
+    league you follow a team in, without moving the page, and is still ticked after a reload."""
+    noon = datetime.now().astimezone().replace(hour=12, minute=0, second=0, microsecond=0)
+    slates = {"nhl": [guide_game(1, noon), guide_game(2, noon, away={"abbr": "NYR"}, home={"abbr": "MTL"})],
+              "pwhl": [guide_game(3, noon, league="pwhl", away={"abbr": "PW-BOS"}, home={"abbr": "PW-MTL"})],
+              "wjc": [guide_game(4, noon, league="wjc", away={"abbr": "WJ-SWE", "name": "Sweden"}, home={"abbr": "WJ-CAN", "name": "Canada"}, watch=None)]}
+    page.route("**/api/games/slates?*", lambda r: r.fulfill(json=[{"date": noon.date().isoformat(), "games": slates.get(lg, [])}
+               for lg in parse_qs(urlsplit(r.request.url).query)["leagues"][0].split(",")]))
+
+    def follow(route):
+        response = route.fetch()
+        me = response.json()
+        me["settings"].update(favorites=["TBL", "PW-BOS"], spoilers={})
+        me["wjc"] = {"year": 2027, "url": "https://en.wikipedia.org/", "licence": "https://creativecommons.org/"}
+        route.fulfill(response=response, json=me)
+
+    page.route("**/api/me", follow)
+    shown = "() => [...document.querySelectorAll('.guide-program')].map(a => a.getAttribute('href').split('/').pop().slice(-2)).sort().join()"
+    boxes = "() => [...document.querySelectorAll('[data-channel]')].map(b => b.checked).join()"
+    page.evaluate("localStorage.removeItem('channel')")
+    try:
+        page.reload()
+        page.wait_for_selector(".guide-program")
+        page.wait_for_timeout(2800)   # the phone's idiomorph
+        start = page.evaluate(boxes), page.evaluate(shown)
+        page.evaluate("scrollTo(0, 60)")
+        y = page.evaluate("scrollY")
+        page.evaluate("document.querySelector('[data-channel=wjc]').click()")
+        page.wait_for_function("document.querySelectorAll('.guide-program').length === 3")
+        juniors = "Sweden" in page.inner_text(".channel-guide") and page.locator(".wjc-credit").count() == 1
+        page.evaluate("document.querySelector('[data-channel=mine]').click()")
+        page.wait_for_selector('.guide-program[href="#/pgame/3"]')
+        both = page.locator(".guide-program").count() == 3 and not page.query_selector('.guide-program[href="#/game/2"]')
+        page.evaluate("document.querySelector('[data-channel=wjc]').click()")
+        page.wait_for_function("document.querySelectorAll('.guide-program').length === 2")
+        still = page.evaluate("scrollY") == y and not page.query_selector(".wjc-credit")
+        page.reload()
+        page.wait_for_selector('.guide-program[href="#/pgame/3"]')
+        kept = page.evaluate(boxes), page.evaluate(shown)
+    finally:
+        page.evaluate("localStorage.removeItem('channel')")
+    return (f"off {start}, juniors {juniors}, both {both}, still {still}, kept {kept}",
+            start == ("false,false", "1,2") and juniors and both and still and kept == ("true,false", "1,3"))
+
+
 PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check), ("#/settings", "manual house lights", manual_lights_check), ("#/channel", "Heat Check action", heat_action_check),
-        ("#/report", "stalled request", stalled_check), ("#/channel", "guide refresh", guide_refresh_check), ("#/channel", "guide wording", guide_words_check), ("#/channel", "guide controls", guide_controls_check)]
+        ("#/report", "stalled request", stalled_check), ("#/channel", "guide refresh", guide_refresh_check), ("#/channel", "guide wording", guide_words_check), ("#/channel", "guide controls", guide_controls_check),
+        ("#/channel", "guide teams", guide_teams_check)]
 
 # ---- the checks (the same in both apps) ---------------------------------------------------------------------------
 OPEN_MS, SETTLE_MS, STILL_MS, STILL_PX, PILL_PX = 8000, 3200, 800, 1, 2

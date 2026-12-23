@@ -1445,7 +1445,7 @@ function heatCheck(games, fav) {
 
 // Guide blocks span a nominal three-hour game window; the feed supplies start times, not broadcast end times.
 const GUIDE_SLOT = 15 * 60000, GUIDE_WINDOW = 12 * GUIDE_SLOT;
-const channelService = g => g.watch?.app || g.watch?.network || g.watch?.links?.[0]?.name || "Listing pending";
+const channelService = g => g.league === WJC ? "World Juniors listings" : g.watch?.app || g.watch?.network || g.watch?.links?.[0]?.name || "Listing pending";
 const channelAccess = g => g.watch?.have === true ? "have" : g.watch?.have === false ? "need" : "unknown";
 const channelAccessLabel = { have: "Your service", need: "Other service", unknown: "Unconfirmed" };
 const channelFavorite = (g, fav) => fav.has(g.away.abbr) || fav.has(g.home.abbr);
@@ -1497,8 +1497,7 @@ function channelLineup(games, fav) {
   }).join("")}</div></section>`;
 }
 
-function channelTimeline(games, fav, over) {
-  if (!games.length) return `<div class="empty">No ${over ? "" : "upcoming "}games match this view.</div>`;
+function channelTimeline(games, fav) {
   const dated = games.filter(g => Number.isFinite(Date.parse(g.start)));
   const undated = games.filter(g => !Number.isFinite(Date.parse(g.start)));
   if (!dated.length) return `<section class="guide-undated"><h2>Start time to be confirmed</h2>${undated.map(g => channelProgram(g, fav)).join("")}</section>`;
@@ -1555,26 +1554,32 @@ function guideRuler(scroller) {
 }
 
 let channelFilter = "all", channelRender = 0, channelTyping = false;
+// The guide's checkboxes, {mine, wjc}: both off until ticked, then remembered on this device.
+const channelPicks = (() => { try { return JSON.parse(localStorage.getItem("channel")) || {}; } catch { return {}; } })();
+const channelMine = () => !!channelPicks.mine && favs().size > 0;
+// Your teams can be in leagues the league switch isn't on. Otherwise it's Tonight's own request, so the two share a copy.
+const channelLeagues = () => withWjc(channelMine() ? ["nhl", "pwhl", ...COLLEGE].filter(lg => [...favs()].some(a => leagueOf(a) === lg)) : shownLeagues());
 async function channelView(date, quiet = false) {
   setNav("channel");
   if (!quiet) showLoading("Loading your guide…");
-  const routeAtStart = location.hash, selection = LEAGUE, render = ++channelRender;
-  const active = () => location.hash === routeAtStart && LEAGUE === selection && channelRender === render;
-  const leagues = withWjc(shownLeagues());
+  const routeAtStart = location.hash, leagues = channelLeagues(), render = ++channelRender;
+  const active = () => location.hash === routeAtStart && channelRender === render && channelLeagues().join() === leagues.join();
   const query = new URLSearchParams({ leagues: leagues.join(",") });
   if (date) query.set("date", date);
   let days;
   try { days = await fast("/api/games/slates?" + query, () => { if (active()) channelView(date, true); }, quiet); }
   catch (e) { if (active()) paint(failed(e), quiet); return; }
-  if (active()) drawChannel(days, date, quiet);
+  if (active()) drawChannel(days, leagues, date, quiet);
 }
 
-function drawChannel(days, date, quiet) {
-  const listed = days.flatMap(d => d.games || []).filter(g => g.league !== WJC && g.state !== "postponed")
+function drawChannel(answer, leagues, date, quiet) {
+  const fav = favs(), mine = channelMine(), juniors = !!ME.wjc && !!channelPicks.wjc;
+  const days = answer.filter((_, i) => juniors || leagues[i] !== WJC);   // unticked, its days don't steer the arrows either
+  const listed = days.flatMap(d => d.games || []).filter(g => g.state !== "postponed" && (!mine || g.league === WJC || channelFavorite(g, fav)))
     .sort((a, b) => (a.start || "Z").localeCompare(b.start || "Z"));
   // What's still to come; once the whole day is over, what was on.
   const over = listed.length > 0 && listed.every(g => g.state === "final");
-  const games = over ? listed : listed.filter(g => g.state !== "final");
+  const games = over ? listed : listed.filter(g => g.state !== "final" || spoilerHidden(g));   // dropping a hidden game would say it's over
   const available = games.filter(g => channelAccess(g) === "have");
   const uncertain = games.filter(g => channelAccess(g) === "unknown");
   const visible = channelFilter === "all" ? games : channelFilter === "have" ? available : uncertain;
@@ -1585,24 +1590,31 @@ function drawChannel(days, date, quiet) {
     const service = channelService(g);
     missing.set(service, (missing.get(service) || 0) + 1);
   }
-  const fav = favs();
   const was = quiet ? view.querySelector(".guide-scroll") : null, ruler = was?.scrollLeft > 1 ? guideRuler(was) : null;
   const leftTime = ruler ? ruler.from + was.scrollLeft / ruler.px : null;
   if (!quiet) channelTyping = false;
-  paint(`<div class="channel-page"><header class="guide-header"><div><h1>My Hockey Channel</h1><p class="muted">${over ? "All games finished" : `${available.length} available · ${uncertain.length} unconfirmed`}</p></div>
+  paint(`<div class="channel-page"><header class="guide-header"><div><h1>My Hockey Channel</h1><p class="muted">${over && !listed.some(spoilerHidden) ? "All finished" : `${available.length} available · ${uncertain.length} unconfirmed`}</p></div>
     <div class="guide-date"><div class="guide-date-label">${day.date ? esc(fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" })) : "TV guide"}</div>
       <div class="dh-arrows">${day.prev ? `<a href="#/channel/${day.prev}" aria-label="Previous day">←</a>` : ""}${day.next ? `<a href="#/channel/${day.next}" aria-label="Next day">→</a>` : ""}</div></div></header>
     <div class="card channel-controls guide-controls"><label>Show <select id="channel-filter">
       <option value="all"${channelFilter === "all" ? " selected" : ""}>All games</option>
       <option value="have"${channelFilter === "have" ? " selected" : ""}>My services</option>
       <option value="unknown"${channelFilter === "unknown" ? " selected" : ""}>Unconfirmed listings</option>
-    </select></label><label>Pick a date <input id="channel-date" type="date" min="2000-01-01" max="2099-12-31" value="${esc(day.date || isoDay())}"></label><a href="#/channel">Today</a><a href="#/settings">Manage services</a></div>
+    </select></label>${fav.size ? `<label class="guide-check"><input type="checkbox" data-channel="mine"${mine ? " checked" : ""}>My teams only</label>` : ""}${
+      ME.wjc ? `<label class="guide-check"><input type="checkbox" data-channel="wjc"${juniors ? " checked" : ""}>World Juniors</label>` : ""}<label>Pick a date <input id="channel-date" type="date" min="2000-01-01" max="2099-12-31" value="${esc(day.date || isoDay())}"></label><a href="#/channel">Today</a><a href="#/settings">Manage services</a></div>
     ${days.some(d => d.unavailable) ? '<p class="muted">Some league listings are unavailable right now.</p>' : ""}
     ${over || channelFilter === "unknown" ? "" : channelLineup(games, fav)}
-    ${channelTimeline(visible, fav, over)}
+    ${visible.length ? channelTimeline(visible, fav) : `<div class="empty">${mine && !listed.length ? "None of your teams play this day." : `No ${over ? "" : "upcoming "}games match this view.`}</div>`}
+    ${visible.some(g => g.league === WJC) ? wjcCredit() : ""}
     ${missing.size ? `<details class="card channel-coverage"><summary>More games with other services</summary>${[...missing].sort((a, b) => b[1] - a[1]).map(([name, count]) => `<div><b>${esc(name)}</b><span>${count} additional game${count === 1 ? "" : "s"}</span></div>`).join("")}<p class="muted small">Listed broadcasts for this day. Coverage can change.</p></details>` : ""}</div>`, quiet);
   const on = listen();
-  view.querySelector("#channel-filter").addEventListener("change", e => { channelFilter = e.target.value; drawChannel(days, date, true); }, on);
+  view.querySelector("#channel-filter").addEventListener("change", e => { channelFilter = e.target.value; drawChannel(answer, leagues, date, true); }, on);
+  view.querySelectorAll("[data-channel]").forEach(tick => tick.addEventListener("change", () => {
+    channelPicks[tick.dataset.channel] = tick.checked;
+    try { localStorage.setItem("channel", JSON.stringify(channelPicks)); } catch { /* this visit only */ }
+    if (channelLeagues().join() === leagues.join()) drawChannel(answer, leagues, date, true);
+    else channelView(date, true);   // your teams play in other leagues than the ones on screen
+  }, on));
   // Browsers report every digit typed as a new date, so typing waits for Enter or leaving the box. A picked day goes at once.
   const box = view.querySelector("#channel-date"), shown = box.value;
   const go = () => {
