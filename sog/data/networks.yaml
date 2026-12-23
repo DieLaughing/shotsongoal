@@ -91,3 +91,38 @@ canada:
     TVAS2:   { app: "TVA Sports 2",       services: [tva], french: true }
     TVAS-D:  { app: "TVA Sports Direct",  services: [tva], french: true }
   out_of_market: { app: "Sportsnet+ Premium", services: [snplus_premium] }
+
+# PWHL channels, by the names on the league's own schedule page (sog/pwhl.py fetch_tv). In the US every game also streams
+# free on the league's YouTube channel and thepwhl.com, so those lead; in Canada it's only what's listed.
+pwhl:
+  streams:
+    - { name: YouTube,     url: "https://www.youtube.com/@thepwhlofficial" }
+    - { name: thepwhl.com, url: "https://www.thepwhl.com/en" }
+  us:   # national channels first, then each team's local ones
+    ION:                  ION
+    Scripps Fast Channel: Scripps Sports Network
+    NESN:                 NESN (Boston)
+    NESN+:                NESN+ (Boston)
+    TV38:                 TV38 (Boston)
+    MSG:                  MSG (New York)
+    MSG2:                 MSG2 (New York)
+    MSGSN:                MSGSN (New York)
+    FOX 5+:               FOX 5+ (New York)
+    FOX 9+:               FOX 9+ (Minnesota)
+    FOX 13+:              FOX 13+ (Seattle)
+    KONG:                 KONG (Seattle)
+    KPIX+:                KPIX+ (Bay Area)
+    The Spot (Detroit 20): The Spot (Detroit)
+    The Spot (Vegas 34):  The Spot (Vegas)
+  ca:
+    CBC:               { app: CBC Gem, url: "https://gem.cbc.ca/pwhl-on-cbc", free: true }
+    TSN:               { app: TSN, services: [tsn] }
+    Sportsnet:         { app: Sportsnet, services: [sn_tv, snplus, snplus_premium] }
+    Sportsnet One:     { app: Sportsnet One, services: [sn_tv, snplus, snplus_premium] }
+    Sportsnet 360:     { app: Sportsnet 360, services: [sn_tv, snplus, snplus_premium] }
+    Sportsnet Pacific: { app: Sportsnet Pacific, services: [sn_tv, snplus, snplus_premium] }
+    Sportsnet Ontario: { app: Sportsnet Ontario, services: [sn_tv, snplus, snplus_premium] }
+    Sportsnet East:    { app: Sportsnet East, services: [sn_tv, snplus, snplus_premium] }
+    Prime Video (CA):  { app: Prime Video, services: [prime_ca] }
+    Radio Canada (FR): { app: Radio-Canada, url: "https://ici.radio-canada.ca/tele", free: true, french: true }
+    RDS (FR):          { app: RDS, services: [rds], french: true }

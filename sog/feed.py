@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import moneypuck, ncaa, nhl, odds, pwhl, weather, wire, wjc
+from . import moneypuck, ncaa, nhl, odds, pwhl, watch, weather, wire, wjc
 from .teams import COLLEGE_INFO, TEAMS as NHL_TEAMS
 from .db import Store, parse_iso
 
@@ -43,6 +43,8 @@ INSIDER_TTL = timedelta(minutes=2)    # Bluesky: rumours move fast
 WIRE_POLL = 120
 WJC_POLL = 600                        # seconds between reads of the World Juniors article while the tournament shows
 WJC_KEEP = timedelta(days=60)
+PWHL_TV_POLL = 6 * 3600               # seconds between reads of the PWHL's TV listings (a 2 MB page)
+PWHL_TV_KEEP = timedelta(days=60)
 WIRE_MAX_AGE = timedelta(days=30)
 PWHL_LIVE = timedelta(seconds=15)     # PWHL scoreboard while a game is on or about to start
 PWHL_IDLE = timedelta(minutes=30)     # ... and otherwise
@@ -816,8 +818,19 @@ class Feed:
             self.store.put(f"wjc:{year}", games, WJC_KEEP)
             self.store.put(f"wjc:seen:{year}", read, WJC_KEEP)
 
+    async def refresh_pwhl_tv(self) -> None:
+        """Read the PWHL's TV listings. A page with none (redesigned, off-season) leaves the saved copy."""
+        tv = await pwhl.fetch_tv()
+        if not any(tv.values()):
+            log.warning("PWHL TV listings: none on the page; keeping the saved copy")
+            return
+        known = watch.config()["pwhl"]
+        if new := {n for names in tv.values() for n in names} - set(known["us"]) - set(known["ca"]):
+            log.warning("PWHL TV listings: channels missing from networks.yaml: %s", ", ".join(sorted(new)))
+        self.store.put("pwhl:tv", tv, PWHL_TV_KEEP)
+
     async def _background_loop(self) -> None:
-        last_standings = last_wire = last_career = last_fights = last_odds = last_players = last_wjc = 0.0
+        last_standings = last_wire = last_career = last_fights = last_odds = last_players = last_wjc = last_tv = 0.0
         last_detail: dict[int, float] = {}
         while True:
             started = time.time()
@@ -872,6 +885,12 @@ class Feed:
                         await self.refresh_wjc()
                     except Exception as exc:   # Wikipedia down: the saved copy stays, the rest of the pass carries on
                         log.warning("World Juniors refresh failed: %r", exc)
+                if now - last_tv >= PWHL_TV_POLL:
+                    last_tv = now
+                    try:
+                        await self.refresh_pwhl_tv()
+                    except Exception as exc:   # the saved listings stay, and US games always have YouTube
+                        log.warning("PWHL TV listings failed: %r", exc)
                 if now - last_players >= 3600 and not self.busy:   # search index + MoneyPuck, quiet times only
                     last_players = now
                     self.refresh_later("search:index", self.search_index)

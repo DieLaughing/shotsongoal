@@ -6,7 +6,9 @@ prefix (PW-BOS) because codes like BOS, MTL, SEA and VAN exist in both leagues.
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import re
 from datetime import datetime, timezone
 
 from curl_cffi.requests import AsyncSession
@@ -16,6 +18,7 @@ from .nhl import ORDINAL
 FEED = "https://lscluster.hockeytech.com/feed/index.php"
 PARAMS = {"key": "446521baf8c38984", "client_code": "pwhl", "fmt": "json", "lang": "en"}
 WHERE_TO_WATCH = "https://www.thepwhl.com/en/where-to-watch"
+SCHEDULE = "https://www.thepwhl.com/en/schedule"
 TICKETS = "https://www.thepwhl.com/en/tickets"  # until the feed fills in each game's TicketUrl
 PREFIX = "PW-"
 _session: AsyncSession | None = None
@@ -29,6 +32,37 @@ async def get(**params) -> dict:
     r.raise_for_status()
     text = r.text.strip()
     return json.loads(text[1:-1] if text.startswith("(") else text)  # some views answer as JSONP "(...)"
+
+
+async def fetch_tv() -> dict[str, list[str]]:
+    """Every game's TV channels, from the league's schedule page (the stats feed lists none): 2 MB, so read rarely."""
+    global _session
+    if _session is None:
+        _session = AsyncSession(impersonate="chrome", timeout=25)
+    r = await _session.get(SCHEDULE)
+    r.raise_for_status()
+    return await asyncio.to_thread(parse_tv, r.text)
+
+
+def parse_tv(page: str) -> dict[str, list[str]]:
+    """{game id: [channel, ...]} from the data the page carries for its own script. The YouTube channel numbers and "More
+    Ways to Watch" are left out: every US game has those."""
+    found = re.search(r'<script id="vike_pageContext"[^>]*>(.*?)</script>', page, re.S)
+    if not found:
+        raise ValueError("no schedule data in the page")
+    out = {}
+    for block in json.loads(found[1])["props"]["pageData"]["content"]:
+        for day in (block.get("schedule_block") or {}).get("schedule") or []:
+            for g in day.get("games") or []:
+                names = [(b.get("title") or "").removeprefix("Broadcaster - ").strip() for b in g.get("broadcasters") or []]
+                out[str(g["game_id"])] = [n for n in names if n and n != "More Ways to Watch" and not n.lower().startswith("youtube")]
+    return out
+
+
+def listed(store, game_id: int) -> list[str]:
+    """The saved channels of one game (Feed.refresh_pwhl_tv keeps them)."""
+    hit = store.get("pwhl:tv")
+    return hit["data"].get(str(game_id), []) if hit else []
 
 
 def key(code: str) -> str:

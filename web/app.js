@@ -309,7 +309,7 @@ function statusCell(g) {
 function watchLine(w, game) {
   if (!w || game.state === "final") return "";
   if (!w.network && !(w.links || []).length) return `<div class="watch"><span>${esc(w.why)}</span></div>`;
-  const pill = w.have === true ? `<span class="pill have">You have it</span>`
+  const pill = w.free ? "" : w.have === true ? `<span class="pill have">You have it</span>`   // free: the why says so
     : w.have === false ? `<span class="pill need">Not in your services</span>` : "";
   const links = w.links || [];
   const app = links.length
@@ -324,7 +324,7 @@ function watchLine(w, game) {
 function watchBlock(g, report) {
   const w = g.watch, links = g.state !== "final" ? w?.links || [] : [];
   const ctx = w && g.state !== "final" ? [!links.length && (w.app || w.network) ? `<b>${esc(w.app || w.network)}</b>` : "", esc(w.why || "")].filter(Boolean).join(" · ") : "";
-  const pill = !w || g.state === "final" ? "" : w.have === true ? `<span class="pill have">You have it</span>`
+  const pill = !w || w.free || g.state === "final" ? "" : w.have === true ? `<span class="pill have">You have it</span>`
     : w.have === false ? `<span class="pill need">Not in your services</span>` : "";
   const btns = [
     ...links.map((l, i) => `<a class="btn${i ? "" : " primary"}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`),
@@ -443,7 +443,7 @@ function cardWatch(w, g) {
   const name = links.length ? links.map(l => `<a class="app" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join(`<span>or</span>`)
     : w.app || w.network ? `<span class="app">${esc(w.app || w.network)}</span>` : "";
   if (!name) return w.why ? `<div class="watch"><span>${esc(w.why)}</span></div>` : "";
-  const have = w.have === true ? `<span class="ok">✓ You have it</span>` : w.have === false ? `<span class="no">Not in your services</span>` : "";
+  const have = w.have === true ? `<span class="ok">✓ ${w.free ? "Free" : "You have it"}</span>` : w.have === false ? `<span class="no">Not in your services</span>` : "";
   return `<div class="watch">${name}${have}</div>`;
 }
 
@@ -1064,7 +1064,7 @@ function heroCard(c, live) {
   }
   const w = g && g.state !== "final" ? g.watch : null;
   const wl = w?.links?.[0];
-  const wtext = w && (w.network || w.app) ? `${esc(wl ? wl.name : w.network || w.app)}${wl ? " ↗" : ""}${w.have === true ? " · you have it" : w.have === false ? " · not in your services" : ""}` : "";
+  const wtext = w && (w.network || w.app) ? `${esc(wl ? wl.name : w.network || w.app)}${wl ? " ↗" : ""}${w.free ? " · free" : w.have === true ? " · you have it" : w.have === false ? " · not in your services" : ""}` : "";
   const watch = !wtext ? "" : wl ? `<a class="chip strong" href="${esc(wl.url)}" target="_blank" rel="noopener">${wtext}</a>` : `<span class="chip strong">${wtext}</span>`;
   const st = c.standing;
   const chips = hide ? watch : [watch,
@@ -1463,7 +1463,7 @@ function channelProgram(g, fav, start, lane) {
   const position = Number.isInteger(start) ? `grid-column:${start + 2}/span 12;grid-row:${lane + 1};` : "";
   return `<a class="guide-program ${channelAccess(g)}${favorite ? " favorite" : ""}" href="${gameHref(g)}" style="${position}--team:${esc(color)}">
     <span class="guide-program-meta"><span class="${!hidden && g.state === "live" ? "live" : ""}">${esc(state)}</span><span>${esc(LEAGUE_NAME[g.league || "nhl"] || "Hockey")}</span>${!Number.isInteger(start) ? `<span>${esc(channelService(g))}</span>` : ""}${favorite ? '<span class="guide-favorite" aria-label="Favorite team">★</span>' : ""}</span>
-    ${channelMatchup(g)}</a>`;
+    ${channelMatchup(g)}${g.watch?.tv?.length ? `<span class="guide-program-tv">Also on ${esc(g.watch.tv.join(", "))}</span>` : ""}</a>`;
 }
 
 function channelLineup(games, fav) {
@@ -1492,7 +1492,7 @@ function channelLineup(games, fav) {
       ${channelMatchup(g)}
       ${live ? `<span class="guide-pick-status">${esc(status)}</span>` : ""}
       <span class="guide-pick-reason">${esc(reason)}</span>
-      <span class="guide-pick-service">${esc(channelService(g))} · Available <span aria-hidden="true">→</span></span>
+      <span class="guide-pick-service">${esc(channelService(g))} · ${g.watch.free ? "Free" : "Available"} <span aria-hidden="true">→</span></span>
     </a>`;
   }).join("")}</div></section>`;
 }
@@ -1533,7 +1533,7 @@ function channelTimeline(games, fav) {
     }
     const links = [...station.links].slice(0, 2);
     return `<div class="guide-row"><div class="guide-station ${station.access}" style="grid-row:1/span ${ends.length}">
-      <b>${esc(station.name)}</b><small>${esc(channelAccessLabel[station.access])}</small>
+      <b>${esc(station.name)}</b><small>${station.games[0].watch?.free ? "Free" : esc(channelAccessLabel[station.access])}</small>
       ${links.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name === station.name && station.access === "have" ? "Watch" : name === station.name && station.name.toLowerCase().includes("listings") ? "Listings" : name)} ↗</a>`).join("")}
       </div>${hourLines(ends.length)}${programs.join("")}</div>`;
   };

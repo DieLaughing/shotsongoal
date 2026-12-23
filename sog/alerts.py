@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from . import holiday, home, nhl, social, spoilers, teams, watch, wrapped
+from . import holiday, home, nhl, pwhl, social, spoilers, teams, watch, wrapped
 from .db import Store
 from .push import Pusher
 
@@ -204,7 +204,8 @@ class Alerts:
                     continue  # spoiler-free: puck drop still comes, the score never does
                 body = e["body"]
                 if e["kind"] == "start" and e["game"].get("league") == "pwhl":
-                    body = "Where to watch: thepwhl.com"
+                    w = watch.pwhl(pwhl.listed(self.store, e["game"]["id"]), settings.get("services"), settings.get("country"))
+                    body = f"Watch: {w['app']} · {w['why']}" if w else "Where to watch: thepwhl.com"
                 elif e["kind"] == "start" and e["game"].get("networks"):
                     body = f"Watch: {' or '.join(e['game']['networks'][:2])}"
                 elif e["kind"] == "start":

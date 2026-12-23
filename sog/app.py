@@ -481,6 +481,7 @@ def admin_delete_invite(code: str):
 
 
 # ---- hockey ----------------------------------------------------------------------------
+# A PWHL game in Canada with no Canadian channel listed.
 PWHL_WATCH = {"network": None, "app": "PWHL listings", "why": "Streams and TV vary by game",
               "service": None, "have": None, "url": pwhl.WHERE_TO_WATCH,
               "links": [{"name": "Where to watch (PWHL)", "url": pwhl.WHERE_TO_WATCH}]}
@@ -490,7 +491,7 @@ def _with_watch(games: list[dict], s: dict) -> list[dict]:
     have = s.get("services") if "services" in s else None
     for g in games:
         if g.get("league") == "pwhl":
-            g["watch"] = dict(PWHL_WATCH)  # the feed lists no broadcasters; the league's page does
+            g["watch"] = watch.pwhl(pwhl.listed(store, g["id"]), have, s.get("country")) or dict(PWHL_WATCH)
             continue
         if g.get("league") in ncaa.LEAGUES:
             g["watch"] = watch.college(g, have, s.get("country"))

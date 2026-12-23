@@ -125,6 +125,32 @@ def college(game: dict, have: list[str] | None = None, country: str | None = Non
             "links": links[:2]}
 
 
+# ---- PWHL ----------------------------------------------------------------------------------------
+def pwhl(listed: list[str] | None = None, have: list[str] | None = None, country: str | None = None) -> dict | None:
+    """A PWHL game, from the channels the league's schedule lists for it (names in networks.yaml `pwhl`). In the US it's
+    always free on YouTube and thepwhl.com, with the TV channels named beside them. In Canada it's the listed channel you
+    have, English before French; None when nothing Canadian is listed."""
+    cfg, listed = config()["pwhl"], listed or []
+    if country != "CA":
+        tv = [name for title, name in cfg["us"].items() if title in listed]
+        first = cfg["streams"][0]
+        return {"network": first["name"], "app": first["name"], "service": None, "have": True, "free": True, "tv": tv,
+                "why": f"Free · TV: {', '.join(tv)}" if tv else "Free", "url": first["url"], "links": cfg["streams"]}
+    nets = sorted((cfg["ca"][n] for n in listed if n in cfg["ca"]), key=lambda n: bool(n.get("french")))
+    if not nets:
+        return None
+    mine = lambda n: n.get("free") or set(n.get("services") or []) & set(have or [])  # noqa: E731
+    best = next((n for n in nets if mine(n)), nets[0])
+    carried = best.get("services") or []
+    service = next((x for x in carried if x in (have or [])), carried[0] if carried else None)
+    url = best.get("url") or config()["canada"]["services"][service]["url"]
+    tv, free = [n["app"] for n in nets if n is not best], bool(best.get("free"))
+    return {"network": best["app"], "app": best["app"], "service": service, "free": free, "tv": tv,
+            "have": True if free else None if have is None else bool(mine(best)),
+            "why": " · ".join((["Free"] if free else []) + ([f"Also on {', '.join(tv)}"] if tv else [])) or "Listed by the PWHL",
+            "url": url, "links": [{"name": best["app"], "url": url}]}
+
+
 # ---- Canada --------------------------------------------------------------------------------------
 def _ca_result(network: str | None, info: dict, why: str, have: set[str]) -> dict:
     svcs = config()["canada"]["services"]

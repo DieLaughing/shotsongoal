@@ -28,6 +28,12 @@
   link: "#/channel"
 
 - date: 2026-12-22
+  kind: improved
+  title: "Where to watch every PWHL game"
+  text: "In the US every PWHL game is free on YouTube and thepwhl.com, and now it says so, with the TV channels beside it: ION, Scripps Sports Network, or your local one. In Canada you see the channel the league lists, like Prime Video, TSN or CBC."
+  link: "#/channel"
+
+- date: 2026-12-22
   kind: new
   title: "Hockey Passport"
   text: "Log completed games you watched on TV or attended in person, and see your private viewing journal and stats."
