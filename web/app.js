@@ -146,18 +146,28 @@ function showDown(v) {
   }).join("")}</div><a href="#/report">Tell us</a></div>` : "";
 }
 
-const GET_PENDING = new Map();
+// Reads under way: {path, at, stale, answer}. Overlapping reads of one path share a download, but a connection can hang
+// without ever failing (the phone changed networks, or slept), so a read is only shared for its first SHARE_MS. After
+// that whoever joined it sends their own, and takes whichever answers first.
+const READS = new Set(), SHARE_MS = 3000;
 function api(path, opts = {}) {
   if (opts.method && opts.method !== "GET") return requestApi(path, opts);
-  if (GET_PENDING.has(path)) return GET_PENDING.get(path);
-  const pending = requestApi(path, opts, () => GET_PENDING.get(path) === pending);
-  GET_PENDING.set(path, pending);
-  const clear = () => { if (GET_PENDING.get(path) === pending) GET_PENDING.delete(path); };
-  pending.then(clear, clear);
-  return pending;
+  const now = Date.now(), under = [...READS].find(r => r.path === path && !r.stale && now - r.at < SHARE_MS);
+  if (under) return joinRead(under, () => api(path, opts), under.at + SHARE_MS - now);
+  const read = { path, at: now, stale: false };
+  READS.add(read);
+  read.answer = requestApi(path, opts, read).finally(() => READS.delete(read));
+  return read.answer;
+}
+function joinRead(read, again, wait) {
+  return new Promise((resolve, reject) => {
+    let asked = false;
+    const timer = setTimeout(() => { asked = true; again().then(resolve, reject); }, wait);
+    read.answer.then(d => { clearTimeout(timer); resolve(d); }, e => { if (!asked) { clearTimeout(timer); reject(e); } });
+  });
 }
 
-async function requestApi(path, opts, current = () => true) {
+async function requestApi(path, opts, read) {
   const r = await fetch(path, { headers: { Accept: "application/json", "Content-Type": "application/json" }, ...opts });
   if (PI_DOWN(r.status)) goOffline();
   showDown(r.headers.get("X-Down"));
@@ -170,11 +180,11 @@ async function requestApi(path, opts, current = () => true) {
   const data = await r.json();
   if (!opts.method || opts.method === "GET") {
     // A completed write invalidated this read while it was in flight. Join the new read rather than returning old data.
-    if (!current()) return api(path, opts);
+    if (read?.stale) return api(path, opts);
     GET_CACHE.set(path, { at: Date.now(), data });
   }
   else dropCopies(path, data);
-  if (path === "/api/me" && current()) settingsOnServer = data.settings;
+  if (path === "/api/me") settingsOnServer = data.settings;
   return data;
 }
 
@@ -204,7 +214,8 @@ function dropCopies(path, data) {
     settingsOnServer = data;
   }
   if (!drops) { GET_CACHE.clear(); drops = ["/"]; }
-  for (const cache of [GET_CACHE, GET_PENDING]) for (const k of cache.keys()) if (drops.some(p => k.startsWith(p))) cache.delete(k);
+  for (const k of GET_CACHE.keys()) if (drops.some(p => k.startsWith(p))) GET_CACHE.delete(k);
+  for (const r of READS) if (drops.some(p => r.path.startsWith(p))) r.stale = true;
   if (drops.some(p => "/api/myteams".startsWith(p))) myTeams = { at: 0, data: null };   // their own short-lived copies
   if (drops.some(p => "/api/hidden".startsWith(p))) hiddenCache = { at: 0, list: [] };
 }
@@ -1394,7 +1405,7 @@ function heatChoice(games, fav) {
       const sameTeam = last.team === previous.team;
       if (ago != null && ago >= 0 && ago <= 300 && gap != null && gap >= 0 && gap <= 180) {
         score += 4;
-        const span = gap < 60 ? "less than a minute" : `${Math.ceil(gap / 60)} minutes`;
+        const span = gap < 60 ? "less than a minute" : gap === 60 ? "a minute" : `${Math.ceil(gap / 60)} minutes`;
         reasons.push(sameTeam ? `${last.team} scored twice in ${span}` : `Two goals in ${span}`);
       } else if (sameTeam && (ago == null || (ago >= 0 && ago <= 300))) {
         score += 3;
@@ -1446,7 +1457,7 @@ function channelMatchup(g) {
 function channelProgram(g, fav, start, lane) {
   const hidden = spoilerHidden(g), favorite = channelFavorite(g, fav);
   const startTime = g.start && Number.isFinite(Date.parse(g.start)) ? time(g.start) : "Time TBD";
-  const state = hidden ? "Hidden · " + startTime : g.state === "live" ? "Live · " + startTime : startTime;
+  const state = (hidden ? "Hidden · " : { live: "Live · ", final: "Final · " }[g.state] || "") + startTime;   // never a score: this is a guide
   const side = fav.has(g.away.abbr) ? g.away : g.home;
   const color = TEAMS[side.abbr]?.color || "#68798b";
   const position = Number.isInteger(start) ? `grid-column:${start + 2}/span 12;grid-row:${lane + 1};` : "";
@@ -1474,7 +1485,8 @@ function channelLineup(games, fav) {
     const label = hot ? "Heat Check" : favorite ? "Your team" : "Viewing schedule";
     const teams = [g.away, g.home].filter(t => fav.has(t.abbr)).map(t => t.name || teamName(t.abbr));
     const reason = hot ? [...heat.reasons, ...(favorite ? [`You follow ${teams.join(" and ")}`] : [])].join(" · ") : favorite ? `You follow ${teams.join(" and ")}.` : i ? "Fits after your earlier pick." : picks.length > 1 ? "Fits before your later pick." : "Next available start on your services.";
-    const status = live ? [g.period === "SO" ? "Shootout" : g.period, g.clock && g.period !== "SO" ? g.clock + " left" : "", g.away.score != null && g.home.score != null ? `${g.away.score}–${g.home.score}` : ""].filter(Boolean).join(" · ") : time(g.start);
+    const clock = g.intermission ? `${g.period} INT` : g.period === "SO" ? "Shootout" : [g.period, g.clock && g.clock + " left"].filter(Boolean).join(" · ");
+    const status = live ? [clock, g.away.score != null && g.home.score != null ? `${g.away.score}–${g.home.score}` : ""].filter(Boolean).join(" · ") : time(g.start);
     return `<a class="guide-pick card" href="${gameHref(g)}">
       <span class="guide-pick-top"><b class="${live ? "live" : ""}">${live ? "Live" : esc(time(g.start))}</b><span>${esc(label)}</span></span>
       ${channelMatchup(g)}
@@ -1485,8 +1497,8 @@ function channelLineup(games, fav) {
   }).join("")}</div></section>`;
 }
 
-function channelTimeline(games, fav) {
-  if (!games.length) return '<div class="empty">No upcoming games match this view.</div>';
+function channelTimeline(games, fav, over) {
+  if (!games.length) return `<div class="empty">No ${over ? "" : "upcoming "}games match this view.</div>`;
   const dated = games.filter(g => Number.isFinite(Date.parse(g.start)));
   const undated = games.filter(g => !Number.isFinite(Date.parse(g.start)));
   if (!dated.length) return `<section class="guide-undated"><h2>Start time to be confirmed</h2>${undated.map(g => channelProgram(g, fav)).join("")}</section>`;
@@ -1528,14 +1540,21 @@ function channelTimeline(games, fav) {
   };
   return `<section class="channel-guide">
     <div class="guide-title"><h2>Broadcast guide</h2><div class="guide-scroll-buttons"><button class="btn small" type="button" data-guide-scroll="-1" aria-label="Earlier times">←</button><button class="btn small" type="button" data-guide-scroll="1" aria-label="Later times">→</button></div></div>
-    <div class="guide-scroll card" tabindex="0" aria-label="Broadcast schedule, scroll horizontally for later times"><div class="guide-grid" style="--slots:${slots}">
+    <div class="guide-scroll card" tabindex="0" aria-label="Broadcast schedule, scroll horizontally for later times"><div class="guide-grid" data-from="${origin}" style="--slots:${slots}">
       <div class="guide-clock"><div class="guide-station">Service</div>${clock}</div>${rows.map(stationRow).join("")}
     </div></div><p class="guide-note muted small">Times are local. Blocks show approximate three-hour viewing windows. Actual game start times appear on each block.</p>
     ${undated.length ? `<div class="guide-undated"><h2>Start time to be confirmed</h2>${undated.map(g => channelProgram(g, fav)).join("")}</div>` : ""}
   </section>`;
 }
 
-let channelFilter = "all", channelRender = 0;
+// The guide's ruler starts at the first game shown, so a filter or a final horn can move it. Its scroll is kept as a time.
+function guideRuler(scroller) {
+  const grid = scroller.firstElementChild, clock = grid.querySelector(".guide-clock");
+  const slots = +grid.style.getPropertyValue("--slots"), width = clock.offsetWidth - clock.firstElementChild.offsetWidth;
+  return { from: +grid.dataset.from, px: width / (slots * GUIDE_SLOT) };
+}
+
+let channelFilter = "all", channelRender = 0, channelTyping = false;
 async function channelView(date, quiet = false) {
   setNav("channel");
   if (!quiet) showLoading("Loading your guide…");
@@ -1547,9 +1566,15 @@ async function channelView(date, quiet = false) {
   let days;
   try { days = await fast("/api/games/slates?" + query, () => { if (active()) channelView(date, true); }, quiet); }
   catch (e) { if (active()) paint(failed(e), quiet); return; }
-  if (!active()) return;
-  const games = days.flatMap(d => d.games || []).filter(g => g.league !== WJC && g.state !== "final" && g.state !== "postponed")
+  if (active()) drawChannel(days, date, quiet);
+}
+
+function drawChannel(days, date, quiet) {
+  const listed = days.flatMap(d => d.games || []).filter(g => g.league !== WJC && g.state !== "postponed")
     .sort((a, b) => (a.start || "Z").localeCompare(b.start || "Z"));
+  // What's still to come; once the whole day is over, what was on.
+  const over = listed.length > 0 && listed.every(g => g.state === "final");
+  const games = over ? listed : listed.filter(g => g.state !== "final");
   const available = games.filter(g => channelAccess(g) === "have");
   const uncertain = games.filter(g => channelAccess(g) === "unknown");
   const visible = channelFilter === "all" ? games : channelFilter === "have" ? available : uncertain;
@@ -1561,25 +1586,42 @@ async function channelView(date, quiet = false) {
     missing.set(service, (missing.get(service) || 0) + 1);
   }
   const fav = favs();
-  const scrollLeft = quiet ? view.querySelector(".guide-scroll")?.scrollLeft || 0 : 0;
-  paint(`<div class="channel-page"><header class="guide-header"><div><h1>My Hockey Channel</h1><p class="muted">${available.length} available · ${uncertain.length} unconfirmed</p></div>
+  const was = quiet ? view.querySelector(".guide-scroll") : null, ruler = was?.scrollLeft > 1 ? guideRuler(was) : null;
+  const leftTime = ruler ? ruler.from + was.scrollLeft / ruler.px : null;
+  if (!quiet) channelTyping = false;
+  paint(`<div class="channel-page"><header class="guide-header"><div><h1>My Hockey Channel</h1><p class="muted">${over ? "All games finished" : `${available.length} available · ${uncertain.length} unconfirmed`}</p></div>
     <div class="guide-date"><div class="guide-date-label">${day.date ? esc(fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" })) : "TV guide"}</div>
       <div class="dh-arrows">${day.prev ? `<a href="#/channel/${day.prev}" aria-label="Previous day">←</a>` : ""}${day.next ? `<a href="#/channel/${day.next}" aria-label="Next day">→</a>` : ""}</div></div></header>
     <div class="card channel-controls guide-controls"><label>Show <select id="channel-filter">
       <option value="all"${channelFilter === "all" ? " selected" : ""}>All games</option>
       <option value="have"${channelFilter === "have" ? " selected" : ""}>My services</option>
       <option value="unknown"${channelFilter === "unknown" ? " selected" : ""}>Unconfirmed listings</option>
-    </select></label><label>Pick a date <input id="channel-date" type="date" value="${esc(day.date || isoDay())}"></label><a href="#/channel">Today</a><a href="#/settings">Manage services</a></div>
+    </select></label><label>Pick a date <input id="channel-date" type="date" min="2000-01-01" max="2099-12-31" value="${esc(day.date || isoDay())}"></label><a href="#/channel">Today</a><a href="#/settings">Manage services</a></div>
     ${days.some(d => d.unavailable) ? '<p class="muted">Some league listings are unavailable right now.</p>' : ""}
-    ${channelFilter === "unknown" ? "" : channelLineup(games, fav)}
-    ${channelTimeline(visible, fav)}
+    ${over || channelFilter === "unknown" ? "" : channelLineup(games, fav)}
+    ${channelTimeline(visible, fav, over)}
     ${missing.size ? `<details class="card channel-coverage"><summary>More games with other services</summary>${[...missing].sort((a, b) => b[1] - a[1]).map(([name, count]) => `<div><b>${esc(name)}</b><span>${count} additional game${count === 1 ? "" : "s"}</span></div>`).join("")}<p class="muted small">Listed broadcasts for this day. Coverage can change.</p></details>` : ""}</div>`, quiet);
   const on = listen();
-  view.querySelector("#channel-filter").addEventListener("change", e => { channelFilter = e.target.value; channelView(date); }, on);
-  view.querySelector("#channel-date").addEventListener("change", e => { if (e.target.value) location.hash = "#/channel/" + e.target.value; }, on);
+  view.querySelector("#channel-filter").addEventListener("change", e => { channelFilter = e.target.value; drawChannel(days, date, true); }, on);
+  // Browsers report every digit typed as a new date, so typing waits for Enter or leaving the box. A picked day goes at once.
+  const box = view.querySelector("#channel-date"), shown = box.value;
+  const go = () => {
+    channelTyping = false;
+    if (!box.value || !box.validity.valid) box.value = shown;
+    else if (box.value !== shown) location.hash = "#/channel/" + box.value;
+  };
+  box.addEventListener("keydown", e => {
+    if (e.key === "Enter") go();
+    else if (!e.altKey && /^(\d|Arrow(Up|Down)|Backspace|Delete)$/.test(e.key)) channelTyping = true;
+  }, on);
+  box.addEventListener("change", () => { if (!channelTyping) go(); }, on);
+  box.addEventListener("blur", go, on);
   const scroller = view.querySelector(".guide-scroll");
   if (scroller) {
-    scroller.scrollLeft = scrollLeft;
+    if (leftTime != null) {
+      const now = guideRuler(scroller), left = Math.max(0, (leftTime - now.from) * now.px);
+      if (Math.abs(left - scroller.scrollLeft) >= 1) scroller.scrollLeft = left;
+    }
     const previous = view.querySelector('[data-guide-scroll="-1"]'), next = view.querySelector('[data-guide-scroll="1"]');
     const buttons = () => {
       previous.disabled = scroller.scrollLeft < 2;
@@ -1593,9 +1635,10 @@ async function channelView(date, quiet = false) {
       if (button) scroller.scrollBy({ left: Number(button.dataset.guideScroll) * Math.max(120, scroller.clientWidth - 150), behavior: motionOn() ? "smooth" : "instant" });
     }, on);
   }
-  if (!date || date === isoDay()) {
-    if (games.some(g => g.state === "live" || (g.state === "pre" && Date.parse(g.start) >= Date.now() && Date.parse(g.start) - Date.now() < 30 * 60000)))
-      autoRefresh(q => channelView(date, q), LIVE_REFRESH);
+  // The same test as Tonight: a late puck drop is still "pre" after its start time, and a late game runs past midnight.
+  if (games.some(g => g.state === "live" || (g.state === "pre" && Date.parse(g.start) - Date.now() < 30 * 60000))) {
+    const again = q => channelTyping ? autoRefresh(again, LIVE_REFRESH) : channelView(date, q);   // not under a half-typed date
+    autoRefresh(again, LIVE_REFRESH);
   }
 }
 

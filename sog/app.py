@@ -145,9 +145,9 @@ async def gate(request: Request, call_next):
         route = getattr(request.scope.get("route"), "path", None) or "(no route)"   # /api/game/{gid}, not each game
         asyncio.get_running_loop().run_in_executor(None, slow.add, route, round(took * 1000), feed.busy)
     if path.startswith("/api/"):
-        response.headers["X-Down"] = ",".join(sources.down())
+        response.headers["X-Down"] = ",".join(sources.down())   # the phone's "ESPN isn't answering" bar (web/app.js)
         if path == "/api/passport":
-            response.headers["Cache-Control"] = "private, no-store"   # the phone's "ESPN isn't answering" bar (web/app.js)
+            response.headers["Cache-Control"] = "private, no-store"
     else:
         # Without this, Cloudflare caches .js/.css for hours and new versions don't show up. Icons barely change (and the
         # page asks for them with ?v=), so a day's cache saves a round trip per navigation on the favicon.

@@ -19,6 +19,7 @@ import argparse
 import os
 import shutil
 import sys
+from datetime import datetime, timedelta, timezone
 
 from perfcheck import start_server
 
@@ -400,7 +401,128 @@ def channel_guide_check(page) -> tuple[str, bool]:
     return "overlapping lanes, sticky service labels, mobile fit and filter", len(set(lanes)) == 2 and sticky and fits and filtered
 
 
-PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check), ("#/settings", "manual house lights", manual_lights_check), ("#/channel", "Heat Check action", heat_action_check)]
+def stalled_check(page) -> tuple[str, bool]:
+    """A request that never answers (the phone changed networks) doesn't take the page down with it: coming back asks again."""
+    asked = []
+
+    def first_hangs(route):
+        asked.append(route.request.url)
+        if len(asked) > 1:
+            route.continue_()
+
+    page.route("**/api/games/slates?*", first_hangs)
+    page.reload()
+    page.wait_for_selector("#view form, #view textarea")
+    for hash_ in ("#/", "#/report", "#/"):
+        page.evaluate("h => { location.hash = h; }", hash_)
+        page.wait_for_timeout(500)
+    page.wait_for_selector("#view .slate", timeout=5000)
+    return f"loaded on request {len(asked)}", len(asked) == 2
+
+
+def guide_games(page, games: list[dict], day: str) -> list[str]:
+    """Answers the guide with these games; the list returned grows with every request."""
+    asked: list[str] = []
+
+    def answer(route):
+        asked.append(route.request.url)
+        route.fulfill(json=[{"date": day, "games": games}])
+
+    page.route("**/api/games/slates?*", answer)
+    return asked
+
+
+def guide_game(id_: int, start: datetime, **more) -> dict:
+    return {"id": id_, "league": "nhl", "date": start.date().isoformat(), "state": "pre",
+            "start": start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "away": {"abbr": "TBL", "score": None}, "home": {"abbr": "TOR", "score": None},
+            "watch": {"have": True, "app": "ESPN+", "links": []}, **more}
+
+
+def guide_refresh_check(page) -> tuple[str, bool]:
+    """The guide keeps itself current while puck drop runs late, and past midnight while a late game is still on."""
+    now = datetime.now().astimezone()
+    yesterday = now - timedelta(days=1)
+    page.clock.install()
+    seen = []
+    for hash_, game in [("#/channel", guide_game(71, now - timedelta(minutes=4))),
+                        (f"#/channel/{yesterday.date()}", guide_game(72, now - timedelta(hours=2), state="live", period="3rd", clock="09:00"))]:
+        asked = guide_games(page, [game], game["date"])
+        page.evaluate("h => { location.hash = h; }", hash_)
+        page.reload()
+        page.wait_for_selector(".guide-program")
+        page.wait_for_timeout(300)
+        before = len(asked)
+        page.clock.fast_forward(11000)
+        page.wait_for_timeout(300)
+        seen.append(len(asked) - before)
+        page.unroute("**/api/games/slates?*")
+    return f"asked again {seen}", all(n >= 1 for n in seen)
+
+
+def guide_words_check(page) -> tuple[str, bool]:
+    """An intermission isn't shown as game time, a minute is "a minute", and a finished day lists its games without scores."""
+    now = datetime.now().astimezone()
+    goals = [{"team": "TBL", "period": "1st", "time": at, "away": n, "home": 0} for n, at in [(1, "08:00"), (2, "09:00")]]
+    live = guide_game(81, now - timedelta(minutes=40), state="live", period="1st", clock="10:00", goals=goals,
+                      away={"abbr": "TBL", "score": 2}, home={"abbr": "TOR", "score": 0})
+    guide_games(page, [live], live["date"])
+
+    def follow(route):
+        response = route.fetch()
+        me = response.json()
+        me["settings"].update(favorites=["TBL"], spoilers={})
+        route.fulfill(response=response, json=me)
+
+    page.route("**/api/me", follow)
+    page.reload()
+    page.wait_for_selector(".guide-pick")
+    minute = "TBL scored twice in a minute" in page.inner_text(".guide-pick-reason")
+    playing = page.inner_text(".guide-pick-status")
+    live.update(intermission=True, clock="14:20")
+    page.reload()
+    page.wait_for_selector(".guide-pick")
+    between = page.inner_text(".guide-pick-status")
+    live.update(state="final", intermission=False)
+    page.reload()
+    page.wait_for_selector(".guide-program")
+    done = page.inner_text(".channel-page")
+    return (f"{playing}, then {between}, then Final", minute and playing.startswith("1st · 10:00 left") and between.startswith("1st INT")
+            and "14:20" not in between and "Final · " in done and "2–0" not in done and not page.query_selector(".guide-pick"))
+
+
+def guide_controls_check(page) -> tuple[str, bool]:
+    """Typing a date waits until it's whole, a picked one goes at once, and a filter leaves the guide at the same time of day."""
+    day = datetime.now().astimezone().replace(month=6, day=15, hour=13, minute=0, second=0, microsecond=0)
+    games = [guide_game(91 + i, day + timedelta(hours=2 * i), watch={"have": i != 1 or None, "app": f"Service {i}", "links": []}) for i in range(5)]
+    guide_games(page, games, day.date().isoformat())
+    page.reload()
+    page.wait_for_selector(".guide-program")
+    page.wait_for_timeout(2800)   # the phone's idiomorph, so a filter changes the page in place
+    hour = """() => { const s = document.querySelector('.guide-scroll'), edge = s.querySelector('.guide-clock .guide-station').getBoundingClientRect().right;
+      return [...s.querySelectorAll('.guide-hour')].find(h => h.getBoundingClientRect().right > edge + 2).textContent; }"""
+    page.locator(".guide-scroll").evaluate("el => { el.scrollLeft = 400; }")
+    before = page.evaluate(hour)
+    page.focus("#channel-filter")
+    page.select_option("#channel-filter", "have")
+    page.wait_for_function("document.querySelectorAll('.guide-program').length === 4")
+    kept = page.evaluate(hour) == before and page.evaluate("document.activeElement.id") == "channel-filter"
+    page.focus("#channel-date")
+    page.keyboard.type("12", delay=60)
+    page.wait_for_timeout(200)
+    waits = page.evaluate("location.hash") == "#/channel"
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    typed = page.evaluate("location.hash")
+    page.fill("#channel-date", f"{day.year}-03-04")   # one change, as picking from the calendar gives
+    page.wait_for_timeout(300)
+    picked = page.evaluate("location.hash")
+    return (f"stayed at {before}, typed {typed}, picked {picked}", kept and waits and typed == f"#/channel/{day.year}-12-15"
+            and picked == f"#/channel/{day.year}-03-04")
+
+
+PLAY = [("#/", "Heat Check", heat_check), ("#/", "menu", menu_check), (REPLAY_GAME, "story", story_check), ("#/team/BOS", "ribbon", ribbon_check), ("#/compare/BOS/TOR", "compare", compare_check), ("#/wire", "dock", dock_check), (REPLAY_GAME, "replay", replay_check), (REPLAY_GAME, "clip", clip_check), ("#/", "welcome", welcome_check), ("#/league", "what if", what_if_check), ("#/picks", "flick", flick_check), ("#/channel", "broadcast guide", channel_guide_check), ("#/settings", "manual house lights", manual_lights_check), ("#/channel", "Heat Check action", heat_action_check),
+        ("#/report", "stalled request", stalled_check), ("#/channel", "guide refresh", guide_refresh_check), ("#/channel", "guide wording", guide_words_check), ("#/channel", "guide controls", guide_controls_check)]
 
 # ---- the checks (the same in both apps) ---------------------------------------------------------------------------
 OPEN_MS, SETTLE_MS, STILL_MS, STILL_PX, PILL_PX = 8000, 3200, 800, 1, 2
