@@ -131,15 +131,28 @@ body.has-dock { --dock-h: 60px; }
 .lg-pop button.on::after { content: "✓"; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .bl-chev { transition: none; } }
 .brand-line.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
-.burger { position: relative; width: 18px; height: 12px; }
-.burger i { position: absolute; left: 0; width: 18px; height: 2px; border-radius: 1px; background: currentColor; }
-.burger i:first-child { top: 1px; } .burger i:last-child { top: 9px; }
+/* The menu's two lines swing into the app icon: crossed sticks over a puck, which still read as a cross. Each line has
+   its blade all along, hidden by the dash until it opens. The pair makes half a turn on every tap, always the same way
+   (--turns, turnMenuBtn in app.js), so closing carries on round instead of rewinding; open is drawn upside down for that. */
 #menu-btn[aria-expanded="true"] { background: var(--text); color: var(--bg); }
-#menu-btn[aria-expanded="true"] .burger i:first-child { transform: translateY(4px) rotate(45deg); }
-#menu-btn[aria-expanded="true"] .burger i:last-child { transform: translateY(-4px) rotate(-45deg); }
-@media (prefers-reduced-motion: no-preference) { .burger i { transition: transform 200ms ease; } #menu-btn { transition: background 160ms ease, color 160ms ease; } }
+.sticks { width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sticks * { transform-origin: 0 0; }
+.st-turn { transform: rotate(calc(var(--turns, 0) * -180deg)); }
+.st-a, .st-b { stroke-dasharray: 16 40; }
+.st-a { transform: translate(0, -4px) rotate(0deg); } .st-b { transform: translate(0, 4px) rotate(0deg); }
+.st-puck { fill: var(--red); stroke: none; opacity: 0; transform: translateY(-7px) scale(.4); }
+#menu-btn[aria-expanded="true"] :is(.st-a, .st-b) { stroke-dasharray: 22 40; }
+#menu-btn[aria-expanded="true"] .st-a { transform: translate(1.6px, 2.2px) rotate(54.6deg); }
+#menu-btn[aria-expanded="true"] .st-b { transform: translate(-1.6px, 2.2px) rotate(-54.6deg); }
+#menu-btn[aria-expanded="true"] .st-puck { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #menu-btn:not(.still) { transition: background 160ms ease, color 160ms ease; }
+  #menu-btn:not(.still) .sticks * { transition: transform 300ms cubic-bezier(.65, 0, .35, 1), stroke-dasharray 300ms cubic-bezier(.65, 0, .35, 1), opacity 150ms ease; }
+  #menu-btn[aria-expanded="true"]:not(.still) .st-puck { transition-delay: 120ms; }
+}
 #menu-btn.has-new::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+#menu-btn[aria-expanded="true"]::after { display: none; }   /* the open menu says what's new, and the dot would sit on a stick */
 /* Wide screens: the main pages sit in the pill, the active one underlined. Phones get them in the menu. */
 .pill-link, .pill-search { display: none; }
 @media (min-width: 900px) {

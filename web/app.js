@@ -710,14 +710,20 @@ function setHorn(on) {   // this device only, like Rise or Slapshot
   if (on) import(`./horn.js${V}`).then(m => { m.arm(); return m.play(); }).catch(() => {});
 }
 
+let menuTurns = 0;
+function turnMenuBtn() {   // the two lines become the crossed sticks and back: style.css .sticks
+  menuBtn.classList.toggle("still", !motionOn());
+  menuBtn.style.setProperty("--turns", ++menuTurns);
+  menuBtn.setAttribute("aria-expanded", menuOpen);
+  menuBtn.setAttribute("aria-label", menuOpen ? "Close menu" : "Menu");
+}
 function openMenu(byKey) {
   if (menuOpen) return;
   menuOpen = true;
   setCompact(false);
   menuLines();
   menu.hidden = false;
-  menuBtn.setAttribute("aria-expanded", "true");
-  menuBtn.setAttribute("aria-label", "Close menu");
+  turnMenuBtn();
   document.documentElement.classList.add("menu-open");
   for (const el of [view, document.getElementById("foot"), document.querySelector(".dock")]) if (el) el.inert = true;
   // The league switch was measured while hidden: give it a fresh pill, in place (no slide in from nowhere).
@@ -734,8 +740,7 @@ function openMenu(byKey) {
 function closeMenu() {
   if (!menuOpen) return;
   menuOpen = false;
-  menuBtn.setAttribute("aria-expanded", "false");
-  menuBtn.setAttribute("aria-label", "Menu");
+  turnMenuBtn();
   document.documentElement.classList.remove("menu-open");
   for (const el of [view, document.getElementById("foot"), document.querySelector(".dock")]) if (el) el.inert = false;
   const done = () => { if (!menuOpen) menu.hidden = true; };   // opened again meanwhile: leave it

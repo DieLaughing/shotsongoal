@@ -3,6 +3,10 @@
 Every update to [Shots on Goal](https://github.com/DieLaughing/shotsongoal), newest first. The same list is on the app's What's new page.
 This file is generated from `data/changes.yaml` by `tools/changelog.py`; edit that file, not this one.
 
+## December 30, 2026
+
+- **Improved: The menu button turns into crossed sticks.** Open the menu and its two lines swing round into the app's crossed sticks and drop a puck. It still closes the menu, in the same place.
+
 ## December 24, 2026
 
 - **New: Your 2026 Pick'em Wrapped.** Your year in Pick'em on one card, made to screenshot for the group chat: your record and points, best run, lock record, wildest upset, the team you read best (and worst), your best night and where you finished. It's in Settings after the holidays too.

@@ -3,6 +3,11 @@
 # After editing: `.venv/bin/python tools/changelog.py` rewrites CHANGELOG.md (a test checks they match),
 # and `.venv/bin/python tools/release.py` publishes the day's GitHub Release.
 
+- date: 2026-12-30
+  kind: improved
+  title: "The menu button turns into crossed sticks"
+  text: "Open the menu and its two lines swing round into the app's crossed sticks and drop a puck. It still closes the menu, in the same place."
+
 - date: 2026-12-24
   kind: new
   title: "Your 2026 Pick'em Wrapped"

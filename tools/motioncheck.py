@@ -195,11 +195,14 @@ def compare_check(page) -> tuple[str, bool]:
 
 
 def menu_check(page) -> tuple[str, bool]:
-    """The menu opens over a page that can't scroll, House lights switch the look, Dim at puck drop previews itself, a
-    page link closes it on that page, and the menu bar moves to the bottom and back from Settings."""
+    """The menu opens over a page that can't scroll and its button turns into the crossed sticks and back, House lights
+    switch the look, Dim at puck drop previews itself, a page link closes it on that page, and the menu bar moves to the
+    bottom and back from Settings."""
     page.evaluate("document.getElementById('menu-btn').click()")
     page.wait_for_timeout(400)
     opened = page.evaluate("!document.getElementById('menu').hidden && document.documentElement.classList.contains('menu-open')")
+    sticks = "getComputedStyle(document.querySelector('.st-a')).strokeDasharray + ' ' + document.getElementById('menu-btn').style.getPropertyValue('--turns')"
+    crossed = page.evaluate(sticks) == "22px, 40px 1"
     page.evaluate("document.querySelector('[data-house=out]').click()")
     dark = page.evaluate("[document.documentElement.dataset.scheme, getComputedStyle(document.body).backgroundColor]") == ["dark", "rgb(0, 0, 0)"]
     page.evaluate("document.querySelector('[data-house=auto]').click()")
@@ -214,14 +217,15 @@ def menu_check(page) -> tuple[str, bool]:
     page.evaluate("document.querySelector('.menu-links a[href=\"#/league\"]').click()")
     page.wait_for_timeout(600)
     closed = page.evaluate("document.getElementById('menu').hidden && location.hash === '#/league' && !document.documentElement.classList.contains('menu-open')")
+    lines = page.evaluate(sticks) == "16px, 40px 2"   # on round the same way, never back
     page.evaluate("location.hash = '#/settings'")
     page.wait_for_selector("[data-navat=bottom]")
     page.evaluate("document.querySelector('[data-navat=bottom]').click()")
     low = page.evaluate("document.querySelector('.navpill').getBoundingClientRect().bottom > innerHeight - 40")
     page.evaluate("document.querySelector('[data-navat=top]').click()")
     high = page.evaluate("document.querySelector('.navpill').getBoundingClientRect().top < 40")
-    return (f"opened {opened}, lights {dark}, dim preview {dim}, closed {closed}, bottom {low}, top {high}",
-            opened and dark and dim and closed and low and high)
+    return (f"opened {opened}, sticks {crossed and lines}, lights {dark}, dim preview {dim}, closed {closed}, bottom {low}, top {high}",
+            opened and crossed and lines and dark and dim and closed and low and high)
 
 
 def dock_check(page) -> tuple[str, bool]:
